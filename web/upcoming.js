@@ -14,7 +14,7 @@
    (coverUrl: null renders the site's placeholder tile), then push
    this single file. */
 window.MCC_UPCOMING = {
-  updatedAt: "2026-11-28T05:03:02Z",
+  updatedAt: "2026-11-28T13:02:51Z",
   sourceNote: "Release dates and details from publisher solicitations and announcements (DC, Marvel, Image, IDW), Previews listings and comic news. Dates can shift — each slide links to its source.",
   items: [
     {
@@ -30,50 +30,83 @@ window.MCC_UPCOMING = {
     },
     {
       rank: 2,
-      title: "Absolute Justice",
-      issue: "#1 (DC, 2027)",
+      title: "Batman",
+      issue: "#16 (DC, 2026)",
       publisher: "DC",
-      releaseDate: "2027-04-07",
-      dateLabel: "Releases Apr 7, 2027",
-      whyHot: "The FIRST Absolute Universe event — Jason Aaron & Juan Ferreyra unite the Absolute heroes for the first time. $9.99 blind bags hide exclusive foils and 500+ original sketch covers.",
-      coverUrl: "https://shop.thirdeyecomics.com/cdn/shop/files/dc-comics-comic-books-absolute-justice-1-of-5-cvr-a-juan-ferreyra-release-date-04-07-2027-76194140049500111-1226dc0001-1268804935_450x.jpg",
-      link: "https://www.dc.com/blog/2026-11-17/dc-reveals-full-details-for-absolute-justice-2027"
+      releaseDate: "2026-12-02",
+      dateLabel: "Releases Dec 2, 2026",
+      whyHot: "New entry: Matt Fraction & Jorge Jiménez — Bruce Wayne is assassinated at Gotham's gala and Batman must solve his own alter ego's murder; AIPT previewed it Nov 25 and it sets up the Phantom Lord reveal in #17.",
+      coverUrl: null,
+      link: "https://aiptcomics.com/2026/11/25/dc-preview-batman-16-2/"
     },
     {
       rank: 3,
-      title: "Chainkata",
-      issue: "#2 (Image, 2026)",
-      publisher: "Image",
-      releaseDate: "2026-12-23",
-      dateLabel: "Releases Dec 23, 2026",
-      whyHot: "The follow-up to the year's biggest launch — #1 sold out its 250K+ first print at the distributor, and the Ito Gotham Central virgin (limited 500) already sold at $119 pre-release per CovrPrice. #1 second printing lands the same day.",
-      coverUrl: null,
-      link: "https://imagecomics.com/press-releases/chainkata-the-biggest-launch-of-the-year-sold-out-ahead-of-this-weeks-launch-rushed-back-to-print"
-    },
-    {
-      rank: 4,
       title: "Creature Corps",
       issue: "#1 (Image, 2026)",
       publisher: "Image",
       releaseDate: "2026-12-02",
       dateLabel: "Releases Dec 2, 2026",
-      whyHot: "New entry: Curt Pires & Jok's giant-sized 64-page series premiere lands Dec 2 with a companion trading-card game, a polybagged secret-cover Booster Bundle, and Tyler Kirkham and Jae Lee variants — named a Top 5 new key comic for Dec 2 by InvestComics.",
+      whyHot: "Curt Pires & Jok's giant-sized 64-page series premiere lands Dec 2 with a companion trading-card game, a polybagged secret-cover Booster Bundle, and Tyler Kirkham and Jae Lee variants — a Top 5 new key comic for Dec 2 per InvestComics.",
       coverUrl: null,
-      link: "https://imagecomics.com/solicitations/solicitations-for-dec-2026"
+      link: "https://investcomics.com/top-5-new-key-comics-12-2-26/"
     },
     {
-      rank: 5,
+      rank: 4,
       title: "Venom: P.O.V.",
       issue: "#1 (Marvel, 2026)",
       publisher: "Marvel",
       releaseDate: "2026-12-02",
       dateLabel: "Releases Dec 2, 2026",
-      whyHot: "New entry: Ryan Stegman & Carlos Gómez retell Venom's origin from the symbiote's point of view — a five-issue launch Dec 2 with a 1:25 and a virgin 1:50 variant, previewed by AIPT on Nov 27.",
+      whyHot: "Ryan Stegman & Carlos Gómez retell Venom's origin from the symbiote's point of view — a five-issue launch Dec 2 with a 1:25 and a virgin 1:50 variant, previewed by AIPT on Nov 27 and a Top 5 key for Dec 2 per InvestComics.",
       coverUrl: null,
       link: "https://aiptcomics.com/2026/11/27/marvel-preview-venom-pov-1/"
     },
     {
+      rank: 5,
+      title: "Infernal Hulk vs. Avengers",
+      issue: "#1 (Marvel, 2026)",
+      publisher: "Marvel",
+      releaseDate: "2026-12-02",
+      dateLabel: "Releases Dec 2, 2026",
+      whyHot: "New entry: Phillip Kennedy Johnson's March to Hulk War ends Dec 2 — the Infernal Hulk unveils his corrupted Infernal Avengers, with a Skottie Young variant and a 1:25; CBR and AIPT previewed it Nov 25-27.",
+      coverUrl: null,
+      link: "https://aiptcomics.com/2026/11/27/marvel-preview-infernal-hulk-vs-avengers-1/"
+    },
+    {
       rank: 6,
+      title: "Amazing Spider-Man",
+      issue: "#1000 — 3rd Printing (Marvel, 2026)",
+      publisher: "Marvel",
+      releaseDate: "2026-12-02",
+      dateLabel: "Releases Dec 2, 2026",
+      whyHot: "New entry: the landmark 1,000th issue returns Dec 2 in a 3rd printing (Ed McGuinness cover) per Marvel's extended forecast — the first printing introduced Ravage, with Noah Hawley's comics debut and a Miller/Momoko collaboration.",
+      coverUrl: null,
+      link: "https://thirdeyecomics.com/comichighlights12226/"
+    },
+    {
+      rank: 7,
+      title: "Chainkata",
+      issue: "#2 (Image, 2026)",
+      publisher: "Image",
+      releaseDate: "2026-12-23",
+      dateLabel: "Releases Dec 23, 2026",
+      whyHot: "The follow-up to the year's biggest launch — #1 sold out its 250K+ first print, and the Ito Gotham Central virgin (limited 500) already sold at $119 pre-release per CovrPrice. #1 second printing lands the same day.",
+      coverUrl: null,
+      link: "https://imagecomics.com/press-releases/chainkata-the-biggest-launch-of-the-year-sold-out-ahead-of-this-weeks-launch-rushed-back-to-print"
+    },
+    {
+      rank: 8,
+      title: "Fugitive X-Force",
+      issue: "#1 (Marvel, 2026)",
+      publisher: "Marvel",
+      releaseDate: "2026-12-09",
+      dateLabel: "Releases Dec 9, 2026",
+      whyHot: "Tim Seeley & Áthila Fabbio relaunch X-Force with Boom-Boom leading the team for the first time, framed and on the run — Eric Canete covers up to a virgin 1:100.",
+      coverUrl: null,
+      link: "https://bleedingcool.com/comics/marvel-comics-official-full-december-2026-solicits-and-solicitations/"
+    },
+    {
+      rank: 9,
       title: "Jessica Jones: Alias",
       issue: "#1 (Marvel, 2026)",
       publisher: "Marvel",
@@ -84,48 +117,15 @@ window.MCC_UPCOMING = {
       link: "https://www.marvel.com/articles/comics/jessica-jones-alias-25th-anniversary-series-brian-michael-bendis-michael-gaydos-december-2026"
     },
     {
-      rank: 7,
-      title: "Fugitive X-Force",
-      issue: "#1 (Marvel, 2026)",
-      publisher: "Marvel",
-      releaseDate: "2026-12-09",
-      dateLabel: "Releases Dec 9, 2026",
-      whyHot: "New entry: Tim Seeley & Áthila Fabbio relaunch X-Force with Boom-Boom leading the team for the first time, framed and on the run — Eric Canete covers up to a virgin 1:100.",
-      coverUrl: null,
-      link: "https://bleedingcool.com/comics/marvel-comics-official-full-december-2026-solicits-and-solicitations/"
-    },
-    {
-      rank: 8,
-      title: "Spider-Man Noir",
-      issue: "#1 (Marvel, 2027)",
-      publisher: "Marvel",
-      releaseDate: "2027-02-10",
-      dateLabel: "Releases Feb 10, 2027",
-      whyHot: "First appearance of Venom Noir. Alex Segura & Farid Karami continue the Spider-Noir saga on the page, with Stephen Mooney covers.",
-      coverUrl: "https://shop.thirdeyecomics.com/cdn/shop/files/marvel-comic-books-spider-man-noir-1-cover-a-release-date-02-10-2027-75960621759500111-prh-75960621759500111-1268804182_1300x.jpg",
-      link: "https://icv2.com/articles/news/view/63604/new-spider-man-related-comics-from-marvel"
-    },
-    {
-      rank: 9,
-      title: "Star Wars | Marvel: Hope Assembles",
-      issue: "#1 (Marvel, 2027)",
-      publisher: "Marvel",
-      releaseDate: "2027-01-13",
-      dateLabel: "Releases Jan 13, 2027",
-      whyHot: "The first-ever Star Wars × Marvel crossover, for Star Wars' 50th anniversary — Kevin Smith & David Marquez, with Alex Ross and 1:100 virgin variants.",
-      coverUrl: "https://images.penguinrandomhouse.com/cover/d/75960621652900111",
-      link: "https://bleedingcool.com/comics/official-full-marvel-comics-january-2027-solicits-solicitations/"
-    },
-    {
       rank: 10,
-      title: "Batman",
-      issue: "#17 (DC, 2027)",
+      title: "Absolute Justice",
+      issue: "#1 (DC, 2027)",
       publisher: "DC",
-      releaseDate: "2027-01-06",
-      dateLabel: "Releases Jan 6, 2027",
-      whyHot: "Matt Fraction & Jorge Jiménez: after Bruce Wayne's “death,” Batman debuts two new identities — one already revealed: Phantom Lord.",
-      coverUrl: "https://bleedingcool.com/wp-content/uploads/2026/11/large-5881180.jpg",
-      link: "https://www.keycollectorcomics.com/issue/batman-1-17-1,935124/"
+      releaseDate: "2027-04-07",
+      dateLabel: "Releases Apr 7, 2027",
+      whyHot: "The FIRST Absolute Universe event — Jason Aaron & Juan Ferreyra unite the Absolute heroes for the first time. $9.99 blind bags hide exclusive foils and 500+ original sketch covers.",
+      coverUrl: "https://shop.thirdeyecomics.com/cdn/shop/files/dc-comics-comic-books-absolute-justice-1-of-5-cvr-a-juan-ferreyra-release-date-04-07-2027-76194140049500111-1226dc0001-1268804935_450x.jpg",
+      link: "https://www.dc.com/blog/2026-11-17/dc-reveals-full-details-for-absolute-justice-2027"
     }
   ]
 };
