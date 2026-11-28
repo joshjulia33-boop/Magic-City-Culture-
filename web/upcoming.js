@@ -14,7 +14,7 @@
    (coverUrl: null renders the site's placeholder tile), then push
    this single file. */
 window.MCC_UPCOMING = {
-  updatedAt: "2026-11-28T13:02:51Z",
+  updatedAt: "2026-11-28T21:02:57Z",
   sourceNote: "Release dates and details from publisher solicitations and announcements (DC, Marvel, Image, IDW), Previews listings and comic news. Dates can shift — each slide links to its source.",
   items: [
     {
@@ -30,17 +30,6 @@ window.MCC_UPCOMING = {
     },
     {
       rank: 2,
-      title: "Batman",
-      issue: "#16 (DC, 2026)",
-      publisher: "DC",
-      releaseDate: "2026-12-02",
-      dateLabel: "Releases Dec 2, 2026",
-      whyHot: "New entry: Matt Fraction & Jorge Jiménez — Bruce Wayne is assassinated at Gotham's gala and Batman must solve his own alter ego's murder; AIPT previewed it Nov 25 and it sets up the Phantom Lord reveal in #17.",
-      coverUrl: null,
-      link: "https://aiptcomics.com/2026/11/25/dc-preview-batman-16-2/"
-    },
-    {
-      rank: 3,
       title: "Creature Corps",
       issue: "#1 (Image, 2026)",
       publisher: "Image",
@@ -49,6 +38,17 @@ window.MCC_UPCOMING = {
       whyHot: "Curt Pires & Jok's giant-sized 64-page series premiere lands Dec 2 with a companion trading-card game, a polybagged secret-cover Booster Bundle, and Tyler Kirkham and Jae Lee variants — a Top 5 new key comic for Dec 2 per InvestComics.",
       coverUrl: null,
       link: "https://investcomics.com/top-5-new-key-comics-12-2-26/"
+    },
+    {
+      rank: 3,
+      title: "Batman",
+      issue: "#16 (DC, 2026)",
+      publisher: "DC",
+      releaseDate: "2026-12-02",
+      dateLabel: "Releases Dec 2, 2026",
+      whyHot: "Matt Fraction & Jorge Jiménez — Bruce Wayne is assassinated at Gotham's gala and Batman must solve his own alter ego's murder; AIPT previewed it Nov 25 and it sets up the Phantom Lord reveal in #17.",
+      coverUrl: null,
+      link: "https://aiptcomics.com/2026/11/25/dc-preview-batman-16-2/"
     },
     {
       rank: 4,
@@ -63,25 +63,25 @@ window.MCC_UPCOMING = {
     },
     {
       rank: 5,
+      title: "Merciless",
+      issue: "#1 (Image, 2026)",
+      publisher: "Image",
+      releaseDate: "2026-12-02",
+      dateLabel: "Releases Dec 2, 2026",
+      whyHot: "New entry: Mirka Andolfo's long-awaited sequel to the international hit Mercy (with Lidia Bolognini) lands Dec 2 — with a Homare virgin 1:25 and an Andolfo virgin foil 1:100 per Image's December solicitations.",
+      coverUrl: null,
+      link: "https://imagecomics.com/solicitations/solicitations-for-dec-2026"
+    },
+    {
+      rank: 6,
       title: "Infernal Hulk vs. Avengers",
       issue: "#1 (Marvel, 2026)",
       publisher: "Marvel",
       releaseDate: "2026-12-02",
       dateLabel: "Releases Dec 2, 2026",
-      whyHot: "New entry: Phillip Kennedy Johnson's March to Hulk War ends Dec 2 — the Infernal Hulk unveils his corrupted Infernal Avengers, with a Skottie Young variant and a 1:25; CBR and AIPT previewed it Nov 25-27.",
+      whyHot: "Phillip Kennedy Johnson's March to Hulk War ends Dec 2 — the Infernal Hulk unveils his corrupted Infernal Avengers, with a Skottie Young variant and a 1:25; CBR and AIPT previewed it Nov 25-27.",
       coverUrl: null,
       link: "https://aiptcomics.com/2026/11/27/marvel-preview-infernal-hulk-vs-avengers-1/"
-    },
-    {
-      rank: 6,
-      title: "Amazing Spider-Man",
-      issue: "#1000 — 3rd Printing (Marvel, 2026)",
-      publisher: "Marvel",
-      releaseDate: "2026-12-02",
-      dateLabel: "Releases Dec 2, 2026",
-      whyHot: "New entry: the landmark 1,000th issue returns Dec 2 in a 3rd printing (Ed McGuinness cover) per Marvel's extended forecast — the first printing introduced Ravage, with Noah Hawley's comics debut and a Miller/Momoko collaboration.",
-      coverUrl: null,
-      link: "https://thirdeyecomics.com/comichighlights12226/"
     },
     {
       rank: 7,
@@ -96,14 +96,14 @@ window.MCC_UPCOMING = {
     },
     {
       rank: 8,
-      title: "Fugitive X-Force",
-      issue: "#1 (Marvel, 2026)",
-      publisher: "Marvel",
+      title: "The Princess Murders",
+      issue: "#1 (Image, 2026)",
+      publisher: "Image",
       releaseDate: "2026-12-09",
       dateLabel: "Releases Dec 9, 2026",
-      whyHot: "Tim Seeley & Áthila Fabbio relaunch X-Force with Boom-Boom leading the team for the first time, framed and on the run — Eric Canete covers up to a virgin 1:100.",
+      whyHot: "New entry: Tim Seeley & Tony Fleecs' stylized princess slasher launches Dec 9 at 40 pages — a new #1 from two proven horror/humor creators in Image's December solicitations.",
       coverUrl: null,
-      link: "https://bleedingcool.com/comics/marvel-comics-official-full-december-2026-solicits-and-solicitations/"
+      link: "https://bleedingcool.com/comics/image-comics-full-official-december-2026-solicits/"
     },
     {
       rank: 9,

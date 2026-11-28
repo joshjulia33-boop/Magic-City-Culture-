@@ -11,14 +11,14 @@
    (coverUrl: null renders the site's placeholder tile), then push
    this single file. */
 window.MCC_HEAT = {
-  updatedAt: "2026-11-28T13:02:51Z",
+  updatedAt: "2026-11-28T21:02:57Z",
   sourceNote: "Ranked from actual sales across eBay sold, Whatnot, price guides and comic news.",
   items: [
     {
       rank: 1,
       title: "Star Trek",
       issue: "#2 — Photo Cover B (IDW, 2026)",
-      note: "CovrPrice's #1 book for the week ending Nov 22 — the Patrick Stewart photo cover spiked to the top of the weekly sales chart after his death was announced.",
+      note: "Still CovrPrice's #1 for the week ending Nov 22 — the Patrick Stewart photo cover stayed on top in the Nov 26 weekly breakdown, with Chainkata taking six of the other Top 10 spots.",
       priceSignal: "High sale $20 raw NM, fair market value $16 — CovrPrice (weekly Top 10, week ending Nov 22, 2026)",
       trend: "heating",
       coverUrl: "https://media.versedb.com/uploads/issues/star-trek-2026-2-1221907/star-trek-2026-2-1185527-197yx5o-cover_md.webp",
@@ -28,7 +28,7 @@ window.MCC_HEAT = {
       rank: 2,
       title: "Chainkata",
       issue: "#1 — Ito Virgin Foil, Davis Rider Comics, Limited 444 (Image, 2026)",
-      note: "CovrPrice's #2 book for the week ending Nov 22 — the 444-copy Ito virgin foil is still the chase cover of the year's biggest launch.",
+      note: "CovrPrice's #2 for the week ending Nov 22 — the 444-copy Ito virgin foil is still the chase cover of the year's biggest launch.",
       priceSignal: "High sale $195 raw NM, fair market value $164 — CovrPrice (weekly Top 10, week ending Nov 22, 2026)",
       trend: "up",
       coverUrl: null,
@@ -38,7 +38,7 @@ window.MCC_HEAT = {
       rank: 3,
       title: "Inanna: The Name She Lost",
       issue: "#1 — Serena Bell 1:20 variant (Vault, 2026)",
-      note: "CovrPrice's #3 book for the week ending Nov 22 — the Serena Bell 1:20 incentive was a mega-hit on release and demand is still spiking its price.",
+      note: "CovrPrice's #3 for the week ending Nov 22 — the Serena Bell 1:20 incentive was a mega-hit on release and demand is still spiking its price.",
       priceSignal: "High sale $106 raw NM, fair market value $29 — CovrPrice (weekly Top 10, week ending Nov 22, 2026)",
       trend: "up",
       coverUrl: null,
@@ -48,7 +48,7 @@ window.MCC_HEAT = {
       rank: 4,
       title: "Afterlife With Archie",
       issue: "#1 — Francesco Francavilla Cover A (Archie, 2013)",
-      note: "CovrPrice's #4 book — Disney+ cast its Archie, Veronica, Betty, Jughead and Sabrina for the Halloween 2027 series, and copies started moving again.",
+      note: "CovrPrice's #4 book — Disney+ cast its Archie, Veronica, Betty, Jughead and Sabrina for the Halloween 2027 series, and copies started moving again; the Nov 26 breakdown flagged it again.",
       priceSignal: "High sale $34 raw NM, fair market value $29 — CovrPrice (weekly Top 10, week ending Nov 22, 2026)",
       trend: "up",
       coverUrl: null,
@@ -68,7 +68,7 @@ window.MCC_HEAT = {
       rank: 6,
       title: "Chainkata",
       issue: "#1 — Nick Dragotta Felix Comic Art, Limited 1,000 (Image, 2026)",
-      note: "New entry: CovrPrice's #6 book — Dragotta of Absolute Batman fame on a 1,000-copy Felix Comic Art exclusive, and buyers are chasing it.",
+      note: "CovrPrice's #6 book — Dragotta of Absolute Batman fame on a 1,000-copy Felix Comic Art exclusive, and buyers are chasing it.",
       priceSignal: "High sale $200 raw NM, fair market value $157 — CovrPrice (weekly Top 10, week ending Nov 22, 2026)",
       trend: "up",
       coverUrl: null,
@@ -78,7 +78,7 @@ window.MCC_HEAT = {
       rank: 7,
       title: "Chainkata",
       issue: "#2 — Ito Gotham Central Comics Virgin, Limited 500 (Image, 2026)",
-      note: "New entry: CovrPrice's #7 book — a December issue already selling at key prices a month before release on the strength of the Ito exclusive.",
+      note: "CovrPrice's #7 book — a December issue already selling at key prices a month before release on the strength of the Ito exclusive.",
       priceSignal: "High sale $119 raw NM, fair market value $110 — CovrPrice (weekly Top 10, week ending Nov 22, 2026)",
       trend: "heating",
       coverUrl: null,
@@ -98,7 +98,7 @@ window.MCC_HEAT = {
       rank: 9,
       title: "Legion of Super-Heroes",
       issue: "#Ashcan — 2026 SDCC Preview (DC, 2026)",
-      note: "CovrPrice's #9 book — collectors discovered Bat-Lad hidden on this wraparound preview's back cover, its first cover appearance, and copies took off.",
+      note: "CovrPrice's #9 book — collectors discovered Bat-Lad hidden on this wraparound preview's back cover, its first cover appearance; copies sold jumped 475% per Bronze and Modern Gods.",
       priceSignal: "High sale $32 raw NM, fair market value $24 — CovrPrice (weekly Top 10, week ending Nov 22, 2026)",
       trend: "up",
       coverUrl: null,
@@ -106,13 +106,13 @@ window.MCC_HEAT = {
     },
     {
       rank: 10,
-      title: "Chainkata",
-      issue: "#1 — Daniel Warren Johnson Felix Comic Art Wraparound, Limited 1,000 (Image, 2026)",
-      note: "New entry: CovrPrice's #10 book — Johnson's own wraparound Felix exclusive is the highest-priced Chainkata sale of the week.",
-      priceSignal: "High sale $305 raw NM, fair market value $273 — CovrPrice (weekly Top 10, week ending Nov 22, 2026)",
-      trend: "up",
+      title: "Absolute Batman",
+      issue: "#1 — Nick Dragotta regular cover, 1st printing (DC, 2024)",
+      note: "New entry: GoCollect's #1 hottest comic by eBay sales volume (data valid Nov 7) and a CGC 9.9 copy sold for $9,760 at Heritage's Nov 19-21 auction — sustained volume plus a headline sale.",
+      priceSignal: "CGC 9.9 sold $9,760 — Heritage Auctions (Nov 19-21, 2026); raw NM FMV $346 — CovrPrice via Comic Market Pulse (Nov 8, 2026)",
+      trend: "heating",
       coverUrl: null,
-      link: "https://www.ebay.com/sch/i.html?_nkw=chainkata+%231+felix+wraparound&LH_Sold=1&LH_Complete=1"
+      link: "https://www.ebay.com/sch/i.html?_nkw=absolute+batman+%231&LH_Sold=1&LH_Complete=1"
     }
   ]
 };
