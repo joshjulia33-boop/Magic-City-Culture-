@@ -14,7 +14,7 @@
    (coverUrl: null renders the site's placeholder tile), then push
    this single file. */
 window.MCC_UPCOMING = {
-  updatedAt: "2026-11-28T21:02:57Z",
+  updatedAt: "2026-11-29T05:02:09Z",
   sourceNote: "Release dates and details from publisher solicitations and announcements (DC, Marvel, Image, IDW), Previews listings and comic news. Dates can shift — each slide links to its source.",
   items: [
     {
@@ -41,6 +41,17 @@ window.MCC_UPCOMING = {
     },
     {
       rank: 3,
+      title: "Chainkata",
+      issue: "#2 (Image, 2026)",
+      publisher: "Image",
+      releaseDate: "2026-12-23",
+      dateLabel: "Releases Dec 23, 2026",
+      whyHot: "Promoted: the follow-up to the year's biggest launch — #1 sold out its 250K+ first print, and the Ito Gotham Central virgin (limited 500) already sold at $119 pre-release per CovrPrice. #1 second printing lands the same day.",
+      coverUrl: null,
+      link: "https://imagecomics.com/press-releases/chainkata-the-biggest-launch-of-the-year-sold-out-ahead-of-this-weeks-launch-rushed-back-to-print"
+    },
+    {
+      rank: 4,
       title: "Batman",
       issue: "#16 (DC, 2026)",
       publisher: "DC",
@@ -51,7 +62,7 @@ window.MCC_UPCOMING = {
       link: "https://aiptcomics.com/2026/11/25/dc-preview-batman-16-2/"
     },
     {
-      rank: 4,
+      rank: 5,
       title: "Venom: P.O.V.",
       issue: "#1 (Marvel, 2026)",
       publisher: "Marvel",
@@ -62,48 +73,37 @@ window.MCC_UPCOMING = {
       link: "https://aiptcomics.com/2026/11/27/marvel-preview-venom-pov-1/"
     },
     {
-      rank: 5,
-      title: "Merciless",
-      issue: "#1 (Image, 2026)",
-      publisher: "Image",
-      releaseDate: "2026-12-02",
-      dateLabel: "Releases Dec 2, 2026",
-      whyHot: "New entry: Mirka Andolfo's long-awaited sequel to the international hit Mercy (with Lidia Bolognini) lands Dec 2 — with a Homare virgin 1:25 and an Andolfo virgin foil 1:100 per Image's December solicitations.",
-      coverUrl: null,
-      link: "https://imagecomics.com/solicitations/solicitations-for-dec-2026"
-    },
-    {
       rank: 6,
-      title: "Infernal Hulk vs. Avengers",
-      issue: "#1 (Marvel, 2026)",
-      publisher: "Marvel",
-      releaseDate: "2026-12-02",
-      dateLabel: "Releases Dec 2, 2026",
-      whyHot: "Phillip Kennedy Johnson's March to Hulk War ends Dec 2 — the Infernal Hulk unveils his corrupted Infernal Avengers, with a Skottie Young variant and a 1:25; CBR and AIPT previewed it Nov 25-27.",
-      coverUrl: null,
-      link: "https://aiptcomics.com/2026/11/27/marvel-preview-infernal-hulk-vs-avengers-1/"
-    },
-    {
-      rank: 7,
-      title: "Chainkata",
-      issue: "#2 (Image, 2026)",
-      publisher: "Image",
-      releaseDate: "2026-12-23",
-      dateLabel: "Releases Dec 23, 2026",
-      whyHot: "The follow-up to the year's biggest launch — #1 sold out its 250K+ first print, and the Ito Gotham Central virgin (limited 500) already sold at $119 pre-release per CovrPrice. #1 second printing lands the same day.",
-      coverUrl: null,
-      link: "https://imagecomics.com/press-releases/chainkata-the-biggest-launch-of-the-year-sold-out-ahead-of-this-weeks-launch-rushed-back-to-print"
-    },
-    {
-      rank: 8,
       title: "The Princess Murders",
       issue: "#1 (Image, 2026)",
       publisher: "Image",
       releaseDate: "2026-12-09",
       dateLabel: "Releases Dec 9, 2026",
-      whyHot: "New entry: Tim Seeley & Tony Fleecs' stylized princess slasher launches Dec 9 at 40 pages — a new #1 from two proven horror/humor creators in Image's December solicitations.",
+      whyHot: "Promoted: Tim Seeley & Tony Fleecs' stylized princess slasher launches Dec 9 at 40 pages — named among the most anticipated comics of December 2026 and a top December debut pick.",
       coverUrl: null,
       link: "https://bleedingcool.com/comics/image-comics-full-official-december-2026-solicits/"
+    },
+    {
+      rank: 7,
+      title: "Fugitive X-Force",
+      issue: "#1 (Marvel, 2026)",
+      publisher: "Marvel",
+      releaseDate: "2026-12-09",
+      dateLabel: "Releases Dec 9, 2026",
+      whyHot: "New entry: a new X-Force #1 launches Dec 9 in Marvel's December schedule, listed among that week's Marvel #1s in the ComicsBulletin weekly release schedule.",
+      coverUrl: null,
+      link: "https://comicsbulletin.com/upcoming-comic-book-releases/"
+    },
+    {
+      rank: 8,
+      title: "Spider-Man: Incursions",
+      issue: "#1 (Marvel, 2026)",
+      publisher: "Marvel",
+      releaseDate: "2026-12-09",
+      dateLabel: "Releases Dec 9, 2026",
+      whyHot: "New entry: a new Spider-Man event #1 launches Dec 9 — also named in December's most-anticipated lists alongside the Princess Murders and Jessica Jones: Alias.",
+      coverUrl: null,
+      link: "https://comicsbulletin.com/upcoming-comic-book-releases/"
     },
     {
       rank: 9,
