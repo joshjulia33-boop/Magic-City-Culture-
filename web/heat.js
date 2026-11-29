@@ -11,14 +11,14 @@
    (coverUrl: null renders the site's placeholder tile), then push
    this single file. */
 window.MCC_HEAT = {
-  updatedAt: "2026-11-29T05:02:09Z",
+  updatedAt: "2026-11-29T13:02:32Z",
   sourceNote: "Ranked from actual sales across eBay sold, Whatnot, price guides and comic news.",
   items: [
     {
       rank: 1,
       title: "Star Trek",
       issue: "#2 — Photo Cover B (IDW, 2026)",
-      note: "Still CovrPrice's #1 for the week ending Nov 22 — the Patrick Stewart photo cover stayed on top in the Nov 24 weekly breakdown, with no newer CovrPrice list superseding it by Nov 29.",
+      note: "CovrPrice's #1 for the week ending Nov 22 — the Patrick Stewart photo cover topped the Nov 24 weekly list, and no newer CovrPrice list had superseded it by Nov 29.",
       priceSignal: "High sale $20 raw NM, fair market value $16 — CovrPrice (weekly Top 10, week ending Nov 22, 2026)",
       trend: "heating",
       coverUrl: "https://media.versedb.com/uploads/issues/star-trek-2026-2-1221907/star-trek-2026-2-1185527-197yx5o-cover_md.webp",
@@ -58,7 +58,7 @@ window.MCC_HEAT = {
       rank: 5,
       title: "Chainkata",
       issue: "#1 — Daniel Warren Johnson regular cover (Image, 2026)",
-      note: "CovrPrice's #5 book and #4 on last week's in-store bestseller list (ratio 70.4) — the regular cover keeps selling in massive numbers after its 250K+ first print sold out.",
+      note: "CovrPrice's #5 book — the regular cover keeps selling in massive numbers after its 250K+ first print sold out, and it was #4 on the Nov 17-23 in-store Top 400.",
       priceSignal: "Graded 9.8 high sale $100, raw NM fair market value $13 — CovrPrice (weekly Top 10, week ending Nov 22, 2026)",
       trend: "heating",
       coverUrl: "https://s3.amazonaws.com/comicgeeks/comics/covers/medium-5698084.jpg",
@@ -96,19 +96,19 @@ window.MCC_HEAT = {
     },
     {
       rank: 9,
-      title: "Absolute Wonder Woman",
-      issue: "#26 — Kelly Thompson / Hayden Sherman (DC, 2026)",
-      note: "New entry: #1 on the Nov 28 Bleeding Cool Wednesday-to-weekend bestseller list (ComicHub sales from 120-150 stores, ratio 100) — the top in-store seller of the Nov 25 week, ahead of the Batman Annual and Jean Grey #1.",
-      priceSignal: "Sold at $4.99 cover as the #1 in-store bestseller, ratio 100 — Bleeding Cool / ComicHub bestseller list (Nov 28, 2026)",
-      trend: "heating",
+      title: "Legion of Super-Heroes",
+      issue: "#Ashcan — 2026 SDCC Preview (DC, 2026)",
+      note: "Restored: CovrPrice's actual #9 for the week ending Nov 22 — the SDCC preview wraparound was found to carry the first cover appearance of Bat-Lad on its back cover, and it took off on the aftermarket. The prior edition replaced it with a bestseller-list entry.",
+      priceSignal: "High sale $32 raw NM, fair market value $24 — CovrPrice (weekly Top 10, week ending Nov 22, 2026)",
+      trend: "up",
       coverUrl: null,
-      link: "https://bleedingcool.com/comics/absolute-wonder-woman-26-on-the-weeks-top-10-comics-bestseller-list/"
+      link: "https://www.ebay.com/sch/i.html?_nkw=legion+of+super-heroes+ashcan+sdcc+bat-lad&LH_Sold=1&LH_Complete=1"
     },
     {
       rank: 10,
       title: "Chainkata",
       issue: "#1 — Daniel Warren Johnson Felix Comic Art Wraparound, Limited 1,000 (Image, 2026)",
-      note: "New entry: CovrPrice's #10 for the week ending Nov 22 — the Johnson wraparound Felix exclusive actually posted the list's highest raw sale, omitted from the last edition in favour of Absolute Batman #1.",
+      note: "CovrPrice's #10 for the week ending Nov 22 — the Johnson wraparound Felix exclusive posted the list's highest raw sale.",
       priceSignal: "High sale $305 raw NM, fair market value $273 — CovrPrice (weekly Top 10, week ending Nov 22, 2026)",
       trend: "up",
       coverUrl: null,
