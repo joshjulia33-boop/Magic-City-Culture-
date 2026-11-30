@@ -14,7 +14,7 @@
    (coverUrl: null renders the site's placeholder tile), then push
    this single file. */
 window.MCC_UPCOMING = {
-  updatedAt: "2026-11-30T05:02:25Z",
+  updatedAt: "2026-11-30T14:27:12Z",
   sourceNote: "Release dates and details from publisher solicitations and announcements (DC, Marvel, Image, IDW), Previews listings and comic news. Dates can shift — each slide links to its source.",
   items: [
     {
@@ -36,7 +36,7 @@ window.MCC_UPCOMING = {
       releaseDate: "2026-12-02",
       dateLabel: "Releases Dec 2, 2026",
       whyHot: "A top pick in every Dec 2 preview roundup — Matt Fraction & Jorge Jiménez: Bruce Wayne is assassinated at Gotham's gala and Batman must solve his own alter ego's murder.",
-      coverUrl: null,
+      coverUrl: "https://geekfetch.s3.ca-central-1.amazonaws.com/product_images/202609-0000541278.jpg",
       link: "https://aiptcomics.com/2026/11/25/dc-preview-batman-16-2/"
     },
     {
@@ -47,7 +47,7 @@ window.MCC_UPCOMING = {
       releaseDate: "2026-12-02",
       dateLabel: "Releases Dec 2, 2026",
       whyHot: "Jason Aaron & Rafa Sandoval start a new arc as Superman abandons Earth for deep space — a top pick in the Nov 29 Dec 2 previews, riding the Absolute line's sales heat.",
-      coverUrl: null,
+      coverUrl: "https://geekfetch.s3.ca-central-1.amazonaws.com/product_images/202609-0000541213.jpg",
       link: "https://aiptcomics.com/2026/11/25/dc-preview-absolute-superman-26/"
     },
     {
@@ -58,7 +58,7 @@ window.MCC_UPCOMING = {
       releaseDate: "2026-12-02",
       dateLabel: "Releases Dec 2, 2026",
       whyHot: "Curt Pires & Jok's 64-page premiere with a trading-card game and polybagged secret-cover Booster Bundle — its NYCC ashcan already sold 7 copies at $25 in CovrPrice's week ending Nov 29.",
-      coverUrl: null,
+      coverUrl: "https://geekfetch.s3.ca-central-1.amazonaws.com/product_images/202609-0000541397.jpg",
       link: "https://investcomics.com/top-5-new-key-comics-12-2-26/"
     },
     {
@@ -80,7 +80,7 @@ window.MCC_UPCOMING = {
       releaseDate: "2026-12-02",
       dateLabel: "Releases Dec 2, 2026",
       whyHot: "New entry: the one-shot final battle leading into Hulk War, named in multiple Nov 28-29 Dec 2 preview roundups alongside Maximum X-Men and Venom: P.O.V.",
-      coverUrl: null,
+      coverUrl: "https://images.penguinrandomhouse.com/cover/d/75960621587400111",
       link: "https://comicquest.org/new-comics-releases-dec-2-2026/"
     },
     {
@@ -91,7 +91,7 @@ window.MCC_UPCOMING = {
       releaseDate: "2026-12-09",
       dateLabel: "Releases Dec 9, 2026",
       whyHot: "Tim Seeley & Tony Fleecs' stylized princess slasher launches Dec 9 at 40 pages — named among the most anticipated comics of December 2026.",
-      coverUrl: null,
+      coverUrl: "https://cdn.imagecomics.com/assets/i/series/1126148/the-princess-murders-1-cvr-a-IMG2609A6_086690a9a8d36227a80525f3e0763069.jpg",
       link: "https://bleedingcool.com/comics/image-comics-full-official-december-2026-solicits/"
     },
     {
@@ -102,7 +102,7 @@ window.MCC_UPCOMING = {
       releaseDate: "2026-12-09",
       dateLabel: "Releases Dec 9, 2026 (slipped from Dec 2)",
       whyHot: "Milestone 50th issue and Bad Seeds payoff, with Jim Lee foil and Artgerm variants — an AV Club December pick; date slipped from Dec 2 per Bleeding Cool's Nov 26 late list.",
-      coverUrl: null,
+      coverUrl: "https://geekfetch.s3.ca-central-1.amazonaws.com/product_images/202609-0000541964.jpg",
       link: "https://bleedingcool.com/comics/late-absolute-green-lantern-slips-one-month-absolute-catwoman-two/"
     },
     {
@@ -113,7 +113,7 @@ window.MCC_UPCOMING = {
       releaseDate: "2026-12-23",
       dateLabel: "Releases Dec 23, 2026",
       whyHot: "Its Ito Gotham Central virgin exclusive (limited 500) is already CovrPrice's #7 hottest book a month early at a $119 high sale — #1 sold out its 250K+ first print and orders for #2 passed 100K pre-FOC.",
-      coverUrl: null,
+      coverUrl: "https://geekfetch.s3.ca-central-1.amazonaws.com/product_images/202609-0000541360.jpg",
       link: "https://imagecomics.com/press-releases/chainkata-the-biggest-launch-of-the-year-sold-out-ahead-of-this-weeks-launch-rushed-back-to-print"
     },
     {
