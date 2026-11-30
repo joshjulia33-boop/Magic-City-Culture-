@@ -11,7 +11,7 @@
    (coverUrl: null renders the site's placeholder tile), then push
    this single file. */
 window.MCC_HEAT = {
-  updatedAt: "2026-11-30T14:27:12Z",
+  updatedAt: "2026-11-30T21:04:22Z",
   sourceNote: "Ranked from actual sales across eBay sold, Whatnot, price guides and comic news.",
   items: [
     {
@@ -29,90 +29,90 @@ window.MCC_HEAT = {
       title: "Chainkata",
       issue: "#1 — Ito Virgin Foil, Davis Rider Comics, Limited 444 (Image, 2026)",
       note: "CovrPrice's #2 for the week ending Nov 29 — 27 copies sold, up 119% in 7 days; only 444 copies of the Ito virgin foil exist.",
-      priceSignal: "High sale $195 raw NM, FMV $164 — CovrPrice Top 10, week ending Nov 29, 2026",
+      priceSignal: "27 copies sold, high sale $195 raw NM, FMV $164 — CovrPrice Top 10, week ending Nov 29, 2026",
       trend: "heating",
       coverUrl: "https://itoscaresme.shop/cdn/shop/files/ito-cover-chainkata-1-davis-rider-comics-excl-foil-virgin.jpg",
       link: "https://www.ebay.com/sch/i.html?_nkw=chainkata+%231+ito+virgin+foil&LH_Sold=1&LH_Complete=1"
     },
     {
       rank: 3,
+      title: "Inanna: The Name She Lost",
+      issue: "#1 — Serena Bell 1:20 variant (Vault, 2026)",
+      note: "CovrPrice's #3 for the week ending Nov 29 — the Serena Bell 1:20 incentive sold 6 copies, up 118% in 7 days on cover demand.",
+      priceSignal: "6 copies sold, high sale $106 raw NM, FMV $29 — CovrPrice Top 10, week ending Nov 29, 2026",
+      trend: "heating",
+      coverUrl: "https://www.comixzone.com/media/catalog/product/S/E/SEP268218_HN7Z4ZAWDK629Ie8.jpg",
+      link: "https://www.ebay.com/sch/i.html?_nkw=inanna+the+name+she+lost+%231+serena+bell&LH_Sold=1&LH_Complete=1"
+    },
+    {
+      rank: 4,
+      title: "Afterlife With Archie",
+      issue: "#1 — Francesco Francavilla Cover A (Archie, 2013)",
+      note: "CovrPrice's #4 for the week ending Nov 29 — 8 copies sold, up 75%, after Disney+ cast Archie, Veronica, Betty, Jughead and Sabrina for the Halloween 2027 series.",
+      priceSignal: "8 copies sold, high sale $34 raw NM, FMV $29 — CovrPrice Top 10, week ending Nov 29, 2026",
+      trend: "up",
+      coverUrl: "https://upload.wikimedia.org/wikipedia/en/d/dd/AfterlifewithArchieIssue1cover.jpg",
+      link: "https://www.ebay.com/sch/i.html?_nkw=afterlife+with+archie+%231+francavilla&LH_Sold=1&LH_Complete=1"
+    },
+    {
+      rank: 5,
       title: "Chainkata",
       issue: "#1 — Daniel Warren Johnson regular cover (Image, 2026)",
-      note: "CovrPrice's #5 by rank but the volume king of the week ending Nov 29 — 381 copies sold, up 38%, after the 250K+ first print sold out.",
+      note: "CovrPrice's #5 but the volume king of the week ending Nov 29 — 381 copies sold, up 38%, after the 250K+ first print sold out.",
       priceSignal: "381 copies sold, high sale $100 graded 9.8, raw NM FMV $13 — CovrPrice Top 10, week ending Nov 29, 2026",
       trend: "heating",
       coverUrl: "https://s3.amazonaws.com/comicgeeks/comics/covers/medium-5698084.jpg",
       link: "https://www.ebay.com/sch/i.html?_nkw=chainkata+%231&LH_Sold=1&LH_Complete=1"
     },
     {
-      rank: 4,
-      title: "Absolute Batman",
-      issue: "#1 — Cover A (DC, 2024)",
-      note: "Still posting huge sales — a $9,760 CGC 9.9 sale led the week, and Nov 29 news that Snyder is breaking the animated series' first-season story keeps demand climbing.",
-      priceSignal: "High sale $9,760 CGC 9.9; 19 copies sold, high $350 raw NM, FMV $341 — CovrPrice Top 20, week ending Nov 29, 2026",
-      trend: "heating",
-      coverUrl: "https://geekfetch.s3.ca-central-1.amazonaws.com/product_images/202407-0000462165.jpg",
-      link: "https://www.ebay.com/sch/i.html?_nkw=absolute+batman+%231&LH_Sold=1&LH_Complete=1"
-    },
-    {
-      rank: 5,
-      title: "Absolute Batman",
-      issue: "#25 — Clay Mann & Nick Dragotta Foil (DC, 2026)",
-      note: "New to the Top 10 on pure velocity — 98 copies sold in the CovrPrice week ending Nov 29, up 11%, the second-highest copy count in the Top 20.",
-      priceSignal: "98 copies sold, high sale $75 raw NM, FMV $43 — CovrPrice runners-up, week ending Nov 29, 2026",
-      trend: "up",
-      coverUrl: "https://geekfetch.s3.ca-central-1.amazonaws.com/product_images/202609-0000543309.jpg",
-      link: "https://www.ebay.com/sch/i.html?_nkw=absolute+batman+%2325+foil&LH_Sold=1&LH_Complete=1"
-    },
-    {
       rank: 6,
-      title: "Inanna: The Name She Lost",
-      issue: "#1 — Serena Bell 1:20 variant (Vault, 2026)",
-      note: "CovrPrice's #3 for the week ending Nov 29 — the Serena Bell 1:20 incentive sold 6 copies, up 118% in 7 days.",
-      priceSignal: "High sale $106 raw NM, FMV $29 — CovrPrice Top 10, week ending Nov 29, 2026",
-      trend: "up",
-      coverUrl: "https://www.comixzone.com/media/catalog/product/S/E/SEP268218_HN7Z4ZAWDK629Ie8.jpg",
-      link: "https://www.ebay.com/sch/i.html?_nkw=inanna+the+name+she+lost+%231+serena+bell&LH_Sold=1&LH_Complete=1"
+      title: "Chainkata",
+      issue: "#1 — Nick Dragotta Felix Comic Art exclusive, Limited 1000 (Image, 2026)",
+      note: "New to our Top 10 at CovrPrice #6 — 11 copies sold, up 30%; Absolute Batman artist Nick Dragotta's Felix exclusive, limited to 1,000.",
+      priceSignal: "11 copies sold, high sale $200 raw NM, FMV $157 — CovrPrice Top 10, week ending Nov 29, 2026",
+      trend: "heating",
+      coverUrl: null,
+      link: "https://www.ebay.com/sch/i.html?_nkw=chainkata+%231+dragotta+felix&LH_Sold=1&LH_Complete=1"
     },
     {
       rank: 7,
-      title: "Afterlife With Archie",
-      issue: "#1 — Francesco Francavilla Cover A (Archie, 2013)",
-      note: "CovrPrice's #4 for the week ending Nov 29 — 8 copies sold, up 75%, after Disney+ cast Archie, Veronica, Betty, Jughead and Sabrina for the Halloween 2027 series.",
-      priceSignal: "High sale $34 raw NM, FMV $29 — CovrPrice Top 10, week ending Nov 29, 2026",
-      trend: "up",
-      coverUrl: "https://upload.wikimedia.org/wikipedia/en/d/dd/AfterlifewithArchieIssue1cover.jpg",
-      link: "https://www.ebay.com/sch/i.html?_nkw=afterlife+with+archie+%231+francavilla&LH_Sold=1&LH_Complete=1"
-    },
-    {
-      rank: 8,
       title: "Chainkata",
       issue: "#2 — Ito Gotham Central Comics Virgin, Limited 500 (Image, 2026)",
-      note: "New entry and already CovrPrice's #7 — 7 copies sold a full month before release as the Ito exclusive formula repeats for issue #2.",
-      priceSignal: "High sale $119 raw NM, FMV $110 — CovrPrice Top 10, week ending Nov 29, 2026",
+      note: "CovrPrice's #7 — 7 copies sold a full month before release as the Ito exclusive formula repeats for issue #2.",
+      priceSignal: "7 copies sold, high sale $119 raw NM, FMV $110 — CovrPrice Top 10, week ending Nov 29, 2026",
       trend: "heating",
       coverUrl: "https://www.gothamcentralcomics.com/cdn/shop/files/Chainkata_02_CoverZF_Front.jpg",
       link: "https://www.ebay.com/sch/i.html?_nkw=chainkata+%232+ito+gotham+central&LH_Sold=1&LH_Complete=1"
     },
     {
-      rank: 9,
-      title: "Marvel Super-Heroes Secret Wars",
-      issue: "#8 — Newsstand (Marvel, 1984)",
-      note: "A Key Collector Hot 10 staple (Nov 17 edition) — the first black suit keeps posting big graded sales, led by a $2,495 CGC 9.8 Newsstand copy in the Nov 29 ComicTom countdown.",
-      priceSignal: "Top sale $2,495 CGC 9.8 Newsstand — Key Collector Hot 10 / ComicTom weekly countdown, Nov 29, 2026",
+      rank: 8,
+      title: "Chainkata",
+      issue: "#Ashcan — Daniel Warren Johnson Retailer Preview (Image, 2026)",
+      note: "New to our Top 10 at CovrPrice #8 — 9 copies sold, up 14%; the July retailer-preview ashcan was the first look at the series now dominating the chart.",
+      priceSignal: "9 copies sold, high sale $300 raw NM+, FMV $189 — CovrPrice Top 10, week ending Nov 29, 2026",
       trend: "up",
-      coverUrl: "https://upload.wikimedia.org/wikipedia/en/4/42/Secret_Wars_8.jpg",
-      link: "https://www.ebay.com/sch/i.html?_nkw=secret+wars+%238+newsstand&LH_Sold=1&LH_Complete=1"
+      coverUrl: null,
+      link: "https://www.ebay.com/sch/i.html?_nkw=chainkata+ashcan+retailer+preview&LH_Sold=1&LH_Complete=1"
+    },
+    {
+      rank: 9,
+      title: "Legion of Super-Heroes",
+      issue: "#Ashcan — 2026 SDCC Preview (DC, 2026)",
+      note: "CovrPrice's #9 — 11 copies sold after collectors discovered the wraparound back cover is the first cover appearance of Bat-Lad.",
+      priceSignal: "11 copies sold, high sale $32 raw NM, FMV $24 — CovrPrice Top 10, week ending Nov 29, 2026",
+      trend: "up",
+      coverUrl: null,
+      link: "https://www.ebay.com/sch/i.html?_nkw=legion+of+super-heroes+ashcan+sdcc&LH_Sold=1&LH_Complete=1"
     },
     {
       rank: 10,
-      title: "Legion of Super-Heroes",
-      issue: "#Ashcan — 2026 SDCC Preview (DC, 2026)",
-      note: "New entry at CovrPrice #9 — 11 copies sold after collectors discovered the wraparound back cover is the first cover appearance of Bat-Lad.",
-      priceSignal: "11 copies sold, high sale $32 raw NM, FMV $24 — CovrPrice Top 10, week ending Nov 29, 2026",
+      title: "Chainkata",
+      issue: "#1 — Daniel Warren Johnson Felix Comic Art Wraparound, Limited 1000 (Image, 2026)",
+      note: "New to our Top 10 at CovrPrice #10 — Johnson's own wraparound Felix exclusive, limited to 1,000, posted the highest raw price of any Chainkata edition this week.",
+      priceSignal: "High sale $305 raw NM, FMV $273 — CovrPrice Top 10 via Bleeding Cool, week ending Nov 29, 2026",
       trend: "up",
-      coverUrl: "https://i.ebayimg.com/images/g/cb4AAeSwLBFqhZcd/s-l1600.jpg",
-      link: "https://www.ebay.com/sch/i.html?_nkw=legion+of+super-heroes+ashcan+sdcc&LH_Sold=1&LH_Complete=1"
+      coverUrl: null,
+      link: "https://www.ebay.com/sch/i.html?_nkw=chainkata+%231+felix+wraparound&LH_Sold=1&LH_Complete=1"
     }
   ]
 };
