@@ -11,7 +11,7 @@
    (coverUrl: null renders the site's placeholder tile), then push
    this single file. */
 window.MCC_HEAT = {
-  updatedAt: "2026-11-30T21:04:22Z",
+  updatedAt: "2026-11-30T21:13:44Z",
   sourceNote: "Ranked from actual sales across eBay sold, Whatnot, price guides and comic news.",
   items: [
     {
@@ -71,7 +71,7 @@ window.MCC_HEAT = {
       note: "New to our Top 10 at CovrPrice #6 — 11 copies sold, up 30%; Absolute Batman artist Nick Dragotta's Felix exclusive, limited to 1,000.",
       priceSignal: "11 copies sold, high sale $200 raw NM, FMV $157 — CovrPrice Top 10, week ending Nov 29, 2026",
       trend: "heating",
-      coverUrl: null,
+      coverUrl: "https://shop.thirdeyecomics.com/cdn/shop/files/dc-comics-comic-books-chainkata-1-nick-dragotta-felix-comic-art-exclusive-release-date-12-30-2026-te-0926im0263-dragotta-felix-1266916378.jpg",
       link: "https://www.ebay.com/sch/i.html?_nkw=chainkata+%231+dragotta+felix&LH_Sold=1&LH_Complete=1"
     },
     {
@@ -91,7 +91,7 @@ window.MCC_HEAT = {
       note: "New to our Top 10 at CovrPrice #8 — 9 copies sold, up 14%; the July retailer-preview ashcan was the first look at the series now dominating the chart.",
       priceSignal: "9 copies sold, high sale $300 raw NM+, FMV $189 — CovrPrice Top 10, week ending Nov 29, 2026",
       trend: "up",
-      coverUrl: null,
+      coverUrl: "https://i.ebayimg.com/images/g/vRUAAeSwKfxqx-5x/s-l500.jpg",
       link: "https://www.ebay.com/sch/i.html?_nkw=chainkata+ashcan+retailer+preview&LH_Sold=1&LH_Complete=1"
     },
     {
@@ -101,7 +101,7 @@ window.MCC_HEAT = {
       note: "CovrPrice's #9 — 11 copies sold after collectors discovered the wraparound back cover is the first cover appearance of Bat-Lad.",
       priceSignal: "11 copies sold, high sale $32 raw NM, FMV $24 — CovrPrice Top 10, week ending Nov 29, 2026",
       trend: "up",
-      coverUrl: null,
+      coverUrl: "https://i.ebayimg.com/images/g/cb4AAeSwLBFqhZcd/s-l1600.jpg",
       link: "https://www.ebay.com/sch/i.html?_nkw=legion+of+super-heroes+ashcan+sdcc&LH_Sold=1&LH_Complete=1"
     },
     {
@@ -111,7 +111,7 @@ window.MCC_HEAT = {
       note: "New to our Top 10 at CovrPrice #10 — Johnson's own wraparound Felix exclusive, limited to 1,000, posted the highest raw price of any Chainkata edition this week.",
       priceSignal: "High sale $305 raw NM, FMV $273 — CovrPrice Top 10 via Bleeding Cool, week ending Nov 29, 2026",
       trend: "up",
-      coverUrl: null,
+      coverUrl: "https://shop.thirdeyecomics.com/cdn/shop/files/dc-comics-comic-books-chainkata-1-daniel-warren-johnson-felix-comic-art-exclusive-release-date-12-30-2026-te-0926im0263-dwj-felix-1266916376.jpg",
       link: "https://www.ebay.com/sch/i.html?_nkw=chainkata+%231+felix+wraparound&LH_Sold=1&LH_Complete=1"
     }
   ]

@@ -14,7 +14,7 @@
    (coverUrl: null renders the site's placeholder tile), then push
    this single file. */
 window.MCC_UPCOMING = {
-  updatedAt: "2026-11-30T21:04:22Z",
+  updatedAt: "2026-11-30T21:13:44Z",
   sourceNote: "Release dates and details from publisher solicitations and announcements (DC, Marvel, Image, IDW), Previews listings and comic news. Dates can shift — each slide links to its source.",
   items: [
     {
@@ -25,7 +25,7 @@ window.MCC_UPCOMING = {
       releaseDate: "2026-12-16",
       dateLabel: "Releases Dec 16, 2026",
       whyHot: "New #1 at the top: Snyder & Tieri with Francavilla art — Snyder calls it 'a pretty crucial issue' feeding the main Absolute Batman series; the Ark-M Special is on a fourth printing, and Beyond Ark-M is on December's most-anticipated lists.",
-      coverUrl: null,
+      coverUrl: "https://shop.thirdeyecomics.com/cdn/shop/files/dc-comics-comic-books-absolute-batman-beyond-ark-m-1-one-shot-cvr-a-francesco-francavilla-release-date-12-16-2026-76194140129400111-0926dc0047-1267676840.jpg",
       link: "https://www.cbr.com/absolute-batman-future-scott-snyder-confirms/"
     },
     {
@@ -124,7 +124,7 @@ window.MCC_UPCOMING = {
       releaseDate: "2026-12-23",
       dateLabel: "Releases Dec 23, 2026",
       whyHot: "New entry: Parker, Sheridan & Paco Medina — a gamma-powered Fantastic Four vs. a cosmic-powered Bruce Banner, eight hours before two Earths collide; part of Marvel's Secret Wars-lead-in Incursions one-shots, on December's most-anticipated lists.",
-      coverUrl: null,
+      coverUrl: "https://images.penguinrandomhouse.com/cover/d/75960621768700111",
       link: "https://icv2.com/articles/previews/view/63462/preview-incursions-1s-one-shots-covers"
     }
   ]
