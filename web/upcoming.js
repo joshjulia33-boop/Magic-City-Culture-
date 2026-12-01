@@ -14,7 +14,7 @@
    (coverUrl: null renders the site's placeholder tile), then push
    this single file. */
 window.MCC_UPCOMING = {
-  updatedAt: "2026-12-01T05:03:29Z",
+  updatedAt: "2026-12-01T13:03:57Z",
   sourceNote: "Release dates and details from publisher solicitations and announcements (DC, Marvel, Image, IDW), Previews listings and comic news. Dates can shift — each slide links to its source.",
   items: [
     {
@@ -24,23 +24,34 @@ window.MCC_UPCOMING = {
       publisher: "DC",
       releaseDate: "2026-12-16",
       dateLabel: "Releases Dec 16, 2026",
-      whyHot: "Still #1: Snyder & Tieri with Francavilla art — Snyder calls it 'a pretty crucial issue' feeding the main Absolute Batman series, with the Absolute Professor Pyg origin; the Ark-M Special is on a fourth printing.",
+      whyHot: "Still #1: Snyder & Tieri with Francavilla art — Snyder calls it 'a pretty crucial issue' feeding the main Absolute Batman series, with the Absolute Professor Pyg origin; also on December's most-anticipated lists.",
       coverUrl: "https://shop.thirdeyecomics.com/cdn/shop/files/dc-comics-comic-books-absolute-batman-beyond-ark-m-1-one-shot-cvr-a-francesco-francavilla-release-date-12-16-2026-76194140129400111-0926dc0047-1267676840.jpg",
       link: "https://www.cbr.com/absolute-batman-future-scott-snyder-confirms/"
     },
     {
       rank: 2,
+      title: "Batman",
+      issue: "#16 (DC, 2026)",
+      publisher: "DC",
+      releaseDate: "2026-12-02",
+      dateLabel: "Releases Dec 2, 2026",
+      whyHot: "Out tomorrow and #1 on League of Comic Geeks' most-anticipated list for Dec 2: Matt Fraction & Jorge Jiménez — Bruce Wayne is assassinated at Gotham's gala and Batman must solve his own alter ego's murder.",
+      coverUrl: "https://geekfetch.s3.ca-central-1.amazonaws.com/product_images/202609-0000541278.jpg",
+      link: "https://bleedingcool.com/comics/batman-and-ben-10-in-the-top-50-anticipated-comics-this-wednesday/"
+    },
+    {
+      rank: 3,
       title: "Maximum X-Men",
       issue: "#1 (Marvel, 2026)",
       publisher: "Marvel",
       releaseDate: "2026-12-02",
       dateLabel: "Releases Dec 2, 2026",
-      whyHot: "Out tomorrow: Christopher Yost & Tony S. Daniel — with the Avengers gone after Armageddon, Storm and Wolverine assemble Earth's Mightiest Mutants; a lead pick in Comics Heating Up's Dec 2 roundup.",
+      whyHot: "Out tomorrow: Christopher Yost & Tony S. Daniel — with the Avengers gone after Armageddon, Storm and Wolverine assemble Earth's Mightiest Mutants against the Annihilation Wave; a lead pick in Comics Heating Up's Dec 2 roundup.",
       coverUrl: "https://images.penguinrandomhouse.com/cover/d/75960621728100111",
       link: "https://comicsheatingup.net/2026/12/01/comic-picks-of-the-week-for-delivery-12-2-26/"
     },
     {
-      rank: 3,
+      rank: 4,
       title: "Chainkata",
       issue: "#2 (Image, 2026)",
       publisher: "Image",
@@ -51,7 +62,7 @@ window.MCC_UPCOMING = {
       link: "https://imagecomics.com/press-releases/chainkata-the-biggest-launch-of-the-year-sold-out-ahead-of-this-weeks-launch-rushed-back-to-print"
     },
     {
-      rank: 4,
+      rank: 5,
       title: "Jessica Jones: Alias",
       issue: "#1 (Marvel, 2026)",
       publisher: "Marvel",
@@ -62,7 +73,18 @@ window.MCC_UPCOMING = {
       link: "https://www.marvel.com/articles/comics/jessica-jones-alias-25th-anniversary-series-brian-michael-bendis-michael-gaydos-december-2026"
     },
     {
-      rank: 5,
+      rank: 6,
+      title: "Legion of Super-Heroes",
+      issue: "#4 (DC, 2026)",
+      publisher: "DC",
+      releaseDate: "2026-12-09",
+      dateLabel: "Releases Dec 9, 2026",
+      whyHot: "New entry: DC's solicitation says 'INTRODUCING... BAT LAD?!' — Williamson & Sherman debut the mysterious new Legionnaire whose first cover appearance on the SDCC ashcan is already a CovrPrice Top 10 mover.",
+      coverUrl: "https://s3.amazonaws.com/comicgeeks/comics/covers/large-5853245.jpg",
+      link: "https://leagueofcomicgeeks.com/solicitations/14812/dc-comics-december-2026"
+    },
+    {
+      rank: 7,
       title: "Creature Corps",
       issue: "#1 (Image, 2026)",
       publisher: "Image",
@@ -73,48 +95,26 @@ window.MCC_UPCOMING = {
       link: "https://comicsheatingup.net/2026/12/01/comic-picks-of-the-week-for-delivery-12-2-26/"
     },
     {
-      rank: 6,
-      title: "Batman",
-      issue: "#16 (DC, 2026)",
-      publisher: "DC",
-      releaseDate: "2026-12-02",
-      dateLabel: "Releases Dec 2, 2026",
-      whyHot: "Out tomorrow from Matt Fraction & Jorge Jiménez: Bruce Wayne is assassinated at Gotham's gala and Batman must solve his own alter ego's murder — a top pick in Dec 2 preview roundups.",
-      coverUrl: "https://geekfetch.s3.ca-central-1.amazonaws.com/product_images/202609-0000541278.jpg",
-      link: "https://aiptcomics.com/2026/11/25/dc-preview-batman-16-2/"
-    },
-    {
-      rank: 7,
-      title: "Merciless",
-      issue: "#1 (of 4) (Image, 2026)",
-      publisher: "Image",
-      releaseDate: "2026-12-02",
-      dateLabel: "Releases Dec 2, 2026",
-      whyHot: "New entry, out tomorrow: Mirka Andolfo's long-awaited sequel to the international hit Mercy, 15 years later in Woodsburgh — with a Homare virgin 1:25 and an Andolfo virgin foil 1:100.",
-      coverUrl: "https://cdn.imagecomics.com/assets/i/releases/1127151/merciless-1-of-4_456a500917.jpg",
-      link: "https://bleedingcool.com/comics/merciless-1-preview-electric-sumac-is-one-hell-of-a-drug/"
-    },
-    {
       rank: 8,
-      title: "Infernal Hulk vs. Avengers",
-      issue: "#1 — One-shot (Marvel, 2026)",
-      publisher: "Marvel",
-      releaseDate: "2026-12-02",
-      dateLabel: "Releases Dec 2, 2026",
-      whyHot: "New entry, out tomorrow: Johnson & Magno end the March to Hulk War — Marvel promises one of the most brutal Avengers defeats ever and reveals the corrupted Infernal Avengers; #12 on League of Comic Geeks' Dec 2 anticipated list.",
-      coverUrl: "https://images.penguinrandomhouse.com/cover/d/75960621587400111",
-      link: "https://aiptcomics.com/2026/11/18/marvel-infernal-avengers-hulk-war/"
-    },
-    {
-      rank: 9,
       title: "Absolute Superman",
       issue: "#26 (DC, 2026)",
       publisher: "DC",
       releaseDate: "2026-12-02",
       dateLabel: "Releases Dec 2, 2026",
-      whyHot: "New entry, out tomorrow: a new story arc begins — Aaron & Sandoval send a drained Superman into the Absolute Cosmos to a dying planet wired to a female Brainiac; Comics Heating Up flags Absolute books for first Absolute appearances.",
+      whyHot: "Out tomorrow and #2 on League of Comic Geeks' most-anticipated list for Dec 2: a new arc begins — Aaron & Sandoval send a drained Superman into the Absolute Cosmos to a dying planet wired to a female Brainiac.",
       coverUrl: "https://geekfetch.s3.ca-central-1.amazonaws.com/product_images/202609-0000541213.jpg",
-      link: "https://bleedingcool.com/comics/absolute-superman-26-preview-earth-left-on-read/"
+      link: "https://bleedingcool.com/comics/batman-and-ben-10-in-the-top-50-anticipated-comics-this-wednesday/"
+    },
+    {
+      rank: 9,
+      title: "Fugitive X-Force",
+      issue: "#1 (of 5) (Marvel, 2026)",
+      publisher: "Marvel",
+      releaseDate: "2026-12-09",
+      dateLabel: "Releases Dec 9, 2026",
+      whyHot: "New entry: Tim Seeley & Áthila Fabbio — Cable's mind is compromised, Boom-Boom leads for the first time, and the framed team runs from everyone; variants include a Canete virgin 1:100.",
+      coverUrl: "https://gatecrashers.fan/wp-content/uploads/2026/09/FUGXFORCE2026001_Cover.webp",
+      link: "https://gatecrashers.fan/2026/09/24/marvel-comics-solicitations-december-2026/"
     },
     {
       rank: 10,

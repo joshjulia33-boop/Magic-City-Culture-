@@ -11,14 +11,14 @@
    (coverUrl: null renders the site's placeholder tile), then push
    this single file. */
 window.MCC_HEAT = {
-  updatedAt: "2026-12-01T05:03:29Z",
+  updatedAt: "2026-12-01T13:03:57Z",
   sourceNote: "Ranked from actual sales across eBay sold, Whatnot, price guides and comic news.",
   items: [
     {
       rank: 1,
       title: "Chainkata",
       issue: "#1 — Daniel Warren Johnson regular cover (Image, 2026)",
-      note: "Volume king of CovrPrice's week ending Nov 29 — 381 copies sold, up 38%, after the 250K+ first print sold out; no other book came close on copies moved.",
+      note: "Still the volume king in CovrPrice's week ending Nov 29 — 381 copies sold, up 38%, after the 250K+ first print sold out; no other book came close on copies moved.",
       priceSignal: "381 copies sold, high sale $100 graded 9.8, raw NM FMV $13 — CovrPrice Top 10, week ending Nov 29, 2026",
       trend: "heating",
       coverUrl: "https://s3.amazonaws.com/comicgeeks/comics/covers/medium-5698084.jpg",
@@ -48,7 +48,7 @@ window.MCC_HEAT = {
       rank: 4,
       title: "Absolute Batman",
       issue: "#25 — Clay Mann & Nick Dragotta Foil (DC, 2026)",
-      note: "New to our Top 10 from CovrPrice's runners-up — 98 copies sold, the second-highest volume in the whole Top 20, up 11% in 7 days.",
+      note: "98 copies sold in CovrPrice's week ending Nov 29 — the second-highest volume in the whole Top 20, up 11% in 7 days.",
       priceSignal: "98 copies sold, high sale $75 raw NM, FMV $43 — CovrPrice Top 20 runners-up, week ending Nov 29, 2026",
       trend: "heating",
       coverUrl: "https://media.mycomicshop.com/n_iv/600/8716780.jpg",
@@ -56,23 +56,23 @@ window.MCC_HEAT = {
     },
     {
       rank: 5,
-      title: "Inanna: The Name She Lost",
-      issue: "#1 — Serena Bell 1:20 variant (Vault, 2026)",
-      note: "CovrPrice's #3 for the week ending Nov 29 — the Serena Bell 1:20 incentive sold 6 copies, up 118% in 7 days on cover demand.",
-      priceSignal: "6 copies sold, high sale $106 raw NM, FMV $29 — CovrPrice Top 10, week ending Nov 29, 2026",
+      title: "Chainkata",
+      issue: "#1 — Daniel Warren Johnson Felix Comic Art Wraparound, Limited 1000 (Image, 2026)",
+      note: "New to our Top 10 from CovrPrice's Top 10 — DWJ's own wraparound Felix exclusive posted the list's highest raw FMV at $273, with a $305 high sale.",
+      priceSignal: "High sale $305 raw NM, FMV $273 — CovrPrice Top 10, week ending Nov 29, 2026 (via Bleeding Cool)",
       trend: "heating",
-      coverUrl: "https://www.comixzone.com/media/catalog/product/S/E/SEP268218_HN7Z4ZAWDK629Ie8.jpg",
-      link: "https://www.ebay.com/sch/i.html?_nkw=inanna+the+name+she+lost+%231+serena+bell&LH_Sold=1&LH_Complete=1"
+      coverUrl: "https://shop.thirdeyecomics.com/cdn/shop/files/dc-comics-comic-books-chainkata-1-daniel-warren-johnson-felix-comic-art-exclusive-release-date-12-30-2026-te-0926im0263-dwj-felix-1266916376.jpg",
+      link: "https://www.ebay.com/sch/i.html?_nkw=chainkata+%231+felix+wraparound&LH_Sold=1&LH_Complete=1"
     },
     {
       rank: 6,
-      title: "Afterlife With Archie",
-      issue: "#1 — Francesco Francavilla Cover A (Archie, 2013)",
-      note: "CovrPrice's #4 for the week ending Nov 29 — 8 copies sold, up 75%, after Disney+ cast Archie, Veronica, Betty, Jughead and Sabrina for the Halloween 2027 series.",
-      priceSignal: "8 copies sold, high sale $34 raw NM, FMV $29 — CovrPrice Top 10, week ending Nov 29, 2026",
-      trend: "up",
-      coverUrl: "https://upload.wikimedia.org/wikipedia/en/d/dd/AfterlifewithArchieIssue1cover.jpg",
-      link: "https://www.ebay.com/sch/i.html?_nkw=afterlife+with+archie+%231+francavilla&LH_Sold=1&LH_Complete=1"
+      title: "Chainkata",
+      issue: "Ashcan — Daniel Warren Johnson Retailer Preview (Image, 2026)",
+      note: "New to our Top 10 from CovrPrice's Top 10 — the July retailer-preview ashcan that started the Chainkata run sold 9 copies, up 14%, at a $300 high sale.",
+      priceSignal: "9 copies sold, high sale $300 raw NM+, FMV $189 — CovrPrice Top 10, week ending Nov 29, 2026",
+      trend: "heating",
+      coverUrl: "https://i.ebayimg.com/images/g/vRUAAeSwKfxqx-5x/s-l500.jpg",
+      link: "https://www.ebay.com/sch/i.html?_nkw=chainkata+ashcan+retailer+preview&LH_Sold=1&LH_Complete=1"
     },
     {
       rank: 7,
@@ -86,33 +86,33 @@ window.MCC_HEAT = {
     },
     {
       rank: 8,
-      title: "X-Men",
-      issue: "#266 — Andy Kubert Direct (Marvel, 1990)",
-      note: "New to our Top 10 from CovrPrice's runners-up — 13 copies sold, up 9%; the first Gambit key keeps moving at graded prices near $600.",
-      priceSignal: "13 copies sold, high sale $590 graded 9.8, raw NM FMV $150 — CovrPrice Top 20 runners-up, week ending Nov 29, 2026",
-      trend: "up",
-      coverUrl: "https://media.mycomicshop.com/n_iv/600/795299.jpg",
-      link: "https://www.ebay.com/sch/i.html?_nkw=x-men+%23266&LH_Sold=1&LH_Complete=1"
+      title: "Chainkata",
+      issue: "#2 — Ito Gotham Central Comics Virgin, Limited 500 (Image, 2026)",
+      note: "New to our Top 10 from CovrPrice's Top 10 — this #2 exclusive sold 7 copies a month before its Dec 23 release, up 21.5%, at a $119 high sale.",
+      priceSignal: "7 copies sold, high sale $119 raw NM, FMV $110 — CovrPrice Top 10, week ending Nov 29, 2026",
+      trend: "heating",
+      coverUrl: "https://www.gothamcentralcomics.com/cdn/shop/files/Chainkata_02_CoverZF_Front.jpg",
+      link: "https://www.ebay.com/sch/i.html?_nkw=chainkata+%232+ito+gotham+central&LH_Sold=1&LH_Complete=1"
     },
     {
       rank: 9,
-      title: "Spawn",
-      issue: "#9 — Todd McFarlane Direct (Image, 1993)",
-      note: "New to our Top 10 from CovrPrice's runners-up — 19 copies sold, up 8%; the first Angela book never leaves the movers list for long.",
-      priceSignal: "19 copies sold, high sale $86 graded 9.8, raw NM FMV $11 — CovrPrice Top 20 runners-up, week ending Nov 29, 2026",
-      trend: "up",
-      coverUrl: "https://media.mycomicshop.com/n_iv/600/725809.jpg",
-      link: "https://www.ebay.com/sch/i.html?_nkw=spawn+%239&LH_Sold=1&LH_Complete=1"
+      title: "Inanna: The Name She Lost",
+      issue: "#1 — Serena Bell 1:20 variant (Vault, 2026)",
+      note: "CovrPrice's #3 for the week ending Nov 29 — the Serena Bell 1:20 incentive sold 6 copies, up 118% in 7 days on cover demand.",
+      priceSignal: "6 copies sold, high sale $106 raw NM, FMV $29 — CovrPrice Top 10, week ending Nov 29, 2026",
+      trend: "heating",
+      coverUrl: "https://www.comixzone.com/media/catalog/product/S/E/SEP268218_HN7Z4ZAWDK629Ie8.jpg",
+      link: "https://www.ebay.com/sch/i.html?_nkw=inanna+the+name+she+lost+%231+serena+bell&LH_Sold=1&LH_Complete=1"
     },
     {
       rank: 10,
-      title: "Absolute Batman",
-      issue: "#1 — Nick Dragotta Regular (DC, 2024)",
-      note: "New to our Top 10 from CovrPrice's runners-up — 19 copies sold, up 6%, with raw copies still clearing above $300 two years after launch.",
-      priceSignal: "19 copies sold, high sale $350 raw NM, FMV $341 — CovrPrice Top 20 runners-up, week ending Nov 29, 2026",
+      title: "Afterlife With Archie",
+      issue: "#1 — Francesco Francavilla Cover A (Archie, 2013)",
+      note: "CovrPrice's #4 for the week ending Nov 29 — 8 copies sold, up 75%, after Disney+ cast Archie, Veronica, Betty, Jughead and Sabrina for the Halloween 2027 series.",
+      priceSignal: "8 copies sold, high sale $34 raw NM, FMV $29 — CovrPrice Top 10, week ending Nov 29, 2026",
       trend: "up",
-      coverUrl: "https://media.mycomicshop.com/n_iv/600/7694879.jpg",
-      link: "https://www.ebay.com/sch/i.html?_nkw=absolute+batman+%231+dragotta&LH_Sold=1&LH_Complete=1"
+      coverUrl: "https://upload.wikimedia.org/wikipedia/en/d/dd/AfterlifewithArchieIssue1cover.jpg",
+      link: "https://www.ebay.com/sch/i.html?_nkw=afterlife+with+archie+%231+francavilla&LH_Sold=1&LH_Complete=1"
     }
   ]
 };
