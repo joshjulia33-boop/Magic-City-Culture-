@@ -11,108 +11,108 @@
    (coverUrl: null renders the site's placeholder tile), then push
    this single file. */
 window.MCC_HEAT = {
-  updatedAt: "2026-12-01T13:03:57Z",
+  updatedAt: "2026-12-01T21:06:18Z",
   sourceNote: "Ranked from actual sales across eBay sold, Whatnot, price guides and comic news.",
   items: [
     {
       rank: 1,
-      title: "Chainkata",
-      issue: "#1 — Daniel Warren Johnson regular cover (Image, 2026)",
-      note: "Still the volume king in CovrPrice's week ending Nov 29 — 381 copies sold, up 38%, after the 250K+ first print sold out; no other book came close on copies moved.",
-      priceSignal: "381 copies sold, high sale $100 graded 9.8, raw NM FMV $13 — CovrPrice Top 10, week ending Nov 29, 2026",
+      title: "Capes",
+      issue: "#13 — Nate Bellegarde & Annalisa Leoni Business Baby Variant, Cover G (Image, 2026)",
+      note: "CovrPrice's #1 for the week ending Nov 30 — first in-comic appearance of Business Baby from the Invincible animated series, with Kirkman & Bellegarde's origin backup starting here.",
+      priceSignal: "High sale $40 raw NM, FMV $24 raw NM — CovrPrice Top 10, week ending Nov 30, 2026 (via Bleeding Cool)",
       trend: "heating",
-      coverUrl: "https://s3.amazonaws.com/comicgeeks/comics/covers/medium-5698084.jpg",
-      link: "https://www.ebay.com/sch/i.html?_nkw=chainkata+%231&LH_Sold=1&LH_Complete=1"
+      coverUrl: "https://geekfetch.s3.ca-central-1.amazonaws.com/product_images/202610-0000543453.jpg",
+      link: "https://bleedingcool.com/comics/business-baby-fireborn-absolute-batman-the-top-10-hottest-comics/"
     },
     {
       rank: 2,
-      title: "Star Trek",
-      issue: "#2 — Photo Cover B (IDW, 2026)",
-      note: "CovrPrice's #1 mover for the week ending Nov 29 — 25 copies sold at a 7-day growth trend of 268% as fans hunt the Patrick Stewart photo cover.",
-      priceSignal: "25 copies sold, high sale $20 raw NM, FMV $16 — CovrPrice Top 10, week ending Nov 29, 2026",
+      title: "Lost Fantasy",
+      issue: "#5 — Maxi Dallo Regular Cover A (Image, 2025)",
+      note: "CovrPrice's #2 for the week ending Nov 30 — Titmouse announced a Fireborn animated series, and this issue holds Fireborn's first look, so buyers are grabbing it early.",
+      priceSignal: "High sale $70 raw NM, FMV $55 raw NM — CovrPrice Top 10, week ending Nov 30, 2026 (via Bleeding Cool)",
       trend: "heating",
-      coverUrl: "https://media.versedb.com/uploads/issues/star-trek-2026-2-1221907/star-trek-2026-2-1185527-197yx5o-cover_md.webp",
-      link: "https://comicsheatingup.net/2026/11/30/covrprice-com-top-ten-for-week-ending-11-29-26/"
+      coverUrl: "https://cdn.imagecomics.com/assets/i/releases/1100382/lost-fantasy-5_a25ea8155b.jpg",
+      link: "https://bleedingcool.com/comics/business-baby-fireborn-absolute-batman-the-top-10-hottest-comics/"
     },
     {
       rank: 3,
-      title: "Chainkata",
-      issue: "#1 — Ito Virgin Foil, Davis Rider Comics, Limited 444 (Image, 2026)",
-      note: "CovrPrice's #2 for the week ending Nov 29 — 27 copies sold, up 119% in 7 days; only 444 copies of the Ito virgin foil exist.",
-      priceSignal: "27 copies sold, high sale $195 raw NM, FMV $164 — CovrPrice Top 10, week ending Nov 29, 2026",
-      trend: "heating",
-      coverUrl: "https://itoscaresme.shop/cdn/shop/files/ito-cover-chainkata-1-davis-rider-comics-excl-foil-virgin.jpg",
-      link: "https://www.ebay.com/sch/i.html?_nkw=chainkata+%231+ito+virgin+foil&LH_Sold=1&LH_Complete=1"
+      title: "Absolute Batman",
+      issue: "#1 — Nick Dragotta 4th Print Inks/Foil Variant (DC, 2024)",
+      note: "CovrPrice's #3 for the week ending Nov 30 — Black Friday promotions plus Snyder confirming the Absolute Batman animated series is still moving forward.",
+      priceSignal: "High sale $39 raw VF, FMV $44 raw NM — CovrPrice Top 10, week ending Nov 30, 2026 (via Bleeding Cool)",
+      trend: "up",
+      coverUrl: "https://geekfetch.s3.ca-central-1.amazonaws.com/product_images/202411-0000479132.jpg",
+      link: "https://bleedingcool.com/comics/business-baby-fireborn-absolute-batman-the-top-10-hottest-comics/"
     },
     {
       rank: 4,
-      title: "Absolute Batman",
-      issue: "#25 — Clay Mann & Nick Dragotta Foil (DC, 2026)",
-      note: "98 copies sold in CovrPrice's week ending Nov 29 — the second-highest volume in the whole Top 20, up 11% in 7 days.",
-      priceSignal: "98 copies sold, high sale $75 raw NM, FMV $43 — CovrPrice Top 20 runners-up, week ending Nov 29, 2026",
+      title: "Fireborn",
+      issue: "#1 — Patrick Mulholland Regular Cover A (Image, 2026)",
+      note: "CovrPrice's #4 for the week ending Nov 30 — first issue and first appearance of Fireborn, spiking on the Titmouse animated-series announcement.",
+      priceSignal: "High sale $15 raw NM, FMV $16 raw NM — CovrPrice Top 10, week ending Nov 30, 2026 (via Bleeding Cool)",
       trend: "heating",
-      coverUrl: "https://media.mycomicshop.com/n_iv/600/8716780.jpg",
-      link: "https://www.ebay.com/sch/i.html?_nkw=absolute+batman+%2325+foil&LH_Sold=1&LH_Complete=1"
+      coverUrl: "https://cdn.imagecomics.com/assets/i/releases/1107661/fireborn-1_bfedefe7f5.jpg",
+      link: "https://bleedingcool.com/comics/business-baby-fireborn-absolute-batman-the-top-10-hottest-comics/"
     },
     {
       rank: 5,
       title: "Chainkata",
-      issue: "#1 — Daniel Warren Johnson Felix Comic Art Wraparound, Limited 1000 (Image, 2026)",
-      note: "New to our Top 10 from CovrPrice's Top 10 — DWJ's own wraparound Felix exclusive posted the list's highest raw FMV at $273, with a $305 high sale.",
-      priceSignal: "High sale $305 raw NM, FMV $273 — CovrPrice Top 10, week ending Nov 29, 2026 (via Bleeding Cool)",
-      trend: "heating",
-      coverUrl: "https://shop.thirdeyecomics.com/cdn/shop/files/dc-comics-comic-books-chainkata-1-daniel-warren-johnson-felix-comic-art-exclusive-release-date-12-30-2026-te-0926im0263-dwj-felix-1266916376.jpg",
-      link: "https://www.ebay.com/sch/i.html?_nkw=chainkata+%231+felix+wraparound&LH_Sold=1&LH_Complete=1"
+      issue: "#1 — Daniel Warren Johnson Sword & Sorcery Variant, Cover C (Image, 2026)",
+      note: "CovrPrice's #5 for the week ending Nov 30 — the ONLY Chainkata cover left in the Top 10 after six last week, as buyers narrow to the covers they actually want.",
+      priceSignal: "High sale $17 raw NM, FMV $12 raw NM — CovrPrice Top 10, week ending Nov 30, 2026 (via Bleeding Cool)",
+      trend: "cooling",
+      coverUrl: "https://cdn.imagecomics.com/assets/i/releases/1125884/chainkata-1_da0683b52f.jpg",
+      link: "https://bleedingcool.com/comics/business-baby-fireborn-absolute-batman-the-top-10-hottest-comics/"
     },
     {
       rank: 6,
-      title: "Chainkata",
-      issue: "Ashcan — Daniel Warren Johnson Retailer Preview (Image, 2026)",
-      note: "New to our Top 10 from CovrPrice's Top 10 — the July retailer-preview ashcan that started the Chainkata run sold 9 copies, up 14%, at a $300 high sale.",
-      priceSignal: "9 copies sold, high sale $300 raw NM+, FMV $189 — CovrPrice Top 10, week ending Nov 29, 2026",
-      trend: "heating",
-      coverUrl: "https://i.ebayimg.com/images/g/vRUAAeSwKfxqx-5x/s-l500.jpg",
-      link: "https://www.ebay.com/sch/i.html?_nkw=chainkata+ashcan+retailer+preview&LH_Sold=1&LH_Complete=1"
+      title: "Absolute Batman",
+      issue: "#17 — Nick Dragotta Regular (DC, 2026)",
+      note: "CovrPrice's #6 for the week ending Nov 30 — first full Absolute Poison Ivy, reheated by Snyder's newsletter reassurance that the animated series is moving forward with Warner Bros. Animation.",
+      priceSignal: "High sale $15 raw NM, FMV $11 raw NM — CovrPrice Top 10, week ending Nov 30, 2026 (via Bleeding Cool)",
+      trend: "up",
+      coverUrl: "https://media.mycomicshop.com/n_iv/600/8344053.jpg",
+      link: "https://bleedingcool.com/comics/business-baby-fireborn-absolute-batman-the-top-10-hottest-comics/"
     },
     {
       rank: 7,
-      title: "Chainkata",
-      issue: "#1 — Nick Dragotta Felix Comic Art exclusive, Limited 1000 (Image, 2026)",
-      note: "CovrPrice's #6 for the week ending Nov 29 — 11 copies sold, up 30%; Absolute Batman artist Nick Dragotta's Felix exclusive, limited to 1,000.",
-      priceSignal: "11 copies sold, high sale $200 raw NM, FMV $157 — CovrPrice Top 10, week ending Nov 29, 2026",
-      trend: "heating",
-      coverUrl: "https://shop.thirdeyecomics.com/cdn/shop/files/dc-comics-comic-books-chainkata-1-nick-dragotta-felix-comic-art-exclusive-release-date-12-30-2026-te-0926im0263-dragotta-felix-1266916378.jpg",
-      link: "https://www.ebay.com/sch/i.html?_nkw=chainkata+%231+dragotta+felix&LH_Sold=1&LH_Complete=1"
+      title: "Spawn",
+      issue: "#1 — Todd McFarlane Direct Edition (Image, 1992)",
+      note: "CovrPrice's #7 for the week ending Nov 30 — Black Friday wishlist buying, plus McFarlane teasing active talks on an I Saw Santa film with Spawn, Sam and Twitch.",
+      priceSignal: "High sale $43 raw VF, FMV $27 raw NM — CovrPrice Top 10, week ending Nov 30, 2026 (via Bleeding Cool)",
+      trend: "up",
+      coverUrl: "https://media.mycomicshop.com/n_iv/600/871499.jpg",
+      link: "https://bleedingcool.com/comics/business-baby-fireborn-absolute-batman-the-top-10-hottest-comics/"
     },
     {
       rank: 8,
-      title: "Chainkata",
-      issue: "#2 — Ito Gotham Central Comics Virgin, Limited 500 (Image, 2026)",
-      note: "New to our Top 10 from CovrPrice's Top 10 — this #2 exclusive sold 7 copies a month before its Dec 23 release, up 21.5%, at a $119 high sale.",
-      priceSignal: "7 copies sold, high sale $119 raw NM, FMV $110 — CovrPrice Top 10, week ending Nov 29, 2026",
-      trend: "heating",
-      coverUrl: "https://www.gothamcentralcomics.com/cdn/shop/files/Chainkata_02_CoverZF_Front.jpg",
-      link: "https://www.ebay.com/sch/i.html?_nkw=chainkata+%232+ito+gotham+central&LH_Sold=1&LH_Complete=1"
+      title: "Absolute Batman Ark-M Special",
+      issue: "#1 — Joshua Hixson Regular (DC, 2026)",
+      note: "CovrPrice's #8 for the week ending Nov 30 — animated-series momentum has buyers picking up key Ark-M issues, including this Jack Grimm (Joker) origin one-shot.",
+      priceSignal: "High sale $16 raw NM, FMV $15 raw NM — CovrPrice Top 10, week ending Nov 30, 2026 (via Bleeding Cool)",
+      trend: "up",
+      coverUrl: "https://media.mycomicshop.com/n_iv/600/8293831.jpg",
+      link: "https://bleedingcool.com/comics/business-baby-fireborn-absolute-batman-the-top-10-hottest-comics/"
     },
     {
       rank: 9,
-      title: "Inanna: The Name She Lost",
-      issue: "#1 — Serena Bell 1:20 variant (Vault, 2026)",
-      note: "CovrPrice's #3 for the week ending Nov 29 — the Serena Bell 1:20 incentive sold 6 copies, up 118% in 7 days on cover demand.",
-      priceSignal: "6 copies sold, high sale $106 raw NM, FMV $29 — CovrPrice Top 10, week ending Nov 29, 2026",
-      trend: "heating",
-      coverUrl: "https://www.comixzone.com/media/catalog/product/S/E/SEP268218_HN7Z4ZAWDK629Ie8.jpg",
-      link: "https://www.ebay.com/sch/i.html?_nkw=inanna+the+name+she+lost+%231+serena+bell&LH_Sold=1&LH_Complete=1"
+      title: "Absolute Batman",
+      issue: "#16 — Nick Dragotta Regular (DC, 2026)",
+      note: "CovrPrice's #9 for the week ending Nov 30 — same animated-series driver: Snyder says they are breaking down season one with Warner Bros. Animation and it is going well.",
+      priceSignal: "High sale $30 raw NM, FMV $30 raw NM — CovrPrice Top 10, week ending Nov 30, 2026 (via Bleeding Cool)",
+      trend: "up",
+      coverUrl: "https://geekfetch.s3.ca-central-1.amazonaws.com/product_images/202510-0000514055.jpg",
+      link: "https://bleedingcool.com/comics/business-baby-fireborn-absolute-batman-the-top-10-hottest-comics/"
     },
     {
       rank: 10,
-      title: "Afterlife With Archie",
-      issue: "#1 — Francesco Francavilla Cover A (Archie, 2013)",
-      note: "CovrPrice's #4 for the week ending Nov 29 — 8 copies sold, up 75%, after Disney+ cast Archie, Veronica, Betty, Jughead and Sabrina for the Halloween 2027 series.",
-      priceSignal: "8 copies sold, high sale $34 raw NM, FMV $29 — CovrPrice Top 10, week ending Nov 29, 2026",
+      title: "The Horror of Godzilla",
+      issue: "#2 — Tristan Jones B&W Virgin Variant, 1:10 (IDW, 2026)",
+      note: "CovrPrice's #10 for the week ending Nov 30 — riding Godzilla's big month, with the Godzilla Minus Zero film landing a week after this cover hit shelves.",
+      priceSignal: "High sale $15 raw NM, FMV $12 raw NM — CovrPrice Top 10, week ending Nov 30, 2026 (via Bleeding Cool)",
       trend: "up",
-      coverUrl: "https://upload.wikimedia.org/wikipedia/en/d/dd/AfterlifewithArchieIssue1cover.jpg",
-      link: "https://www.ebay.com/sch/i.html?_nkw=afterlife+with+archie+%231+francavilla&LH_Sold=1&LH_Complete=1"
+      coverUrl: null,
+      link: "https://bleedingcool.com/comics/business-baby-fireborn-absolute-batman-the-top-10-hottest-comics/"
     }
   ]
 };
