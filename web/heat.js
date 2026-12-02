@@ -41,7 +41,7 @@ window.MCC_HEAT = {
       note: "Black Friday market promos plus the Absolute Batman animated series moving forward keep #1 the top collector want in the Absolute line.",
       priceSignal: "High sale $39 raw VF, FMV $44 raw NM — CovrPrice Top 10, week ending Nov 29, 2026 (via Bleeding Cool, Dec 1)",
       trend: "heating",
-      coverUrl: null,
+      coverUrl: "https://geekfetch.s3.ca-central-1.amazonaws.com/product_images/202411-0000479132.jpg",
       link: "https://bleedingcool.com/comics/business-baby-fireborn-absolute-batman-the-top-10-hottest-comics/"
     },
     {
@@ -51,7 +51,7 @@ window.MCC_HEAT = {
       note: "The same Titmouse Fireborn animated-series announcement lifts Fireborn's own #1 — first appearance of Fireborn in his own series, spun out of Lost Fantasy.",
       priceSignal: "High sale $15 raw NM, FMV $16 raw NM — CovrPrice Top 10, week ending Nov 29, 2026 (via Bleeding Cool, Dec 1)",
       trend: "heating",
-      coverUrl: null,
+      coverUrl: "https://cdn.imagecomics.com/assets/i/releases/1107661/fireborn-1_bfedefe7f5.jpg",
       link: "https://bleedingcool.com/comics/business-baby-fireborn-absolute-batman-the-top-10-hottest-comics/"
     },
     {
@@ -61,7 +61,7 @@ window.MCC_HEAT = {
       note: "The only Chainkata edition left in the Top 10 — down from six editions last week as buyers settle on the covers they actually want; the wave is consolidating.",
       priceSignal: "High sale $17 raw NM, FMV $12 raw NM — CovrPrice Top 10, week ending Nov 29, 2026 (via Bleeding Cool, Dec 1)",
       trend: "cooling",
-      coverUrl: null,
+      coverUrl: "https://cdn.imagecomics.com/assets/i/releases/1125884/chainkata-1_da0683b52f.jpg",
       link: "https://bleedingcool.com/comics/business-baby-fireborn-absolute-batman-the-top-10-hottest-comics/"
     },
     {
@@ -71,7 +71,7 @@ window.MCC_HEAT = {
       note: "Sustained heat: Snyder's newsletter reassured fans the Absolute Batman animated series is moving forward, and this Absolute Poison Ivy arc issue keeps selling.",
       priceSignal: "High sale $15 raw NM, FMV $11 raw NM — CovrPrice Top 10, week ending Nov 29, 2026 (via Bleeding Cool, Dec 1)",
       trend: "up",
-      coverUrl: null,
+      coverUrl: "https://media.mycomicshop.com/n_iv/600/8344053.jpg",
       link: "https://bleedingcool.com/comics/business-baby-fireborn-absolute-batman-the-top-10-hottest-comics/"
     },
     {
@@ -81,7 +81,7 @@ window.MCC_HEAT = {
       note: "A returning classic: Black Friday wishlist buying plus McFarlane teasing an 'I Saw Santa' film project featuring Spawn, Sam & Twitch.",
       priceSignal: "High sale $43 raw VF, FMV $27 raw NM — CovrPrice Top 10, week ending Nov 29, 2026 (via Bleeding Cool, Dec 1)",
       trend: "heating",
-      coverUrl: null,
+      coverUrl: "https://media.mycomicshop.com/n_iv/600/871499.jpg",
       link: "https://bleedingcool.com/comics/business-baby-fireborn-absolute-batman-the-top-10-hottest-comics/"
     },
     {
@@ -91,7 +91,7 @@ window.MCC_HEAT = {
       note: "Buyers are grabbing Absolute key issues ahead of the animated series — this special carries the Absolute Deathstroke material getting attention.",
       priceSignal: "High sale $16 raw NM, FMV $15 raw NM — CovrPrice Top 10, week ending Nov 29, 2026 (via Bleeding Cool, Dec 1)",
       trend: "heating",
-      coverUrl: null,
+      coverUrl: "https://media.mycomicshop.com/n_iv/600/8293831.jpg",
       link: "https://bleedingcool.com/comics/business-baby-fireborn-absolute-batman-the-top-10-hottest-comics/"
     },
     {
@@ -101,7 +101,7 @@ window.MCC_HEAT = {
       note: "Same animated-series halo: Snyder confirmed Warner Bros. Animation work is going well, and #16 joins three other Absolute Batman books in this week's Top 10.",
       priceSignal: "High sale $30 raw NM, FMV $30 raw NM — CovrPrice Top 10, week ending Nov 29, 2026 (via Bleeding Cool, Dec 1)",
       trend: "heating",
-      coverUrl: null,
+      coverUrl: "https://geekfetch.s3.ca-central-1.amazonaws.com/product_images/202510-0000514055.jpg",
       link: "https://bleedingcool.com/comics/business-baby-fireborn-absolute-batman-the-top-10-hottest-comics/"
     },
     {
