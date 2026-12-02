@@ -14,30 +14,30 @@
    (coverUrl: null renders the site's placeholder tile), then push
    this single file. */
 window.MCC_UPCOMING = {
-  updatedAt: "2026-12-02T05:02:45Z",
+  updatedAt: "2026-12-02T22:14:21Z",
   sourceNote: "Release dates and details from publisher solicitations and announcements (DC, Marvel, Image, IDW), Previews listings and comic news. Dates can shift — each slide links to its source.",
   items: [
     {
       rank: 1,
-      title: "Absolute Batman: Beyond Ark-M",
-      issue: "#1 — One-shot (DC, 2026)",
-      publisher: "DC",
-      releaseDate: "2026-12-16",
-      dateLabel: "Releases Dec 16, 2026",
-      whyHot: "Still #1: Snyder & Tieri with Francavilla art — Snyder calls it 'a pretty crucial issue' feeding the main Absolute Batman series, with the Absolute Professor Pyg origin.",
-      coverUrl: "https://shop.thirdeyecomics.com/cdn/shop/files/dc-comics-comic-books-absolute-batman-beyond-ark-m-1-one-shot-cvr-a-francesco-francavilla-release-date-12-16-2026-76194140129400111-0926dc0047-1267676840.jpg",
-      link: "https://atlcomicscards.com/blogs/news/absolute-batman-beyond-ark-m-1-delayed-again-new-release-date-cover-guide"
-    },
-    {
-      rank: 2,
       title: "Chainkata",
       issue: "#2 (Image, 2026)",
       publisher: "Image",
       releaseDate: "2026-12-23",
       dateLabel: "Releases Dec 23, 2026",
-      whyHot: "Orders already passed 100,000 and were projected to 150,000 pre-FOC — and its Ito Gotham Central virgin exclusive is already pre-selling at a $119 high sale a month early (CovrPrice).",
+      whyHot: "Promoted to #1 on hard numbers: #1 sold out its 250K+ run, #2 orders passed 100,000 and were projected to 150,000 — 500,000+ combined for the first two issues (Image / Bleeding Cool).",
       coverUrl: "https://cdn.imagecomics.com/assets/i/releases/1132776/chainkata-2_71eba6563c.jpg",
       link: "https://bleedingcool.com/comics/daniel-warren-johnsons-chainkata-tops-half-a-million-with-two-issues/"
+    },
+    {
+      rank: 2,
+      title: "Absolute Batman: Beyond Ark-M",
+      issue: "#1 — One-shot (DC, 2026)",
+      publisher: "DC",
+      releaseDate: "2026-12-16",
+      dateLabel: "Releases Dec 16, 2026",
+      whyHot: "Snyder & Tieri with Francavilla art — Snyder calls it 'a pretty crucial issue' feeding the main Absolute Batman series, with the Absolute Professor Pyg origin; date re-confirmed Dec 16 after two delays.",
+      coverUrl: "https://shop.thirdeyecomics.com/cdn/shop/files/dc-comics-comic-books-absolute-batman-beyond-ark-m-1-one-shot-cvr-a-francesco-francavilla-release-date-12-16-2026-76194140129400111-0926dc0047-1267676840.jpg",
+      link: "https://atlcomicscards.com/blogs/news/absolute-batman-beyond-ark-m-1-delayed-again-new-release-date-cover-guide"
     },
     {
       rank: 3,
@@ -46,7 +46,7 @@ window.MCC_UPCOMING = {
       publisher: "Image",
       releaseDate: "2026-12-09",
       dateLabel: "Releases Dec 9, 2026",
-      whyHot: "New entry: Seeley & Fleecs (Stray Dogs, Hack/Slash) launch a stylized princess slasher — 40 pages with Jenny Frison variants and an Army of Darkness homage cover in the program.",
+      whyHot: "Seeley & Fleecs (Stray Dogs, Hack/Slash) launch a stylized princess slasher — 40 pages with Jenny Frison variants and an Army of Darkness homage cover in the program.",
       coverUrl: "https://cdn.imagecomics.com/assets/i/releases/1127170/the-princess-murders-1_b0fa4e6122.jpg",
       link: "https://imagecomics.com/solicitations/solicitations-for-dec-2026"
     },
@@ -112,7 +112,7 @@ window.MCC_UPCOMING = {
       publisher: "Image",
       releaseDate: "2026-12-16",
       dateLabel: "Releases Dec 16, 2026",
-      whyHot: "New entry: Segura & Century with Pat Kennedy launch a new ongoing superhero series — five powered teens who escaped The Contingency, grown up and pulled back in, with Villiger, Fiffe and Ordway covers.",
+      whyHot: "Segura & Century with Pat Kennedy launch a new ongoing superhero series — five powered teens who escaped The Contingency, grown up and pulled back in, with Villiger, Fiffe and Ordway covers.",
       coverUrl: "https://cdn.imagecomics.com/assets/i/releases/1132428/the-forgotten-five-1_c4828ea10f.jpg",
       link: "https://imagecomics.com/solicitations/solicitations-for-dec-2026"
     },
@@ -123,7 +123,7 @@ window.MCC_UPCOMING = {
       publisher: "Image",
       releaseDate: "2026-12-23",
       dateLabel: "Releases Dec 23, 2026",
-      whyHot: "New entry: Zoe Thorogood & Joe Whiteford's three-issue vampire-in-a-superstore premiere — a comic plus an eight-song Harley Poe album streaming the same day, with a Thorogood 1:50 incentive.",
+      whyHot: "Zoe Thorogood & Joe Whiteford's three-issue vampire-in-a-superstore premiere — a comic plus an eight-song Harley Poe album streaming the same day, with a Thorogood 1:50 incentive.",
       coverUrl: "https://cdn.imagecomics.com/assets/i/releases/1127216/vampire-on-aisle-6-1-of-3_1b75bdf6e5.jpg",
       link: "https://imagecomics.com/solicitations/solicitations-for-dec-2026"
     }
