@@ -14,7 +14,7 @@
    (coverUrl: null renders the site's placeholder tile), then push
    this single file. */
 window.MCC_UPCOMING = {
-  updatedAt: "2026-12-02T22:14:21Z",
+  updatedAt: "2026-12-03T05:05:17Z",
   sourceNote: "Release dates and details from publisher solicitations and announcements (DC, Marvel, Image, IDW), Previews listings and comic news. Dates can shift — each slide links to its source.",
   items: [
     {
@@ -107,25 +107,25 @@ window.MCC_UPCOMING = {
     },
     {
       rank: 9,
-      title: "The Forgotten Five",
-      issue: "#1 (Image, 2026)",
-      publisher: "Image",
-      releaseDate: "2026-12-16",
-      dateLabel: "Releases Dec 16, 2026",
-      whyHot: "Segura & Century with Pat Kennedy launch a new ongoing superhero series — five powered teens who escaped The Contingency, grown up and pulled back in, with Villiger, Fiffe and Ordway covers.",
-      coverUrl: "https://cdn.imagecomics.com/assets/i/releases/1132428/the-forgotten-five-1_c4828ea10f.jpg",
-      link: "https://imagecomics.com/solicitations/solicitations-for-dec-2026"
+      title: "Spider-Punk",
+      issue: "#1 (Marvel, 2027)",
+      publisher: "Marvel",
+      releaseDate: "2027-01-20",
+      dateLabel: "Releases Jan 20, 2027",
+      whyHot: "Ziglar & Mason reunite for Hobie Brown's new solo series, announced at NYCC — it introduces a brand-new villain, Mz. Negative, teamed up with Scorpion while the Spider-Band is missing.",
+      coverUrl: "https://www.comicsbeat.com/wp-content/uploads/2026/10/SPIDERPUNK2027001_cov-677x1028.jpg",
+      link: "https://www.comicsbeat.com/marvel-january-2027-solicitations/"
     },
     {
       rank: 10,
-      title: "Vampire on Aisle 6",
-      issue: "#1 (of 3) (Image, 2026)",
-      publisher: "Image",
-      releaseDate: "2026-12-23",
-      dateLabel: "Releases Dec 23, 2026",
-      whyHot: "Zoe Thorogood & Joe Whiteford's three-issue vampire-in-a-superstore premiere — a comic plus an eight-song Harley Poe album streaming the same day, with a Thorogood 1:50 incentive.",
-      coverUrl: "https://cdn.imagecomics.com/assets/i/releases/1127216/vampire-on-aisle-6-1-of-3_1b75bdf6e5.jpg",
-      link: "https://imagecomics.com/solicitations/solicitations-for-dec-2026"
+      title: "Immortal Soldiers",
+      issue: "#1 — One-shot (Marvel, 2027)",
+      publisher: "Marvel",
+      releaseDate: "2027-01-13",
+      dateLabel: "Releases Jan 13, 2027",
+      whyHot: "Zdarsky's one-shot answers how Bucky Barnes came back from the dead after Avengers: Armageddon — Nick Fury Sr. is involved, and the Ben Harvey cover reveals Bucky's new design.",
+      coverUrl: "https://www.comicsbeat.com/wp-content/uploads/2026/10/IMMORTALSOLD2027001_Cover-677x1028.jpg",
+      link: "https://www.comicsbeat.com/marvel-january-2027-solicitations/"
     }
   ]
 };
