@@ -14,7 +14,7 @@
    (coverUrl: null renders the site's placeholder tile), then push
    this single file. */
 window.MCC_UPCOMING = {
-  updatedAt: "2026-12-03T13:08:08Z",
+  updatedAt: "2026-12-03T21:03:00Z",
   sourceNote: "Release dates and details from publisher solicitations and announcements (DC, Marvel, Image, IDW), Previews listings and comic news. Dates can shift — each slide links to its source.",
   items: [
     {
@@ -24,7 +24,7 @@ window.MCC_UPCOMING = {
       publisher: "Image",
       releaseDate: "2026-12-23",
       dateLabel: "Releases Dec 23, 2026",
-      whyHot: "Promoted to #1 on hard numbers: #1 sold out its 250K+ run, #2 orders passed 100,000 and were projected to 150,000 — 500,000+ combined for the first two issues (Image / Bleeding Cool).",
+      whyHot: "Still #1 on hard numbers: #1 sold out its 250K+ run, #2 orders passed 100,000 and were projected to 150,000 — 500,000+ combined for the first two issues (Image / Bleeding Cool).",
       coverUrl: "https://cdn.imagecomics.com/assets/i/releases/1132776/chainkata-2_71eba6563c.jpg",
       link: "https://bleedingcool.com/comics/daniel-warren-johnsons-chainkata-tops-half-a-million-with-two-issues/"
     },
@@ -41,17 +41,28 @@ window.MCC_UPCOMING = {
     },
     {
       rank: 3,
+      title: "Magneto: End of Days",
+      issue: "#1 (of 8) (Marvel, 2027)",
+      publisher: "Marvel",
+      releaseDate: "2027-02-03",
+      dateLabel: "Releases Feb 3, 2027",
+      whyHot: "NEW: Bendis & Sorrentino (Old Man Logan) reunite for an 8-issue prestige Magneto series — Marvel dropped a lettered preview Dec 1, with Maleev, Opeña and a Sorrentino foil in the variant program; FOC Dec 7, 2026 per Marvel's issue page.",
+      coverUrl: "https://images.penguinrandomhouse.com/cover/d/75960621610900111",
+      link: "https://www.comicsbeat.com/preview-magneto-end-of-days-miniseries/"
+    },
+    {
+      rank: 4,
       title: "The Princess Murders",
       issue: "#1 (Image, 2026)",
       publisher: "Image",
       releaseDate: "2026-12-09",
       dateLabel: "Releases Dec 9, 2026",
-      whyHot: "Seeley & Fleecs (Stray Dogs, Hack/Slash) launch a stylized princess slasher — 40 pages with Jenny Frison variants and an Army of Darkness homage cover in the program.",
+      whyHot: "Seeley & Fleecs (Stray Dogs, Hack/Slash) launch a stylized princess slasher — 40 pages with Jenny Frison variants and an Army of Darkness homage cover in the program; out next Wednesday.",
       coverUrl: "https://cdn.imagecomics.com/assets/i/releases/1127170/the-princess-murders-1_b0fa4e6122.jpg",
       link: "https://imagecomics.com/solicitations/solicitations-for-dec-2026"
     },
     {
-      rank: 4,
+      rank: 5,
       title: "Legion of Super-Heroes",
       issue: "#4 (DC, 2026)",
       publisher: "DC",
@@ -62,7 +73,7 @@ window.MCC_UPCOMING = {
       link: "https://leagueofcomicgeeks.com/solicitations/14812/dc-comics-december-2026"
     },
     {
-      rank: 5,
+      rank: 6,
       title: "Jessica Jones: Alias",
       issue: "#1 (of 5) (Marvel, 2026)",
       publisher: "Marvel",
@@ -73,7 +84,18 @@ window.MCC_UPCOMING = {
       link: "https://www.marvel.com/articles/comics/jessica-jones-alias-25th-anniversary-series-brian-michael-bendis-michael-gaydos-december-2026"
     },
     {
-      rank: 6,
+      rank: 7,
+      title: "Fugitive X-Force",
+      issue: "#1 (of 5) (Marvel, 2026)",
+      publisher: "Marvel",
+      releaseDate: "2026-12-09",
+      dateLabel: "Releases Dec 9, 2026",
+      whyHot: "NEW: Seeley & Fabbio — Cable's mind is compromised and Boom-Boom leads X-Force for the first time, framed and on the run; Canete Cover A also comes as a 1:100 virgin variant.",
+      coverUrl: "https://images.penguinrandomhouse.com/cover/d/75960621722900111",
+      link: "https://aiptcomics.com/2026/09/03/fugitive-x-force-1/"
+    },
+    {
+      rank: 8,
       title: "Star Wars | Marvel: Hope Assembles",
       issue: "#1 (of 6) (Marvel, 2027)",
       publisher: "Marvel",
@@ -84,7 +106,7 @@ window.MCC_UPCOMING = {
       link: "https://www.theforce.net/story/literature/marvel_comics_january_2027_star_wars_solicitations_191934.asp"
     },
     {
-      rank: 7,
+      rank: 9,
       title: "Absolute Batman",
       issue: "#26 (DC, 2027)",
       publisher: "DC",
@@ -95,37 +117,15 @@ window.MCC_UPCOMING = {
       link: "https://www.comicsbeat.com/dc-comics-january-2027-solicitations/"
     },
     {
-      rank: 8,
-      title: "Absolute Black Canary",
-      issue: "#1 — One-shot (DC, 2027)",
-      publisher: "DC",
-      releaseDate: "2027-01-20",
-      dateLabel: "Releases Jan 20, 2027",
-      whyHot: "A brand-new Absolute-line #1 spinning out of Absolute Green Arrow — Pichetshote & Belén Ortega debut the new Absolute Wildcat hunting Dinah; Bleeding Cool led its January 2027 solicits coverage with this book.",
-      coverUrl: "https://www.montrealcomicbookclub.com/wp-content/uploads/2026/11/1126DC0054.jpg",
-      link: "https://bleedingcool.com/comics/official-dc-comics-january-2027-full-solicits-absolute-black-canary/"
-    },
-    {
-      rank: 9,
-      title: "Spider-Punk",
-      issue: "#1 (Marvel, 2027)",
-      publisher: "Marvel",
-      releaseDate: "2027-01-20",
-      dateLabel: "Releases Jan 20, 2027",
-      whyHot: "Ziglar & Mason reunite for Hobie Brown's new solo series, announced at NYCC — it introduces a brand-new villain, Mz. Negative, teamed up with Scorpion while the Spider-Band is missing.",
-      coverUrl: "https://www.comicsbeat.com/wp-content/uploads/2026/10/SPIDERPUNK2027001_cov-677x1028.jpg",
-      link: "https://www.comicsbeat.com/marvel-january-2027-solicitations/"
-    },
-    {
       rank: 10,
-      title: "Immortal Soldiers",
-      issue: "#1 — One-shot (Marvel, 2027)",
+      title: "Fantastic Four: Incursions",
+      issue: "#1 — One-shot (Marvel, 2026)",
       publisher: "Marvel",
-      releaseDate: "2027-01-13",
-      dateLabel: "Releases Jan 13, 2027",
-      whyHot: "Zdarsky's one-shot answers how Bucky Barnes came back from the dead after Avengers: Armageddon — Nick Fury Sr. is involved, and the Ben Harvey cover reveals Bucky's new design.",
-      coverUrl: "https://www.comicsbeat.com/wp-content/uploads/2026/10/IMMORTALSOLD2027001_Cover-677x1028.jpg",
-      link: "https://www.comicsbeat.com/marvel-january-2027-solicitations/"
+      releaseDate: "2026-12-23",
+      dateLabel: "Releases Dec 23, 2026",
+      whyHot: "NEW: Parker, Sheridan & Medina's Secret Wars lead-in one-shot — a gamma-powered Fantastic Four vs. a cosmic-powered Bruce Banner, with a Paco Medina Mirror variant; lands days after Avengers: Doomsday.",
+      coverUrl: null,
+      link: "https://geektherapy.org/marvel-revisits-secret-wars-with-five-incursions-one-shots/"
     }
   ]
 };

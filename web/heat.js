@@ -11,7 +11,7 @@
    (coverUrl: null renders the site's placeholder tile), then push
    this single file. */
 window.MCC_HEAT = {
-  updatedAt: "2026-12-03T13:08:08Z",
+  updatedAt: "2026-12-03T21:03:00Z",
   sourceNote: "Ranked from actual sales across eBay sold, Whatnot, price guides and comic news.",
   items: [
     {
