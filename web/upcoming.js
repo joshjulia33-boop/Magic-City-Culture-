@@ -14,7 +14,7 @@
    (coverUrl: null renders the site's placeholder tile), then push
    this single file. */
 window.MCC_UPCOMING = {
-  updatedAt: "2026-12-04T05:04:00Z",
+  updatedAt: "2026-12-04T13:04:00Z",
   sourceNote: "Release dates and details from publisher solicitations and announcements (DC, Marvel, Image, IDW), Previews listings and comic news. Dates can shift — each slide links to its source.",
   items: [
     {
@@ -35,7 +35,7 @@ window.MCC_UPCOMING = {
       publisher: "Marvel",
       releaseDate: "2026-12-09",
       dateLabel: "Releases Dec 9, 2026",
-      whyHot: "NEW: Marvel's solicitation — 'MEET THE NEWEST MUTANT… FELICIA HARDY?!' — Felicia joins the X-Men after her encounter with Emma Frost, a first in her 47-year history; a Dec 3 preview shows her dropping in on the Alaskan X-Men.",
+      whyHot: "Marvel's solicitation — 'MEET THE NEWEST MUTANT… FELICIA HARDY?!' — Felicia joins the X-Men after her encounter with Emma Frost, a first in her 47-year history; a Dec 3 preview shows her dropping in on the Alaskan X-Men.",
       coverUrl: "https://images.penguinrandomhouse.com/cover/d/75960621252101711",
       link: "https://comicsxf.com/2026/12/03/black-cat-17-drops-in-on-the-alaskan-x-men-preview/"
     },
@@ -52,6 +52,28 @@ window.MCC_UPCOMING = {
     },
     {
       rank: 4,
+      title: "Maximum X-Men",
+      issue: "#2 (Marvel, 2027)",
+      publisher: "Marvel",
+      releaseDate: "2027-01-13",
+      dateLabel: "Releases Jan 13, 2027",
+      whyHot: "NEW: Yost & Tony S. Daniel — 'a brand-new mutant picks the worst time to make her stunning debut' plus the arrival of Retribution, per Marvel's January solicitation; #1 launched Dec 2 with a 1:100 virgin, and #2 is on FOC Dec 7 with a 1:25 Siqueira variant.",
+      coverUrl: "https://images.penguinrandomhouse.com/cover/d/75960621728100211",
+      link: "https://goldenapplecomics.com/products/75960621728100211"
+    },
+    {
+      rank: 5,
+      title: "Black Cat",
+      issue: "#18 (Marvel, 2027)",
+      publisher: "Marvel",
+      releaseDate: "2027-01-13",
+      dateLabel: "Releases Jan 13, 2027",
+      whyHot: "NEW: the direct follow-up to #17's mutant reveal — Felicia earns the X-Men's trust with her new mutant powers and reactivates a dormant mutant-killing Sentinel, per Marvel's solicitation; on FOC Dec 7 with a 1:25 incentive variant.",
+      coverUrl: "https://images.penguinrandomhouse.com/cover/d/75960621252101811",
+      link: "https://goldenapplecomics.com/products/75960621252101811"
+    },
+    {
+      rank: 6,
       title: "The Princess Murders",
       issue: "#1 (Image, 2026)",
       publisher: "Image",
@@ -62,29 +84,18 @@ window.MCC_UPCOMING = {
       link: "https://imagecomics.com/solicitations/solicitations-for-dec-2026"
     },
     {
-      rank: 5,
-      title: "The Forgotten Five",
-      issue: "#1 (Image, 2026)",
-      publisher: "Image",
-      releaseDate: "2026-12-16",
-      dateLabel: "Releases Dec 16, 2026",
-      whyHot: "NEW: Segura & Century with Kennedy & Kotz launch an ongoing series about five powered teens who escaped The Contingency and grew up — series premiere with Villiger, Fiffe and Ordway variants, per Image's December solicitations.",
-      coverUrl: "https://cdn.imagecomics.com/assets/i/releases/1132428/the-forgotten-five-1_c4828ea10f.jpg",
-      link: "https://imagecomics.com/solicitations/solicitations-for-dec-2026"
-    },
-    {
-      rank: 6,
+      rank: 7,
       title: "Hulk War: Infernal Rage",
       issue: "#1 (of 5) (Marvel, 2027)",
       publisher: "Marvel",
       releaseDate: "2027-02-03",
       dateLabel: "Releases Feb 3, 2027",
-      whyHot: "NEW: Johnson & Klein's five-issue Infernal Hulk finale — Marvel is previewing the Infernal Avengers now, the Dec 2 Infernal Hulk vs. Avengers #1 is its direct lead-in, and #1 is on FOC Dec 7 with a 1:100 Klein virgin variant.",
+      whyHot: "Johnson & Klein's five-issue Infernal Hulk finale — Marvel is previewing the Infernal Avengers now, the Dec 2 Infernal Hulk vs. Avengers #1 is its direct lead-in, and #1 is on FOC Dec 7 with a 1:100 Klein virgin variant.",
       coverUrl: "https://images.penguinrandomhouse.com/cover/d/75960621493800111",
       link: "https://www.marvel.com/articles/comics/hulk-war-infernal-rage-event-series-february-2027"
     },
     {
-      rank: 7,
+      rank: 8,
       title: "Magneto: End of Days",
       issue: "#1 (of 8) (Marvel, 2027)",
       publisher: "Marvel",
@@ -93,17 +104,6 @@ window.MCC_UPCOMING = {
       whyHot: "Bendis & Sorrentino (Old Man Logan) reunite for an 8-issue prestige Magneto series — Marvel dropped a lettered preview Dec 1, with Maleev, Opeña and a Sorrentino foil in the variant program; FOC Dec 7, 2026 per Marvel's issue page.",
       coverUrl: "https://images.penguinrandomhouse.com/cover/d/75960621610900111",
       link: "https://www.comicsbeat.com/preview-magneto-end-of-days-miniseries/"
-    },
-    {
-      rank: 8,
-      title: "Absolute Black Canary",
-      issue: "#1 — One-shot (DC, 2027)",
-      publisher: "DC",
-      releaseDate: "2027-01-20",
-      dateLabel: "Releases Jan 20, 2027",
-      whyHot: "NEW: Pichetshote & Ortega spin Dinah Lance out of Absolute Green Arrow — she heads to Bangkok into the crosshairs of the new Absolute Wildcat, tied back to Absolute Evil #1, with Albuquerque variants and a TK foil, per DC's January 2027 solicitations.",
-      coverUrl: "https://www.montrealcomicbookclub.com/wp-content/uploads/2026/11/1126DC0054.jpg",
-      link: "https://www.comicsbeat.com/dc-comics-january-2027-solicitations/"
     },
     {
       rank: 9,
