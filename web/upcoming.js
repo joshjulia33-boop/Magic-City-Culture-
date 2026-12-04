@@ -124,7 +124,7 @@ window.MCC_UPCOMING = {
       releaseDate: "2026-12-23",
       dateLabel: "Releases Dec 23, 2026",
       whyHot: "NEW: Parker, Sheridan & Medina's Secret Wars lead-in one-shot — a gamma-powered Fantastic Four vs. a cosmic-powered Bruce Banner, with a Paco Medina Mirror variant; lands days after Avengers: Doomsday.",
-      coverUrl: null,
+      coverUrl: "https://mutation.store/cdn/shop/files/75960621768700111.jpg",
       link: "https://geektherapy.org/marvel-revisits-secret-wars-with-five-incursions-one-shots/"
     }
   ]
