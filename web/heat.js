@@ -81,7 +81,7 @@ window.MCC_HEAT = {
       note: "NEW: the only Chainkata cover on Bleeding Cool's CovrPrice list this week — collectors hunting the specific editions they want as the launch's dozens of covers sort out.",
       priceSignal: "High sale $17 raw NM, FMV $12 raw NM — CovrPrice Top 10, week ending Nov 29, 2026 (via Bleeding Cool, Dec 1)",
       trend: "heating",
-      coverUrl: null,
+      coverUrl: "https://cdn.imagecomics.com/assets/i/releases/1125884/chainkata-1_da0683b52f.jpg",
       link: "https://bleedingcool.com/comics/business-baby-fireborn-absolute-batman-the-top-10-hottest-comics/"
     },
     {
@@ -101,7 +101,7 @@ window.MCC_HEAT = {
       note: "NEW: Black Friday wishlist buying plus McFarlane teasing an I Saw Santa film project with Spawn, Sam and Twitch put the 1992 launch back on the CovrPrice Top 10.",
       priceSignal: "High sale $43 raw VF, FMV $27 raw NM — CovrPrice Top 10, week ending Nov 29, 2026 (via Bleeding Cool, Dec 1)",
       trend: "up",
-      coverUrl: null,
+      coverUrl: "https://media.mycomicshop.com/n_ii/originalimage/8528169.jpg",
       link: "https://bleedingcool.com/comics/business-baby-fireborn-absolute-batman-the-top-10-hottest-comics/"
     },
     {
