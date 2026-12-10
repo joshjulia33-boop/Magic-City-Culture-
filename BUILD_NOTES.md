@@ -1583,3 +1583,53 @@ Files: `web/library.js` (new), `web/app.js` (panel — landed with
 this update), `web/index.html` (script tag), `web/styles.css`
 (`.reads-*` panel styles, electric-blue frame mirroring the
 Heat Monitor panel).
+
+## Update — Shop tab: the founder's Shopify merch store (2026-12-10)
+
+Joshua's ask: "Make my Shopify store part of my Magic City website."
+
+- **What it is**: a seventh nav tab, **SHOP**, carrying Joshua's own
+  Magic City Culture merch store (Shopify, qzeara-cv.myshopify.com)
+  inside The Collector's Hub. It is NOT the member Market: no member
+  listings, no on-site checkout, no prices stored anywhere on the
+  site — and `MCC_MARKET_OPEN` does not gate it (the closed switch
+  covers member-to-member buying/selling; this is the owner's own
+  store). Market and Trade stay exactly as closed as before.
+- **Data**: no database step, no new file. When the tab is first
+  opened, app.js fetches the store's public feed
+  `https://qzeara-cv.myshopify.com/products.json?limit=250`
+  (verified live: HTTP 200, `Access-Control-Allow-Origin: *`, lists
+  only products published to the online store). Products with at
+  least one available variant render as cards — first photo, title,
+  and a price read from the feed at load time (the lowest available
+  variant price, "From $X" when sizes differ) — so a price change in
+  Shopify (e.g. the Dec 10 move to $25 tees / $24.95 caps) shows up
+  on the next visit with no site change. Nothing is hard-coded.
+- **Front end**: `viewShopHtml` / `shopCardHtml` / `shopPriceLabel` /
+  `loadShopProducts` / `wireShop` in app.js, following the other
+  views' patterns (state object, load-on-first-open via the render
+  wire-up, re-render on completion only while the shop view is open).
+  Every card is one link out to
+  `https://qzeara-cv.myshopify.com/products/<handle>` in a new tab,
+  where checkout happens. Degradation: feed failure shows a
+  "THE SHOP DIDN'T LOAD" panel with a TRY AGAIN button
+  (`shop-retry` action); an empty store shows an empty-shelves note;
+  the rest of the site never depends on the feed. Cards reuse the
+  shared `.grid` / `.card` system with a square `.shop-img` photo
+  area, pink price and blue "VIEW IN THE SHOP →" line.
+- **Nav fit**: SHOP joins the bordered-box tab row (base tabs are
+  now seven; the wide-screen row widens to 7, and to 8/9 with
+  MESSAGES / ADMIN, matching the existing has-messages / has-admin
+  rules). The label rides the same fitText measuring as every other
+  tab — no mid-word splits, no spill.
+- **Verified**: the shop functions were exercised in Node against
+  the real feed — 33/33 live products produced cards, every card
+  with a valid product link, a formatted price and an image. The
+  push (commit 22791e26) was diffed against the prior remote head so
+  the only changes are the shop edits, and the deployed
+  index.html / app.js / styles.css on magic-city-culture.vercel.app
+  were fetched back and match the local files byte for byte;
+  config.js still serves `MCC_MARKET_OPEN = false`, and a sample
+  product page resolves with HTTP 200. The one check left to human
+  eyes is the in-browser tap-through at phone width (the view reuses
+  the Gallery's grid/card CSS and the site's overflow guarantee).
