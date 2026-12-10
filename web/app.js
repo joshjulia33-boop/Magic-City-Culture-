@@ -237,7 +237,7 @@ let heatPaused = false;          // heat monitor: pause auto-cycle on hover/touc
 let upcIndex = 0;                // hot up & coming: slide currently showing
 let upcTimer = null;             // hot up & coming: auto-cycle interval (cleared every render)
 let upcPaused = false;           // hot up & coming: pause auto-cycle on hover/touch
-let view = { kind: "gallery" };  // gallery | market | trade | collectors | profile | shelf | radar | admin (founder only) | messages (signed-in)
+let view = { kind: "gallery" };  // gallery | market | trade | collectors | profile | shelf | radar | shop | admin (founder only) | messages (signed-in)
 let gallerySearch = "";
 let galleryFilter = "all";       // all | covers | signed | graded | for_sale
 let galleryGroup = false;
@@ -1440,6 +1440,77 @@ function offerCardHtml(o) {
     </div>` : ""}
   </div>`;
 }
+/* ---------------- shop (the founder's own merch store) ----------------
+   Joshua's Shopify store, surfaced on the site as its own tab. This is
+   NOT the member Market: no member listings, no on-site checkout, and
+   MCC_MARKET_OPEN does not gate it — the closed switch covers
+   member-to-member buying and selling, not the owner's own merch.
+   Products are read live from the store's public products.json feed
+   every time the tab is first opened (the feed sends CORS *, needs no
+   key, and lists only products published to the online store), so
+   prices are never stored or hard-coded here — a price change in
+   Shopify simply shows up on the next visit. Every card links out to
+   the product's own Shopify page, where the buying happens. */
+const SHOP_BASE = "https://qzeara-cv.myshopify.com";
+let shopState = { status: "idle", products: [] }; // idle | loading | ready | error
+function shopPriceLabel(p) {
+  const prices = (p.variants || []).filter((v) => v.available)
+    .map((v) => Number(v.price)).filter((n) => Number.isFinite(n));
+  if (!prices.length) return "";
+  const fmt = (n) => `$${n.toFixed(2)}`;
+  const min = Math.min(...prices), max = Math.max(...prices);
+  return min === max ? fmt(min) : `From ${fmt(min)}`;
+}
+function shopCardHtml(p) {
+  const img = (p.images || [])[0];
+  return `<a class="card shop-card" href="${SHOP_BASE}/products/${esc(p.handle)}" target="_blank" rel="noopener" aria-label="Buy ${esc(p.title)} in the Magic City Culture shop">
+    <span class="shop-img">${img ? `<img src="${esc(img.src)}" alt="" loading="lazy" decoding="async" />` : ""}</span>
+    <span class="card-body">
+      <span class="title">${esc(p.title)}</span>
+      <span class="shop-price">${esc(shopPriceLabel(p))}</span>
+      <span class="shop-cta">VIEW IN THE SHOP →</span>
+    </span>
+  </a>`;
+}
+function viewShopHtml() {
+  let body;
+  if (shopState.status === "ready") {
+    body = shopState.products.length
+      ? `<div class="grid">${shopState.products.map(shopCardHtml).join("")}</div>`
+      : `<p class="empty">The shop shelves are empty right now — check back soon.</p>`;
+  } else if (shopState.status === "error") {
+    body = `<div class="center-note">
+      <p class="big">THE SHOP DIDN'T LOAD</p>
+      <p>The store feed didn't answer — your connection or the shop itself may be having a moment.</p>
+      <button type="button" class="btn btn-pink" data-action="shop-retry">TRY AGAIN</button>
+    </div>`;
+  } else {
+    body = `<p class="empty">Loading the shop…</p>`;
+  }
+  return `<section class="block">
+    <h2 class="view-title neon-text">THE SHOP</h2>
+    <p class="view-sub">Official Magic City Culture merch — tees and caps from the founder's own store. Prices are pulled live from the shop; tap a product to open its page there and check out.</p>
+    ${body}
+  </section>`;
+}
+async function loadShopProducts() {
+  if (shopState.status === "loading") return;
+  shopState = { status: "loading", products: [] };
+  try {
+    const res = await fetch(`${SHOP_BASE}/products.json?limit=250`);
+    if (!res.ok) throw new Error(`Shop feed ${res.status}`);
+    const data = await res.json();
+    const products = (data.products || []).filter((p) => (p.variants || []).some((v) => v.available));
+    shopState = { status: "ready", products };
+  } catch {
+    shopState = { status: "error", products: [] };
+  }
+  if (view.kind === "shop") render();
+}
+function wireShop() {
+  if (view.kind === "shop" && shopState.status === "idle") loadShopProducts();
+}
+
 function viewTradeHtml() {
   if (!MARKET_OPEN) return marketClosedHtml("TRADE");
   if (!user) {
@@ -2893,6 +2964,7 @@ function render() {
     else if (view.kind === "profile") app.innerHTML = viewProfileHtml(view.collectorId);
     else if (view.kind === "shelf") app.innerHTML = viewShelfHtml();
     else if (view.kind === "radar") app.innerHTML = viewRadarHtml();
+    else if (view.kind === "shop") app.innerHTML = viewShopHtml();
     else if (view.kind === "messages") app.innerHTML = viewMessagesHtml();
     else if (view.kind === "admin") app.innerHTML = (myProfile && myProfile.is_founder) ? viewAdminHtml() : viewGalleryHtml();
   } catch (e) {
@@ -2977,6 +3049,7 @@ function render() {
   wireHeat();
   wireUpcoming();
   wireMessages();
+  wireShop();
 }
 async function copyReferralLink() {
   const input = $("#ref-link");
@@ -4934,6 +5007,7 @@ document.addEventListener("click", (e) => {
     case "dismiss-notice": setNotice(""); break;
     case "close-modal": closeModal(); break;
     case "goto-shelf": setView({ kind: "shelf" }); break;
+    case "shop-retry": shopState = { status: "idle", products: [] }; render(); break;
     case "goto-profile": closeModal(); setView({ kind: "profile", collectorId: id }); break;
     case "open-auth": openAuth(el.dataset.mode || "join"); break;
     case "create-profile": closeModal(); openProfileForm(); break;

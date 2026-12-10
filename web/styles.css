@@ -90,25 +90,25 @@ header.site {
   color: var(--text); margin-top: 4px; white-space: nowrap;
 }
 .header-actions { margin-left: auto; display: flex; align-items: center; gap: 0.5rem; flex: none; }
-/* Section tabs: a square bordered box around each word. Six tabs:
+/* Section tabs: a square bordered box around each word. Seven tabs:
    rows of two on phones, three per row from 560px up, one row of
-   six on wide screens. Each label is measured on screen by app.js
+   seven on wide screens. Each label is measured on screen by app.js
    and shrunk until it fits inside its box, and the box clips
    overflow — no word can clip, split mid-word, or spill. The
-   founder's nav carries a seventh tab (ADMIN, added by app.js only
-   for him); on wide screens his row fits all seven. */
+   founder's nav carries an eighth tab (ADMIN, added by app.js only
+   for him); on wide screens his row fits all eight. */
 nav.main-nav {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.375rem; padding-bottom: 0.6rem;
 }
 @media (min-width: 560px) { nav.main-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (min-width: 1024px) { nav.main-nav { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-@media (min-width: 1024px) { nav.main-nav.has-admin { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
-/* Signed-in members get a seventh tab (MESSAGES, unhidden by app.js);
-   the founder's nav then carries eight. The wide row widens to match
+@media (min-width: 1024px) { nav.main-nav { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { nav.main-nav.has-admin { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+/* Signed-in members get an eighth tab (MESSAGES, unhidden by app.js);
+   the founder's nav then carries nine. The wide row widens to match
    so every label still fits its box. */
-@media (min-width: 1024px) { nav.main-nav.has-messages { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
-@media (min-width: 1024px) { nav.main-nav.has-admin.has-messages { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { nav.main-nav.has-messages { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { nav.main-nav.has-admin.has-messages { grid-template-columns: repeat(9, minmax(0, 1fr)); } }
 .nav-btn[hidden] { display: none; }
 .nav-badge {
   display: inline-block; min-width: 1.05rem; margin-left: 0.3rem; padding: 0 0.28rem;
@@ -246,6 +246,15 @@ nav.main-nav {
 .card .forsale { margin-top: 0.15rem; font-size: 13px; font-weight: 800; color: var(--accent); }
 .card .sold-tag { margin-top: 0.15rem; font-size: 12px; font-weight: 800; color: var(--dim); letter-spacing: 0.08em; }
 .cover-btn { display: block; width: 100%; text-align: left; background: none; border: none; padding: 0; }
+
+/* shop cards (the founder's Shopify merch): the whole card is the
+   link out to the product's Shopify page. Square photo area so the
+   store's mockup shots sit evenly in the shared .grid. */
+.shop-card { text-decoration: none; color: var(--text); }
+.shop-img { display: block; aspect-ratio: 1 / 1; background: #0d0b24; overflow: hidden; }
+.shop-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card .shop-price { display: block; margin-top: 0.25rem; font-size: 15px; font-weight: 800; color: var(--accent); }
+.card .shop-cta { display: block; margin-top: 0.3rem; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; color: var(--blue); }
 
 /* cover tile (shown when a book has no cover photo) */
 .cover { position: relative; overflow: hidden; aspect-ratio: 2 / 3; background: #0d0b24; }
