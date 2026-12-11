@@ -1661,3 +1661,86 @@ feature that reads it (book pages, Notifications) are untouched.
   the local files byte for byte, contain zero references to
   Community Pulse, and the homepage serves HTTP 200 with the
   GALLERY / RADAR / SHOP nav intact.
+
+## Update — My Barcode: personal collection links + shirt requests (2026-12-11)
+
+Joshua's ask: every Collector's Hub account gets its own link /
+barcode that lands straight on that member's collection, and a
+member can ask for a shop shirt carrying their barcode.
+
+- **Personal link per account — no database change.** A member's
+  collection link is `<site>/?collector=<handle>` (the collector id
+  works too), the same shape as the referral link but answering
+  "show me THIS shelf". `collectorFromUrl()` in `web/app.js`
+  resolves it against `public_profiles` at boot and opens that
+  collector's ordinary public profile page — the page a phone lands
+  on when it scans a shirt. An unknown handle just leaves the
+  Gallery as the opener. Values privacy is untouched: the shelf is
+  the same public profile as always, values private unless the
+  owner opted in. The link is also what the member sees in their
+  panel, so what they copy is exactly what the QR encodes.
+- **Barcode panel on My Shelf** (`barcodePanelHtml`, right after
+  the Invite panel): "MY COLLECTION BARCODE" — the line "Anyone
+  who scans this lands on your collection. Put it on a shirt from
+  the Shop.", a QR drawn on the member's own device, the link as
+  text with a COPY LINK button, and a GET IT ON A SHIRT button
+  into the Shop tab. The QR library is **bundled**: `web/qrcode.js`
+  is Kazuhiko Arase's MIT-licensed qrcode-generator 1.4.4, loaded
+  by `index.html` before `app.js` — no CDN, no API key, works
+  offline; `drawCollectionQr()` paints it into the panel's canvas
+  after every render. If the library ever failed to load, the link
+  still stands on its own. No table is involved, so the panel
+  works whether or not the request SQL has run.
+- **Shirt requests from the Shop** (`shirtRequestPanelHtml` under
+  the product grid): signed-in members pick a design from the live
+  tee lineup (the same Shopify feed as the cards — caps filtered
+  out) and submit; the row lands in `shirt_requests` and the panel
+  answers "Request in — your private shop link will be sent to
+  you." and lists their requests. Each personal shirt is then a
+  one-off build by hand (member's QR on the back) with a private
+  shop link — there is no on-site checkout for these. Signed-out
+  visitors see a join/sign-in line; signed-in members without a
+  profile get the create-profile step. NOT gated by
+  `MCC_MARKET_OPEN` — like the Shop itself, this is the founder's
+  own merch, not member-to-member selling (the flag is untouched
+  and still serves `false`).
+- **Schema** (`supabase/add-shirt-requests.sql`, folded into
+  `schema.sql`): one table, **`shirt_requests`** (collector_id,
+  handle snapshot, design, created_at). INSERT only as yourself;
+  SELECT only your own — plus the founder, who reads all (his
+  ADMIN page gains a BARCODE SHIRT REQUESTS work list with a
+  VIEW SHELF jump per request). No update/delete policy or grant:
+  a filed request stands as written. No anon path at all, and no
+  values anywhere.
+- **Graceful before the SQL runs**: if the table doesn't exist,
+  `loadMyShirtRequests` flips `shirtRequestsReady` off and the
+  Shop panel + ADMIN section say requests are being switched on;
+  links, panels and QRs are unaffected.
+- **Verified**: PGlite (real Postgres) against a simulated live
+  schema, migration applied twice — **14/14** (file/read only your
+  own, founder reads all but files only as himself, anon locked
+  out, updates/deletes impossible). Headless Chrome at 390px with
+  a stubbed Supabase — **29/29**: `?collector=` by handle and by
+  id open the right shelf signed-out, unknown handle falls back
+  to the Gallery, the panel shows the exact link + line, the
+  picker lists tees only (no caps), a submit inserts exactly
+  {collector_id, handle, design} and confirms word for word,
+  signed-out Shop shows the join line and no picker, the ADMIN
+  list shows two members' requests, no overflow, no JS errors.
+  The QR the panel drew was exported and decoded independently
+  (OpenCV): it reads exactly the member's collection link; a QR
+  generated from the bundled library for the production-format
+  link `https://magic-city-culture.vercel.app/?collector=alfred`
+  decodes to that exact string too. Live, after the deploy: the
+  served `app.js` / `styles.css` / `index.html` / `qrcode.js`
+  match the local files byte for byte, and a Chrome run over the
+  deployed bytes against the REAL database (transport relayed —
+  this VM's Chrome cannot tunnel direct) opens Alfred's real
+  shelf from `?collector=alfred` with his books rendered, and the
+  signed-out live Shop shows the products plus the barcode
+  panel's join line — **8/8**.
+- **Remaining step**: run `supabase/add-shirt-requests.sql` in the
+  Supabase SQL Editor (handled separately — it needs the
+  dashboard). Until then the live request table returns 404 and
+  the panels show the switching-on state, exactly as designed;
+  deep links and barcode panels are already fully live.
