@@ -1633,3 +1633,31 @@ Joshua's ask: "Make my Shopify store part of my Magic City website."
   product page resolves with HTTP 200. The one check left to human
   eyes is the in-browser tap-through at phone width (the view reuses
   the Gallery's grid/card CSS and the site's overflow guarantee).
+
+## Update — Community Pulse removed (2026-12-10)
+
+At the founder's request, the Community Pulse feature (queue #2,
+feature 8, added 2026-11-27) is removed completely. Front-end only,
+no database step — the `book_comments` table and every other
+feature that reads it (book pages, Notifications) are untouched.
+
+- **Removed from `web/app.js`**: the `communityPulseHtml()` renderer
+  and its header comment, the `${communityPulseHtml()}` call in the
+  Gallery view (the panel sat between Up & Coming and Free Reads),
+  the `recentComments` state, and the block in `loadBookSocial()`
+  that loaded the newest community comments just to feed the panel.
+  The `book_comments` existence probe in the same function stays —
+  book pages still gate their comment threads on it.
+- **Removed from `web/styles.css`**: the `.pulse-panel` /
+  `.pulse-rows` / `.pulse-row` / `.pulse-text` / `.pulse-time`
+  rules. The `radar-pulse` keyframes are the Signing Radar's blip
+  animation — a different feature — and stay.
+- **Nothing else changed**: the pre-push diff against the remote
+  head showed removals only (zero lines added or modified in either
+  file), so shelves, Gallery panels, Shop, messages, radar and the
+  rest behave exactly as before. `MCC_MARKET_OPEN` untouched.
+- **Verified**: commit `b66f4904`; after the deploy, the served
+  `app.js` / `styles.css` on magic-city-culture.vercel.app match
+  the local files byte for byte, contain zero references to
+  Community Pulse, and the homepage serves HTTP 200 with the
+  GALLERY / RADAR / SHOP nav intact.
