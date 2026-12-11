@@ -1203,6 +1203,51 @@ create policy "follows: member unfollows"
   using (follower_id = public.current_collector_id());
 
 -- ----------------------------------------------------------------------------
+-- shirt_requests — barcode shirt requests (see add-shirt-requests.sql).
+-- One row per member request for a shop shirt printed with their
+-- personal collection barcode: who asked (collector_id + a snapshot
+-- of their handle), the design they picked from the Shop tab's live
+-- tee lineup, and when. The founder works them by hand (each personal
+-- shirt is a one-off build) and sends the member their private shop
+-- link. INSERT only as yourself; SELECT only your own — plus the
+-- founder, who reads every request to fulfil them. No update or
+-- delete for anyone, and no anon path at all. A member's collection
+-- link itself needs no schema: it is <site>/?collector=<handle>,
+-- resolved by the front end against public_profiles.
+-- ----------------------------------------------------------------------------
+create table if not exists public.shirt_requests (
+  id           uuid primary key default gen_random_uuid(),
+  collector_id uuid not null references public.collectors (id) on delete cascade,
+  handle       text not null,
+  design       text not null,
+  created_at   timestamptz not null default now()
+);
+
+create index if not exists shirt_requests_collector_idx
+  on public.shirt_requests (collector_id, created_at desc);
+create index if not exists shirt_requests_created_idx
+  on public.shirt_requests (created_at desc);
+
+alter table public.shirt_requests enable row level security;
+
+drop policy if exists "shirt_requests: own or founder read" on public.shirt_requests;
+create policy "shirt_requests: own or founder read"
+  on public.shirt_requests for select
+  to authenticated
+  using (
+    collector_id = public.current_collector_id()
+    or public.is_founder_collector()
+  );
+
+drop policy if exists "shirt_requests: member requests" on public.shirt_requests;
+create policy "shirt_requests: member requests"
+  on public.shirt_requests for insert
+  to authenticated
+  with check (collector_id = public.current_collector_id());
+
+grant select, insert on public.shirt_requests to authenticated;
+
+-- ----------------------------------------------------------------------------
 -- Public views (curated projections — the only public read paths that touch
 -- collectors and comic_values)
 -- ----------------------------------------------------------------------------
@@ -1314,6 +1359,10 @@ grant insert, delete on public.book_comments to authenticated;
 -- No update grant — a follow is created or deleted, never changed.
 grant select on public.follows to anon, authenticated;
 grant insert, delete on public.follows to authenticated;
+
+-- shirt_requests: members insert and read their own; the founder
+-- reads all (RLS). No update or delete grant, and nothing for anon.
+grant select, insert on public.shirt_requests to authenticated;
 
 grant select on public.public_profiles to anon, authenticated;
 grant select on public.gallery_comics to anon, authenticated;

@@ -313,6 +313,33 @@ function referralCountFor(collectorId) {
   return profiles.filter((p) => p.referred_by && p.referred_by === collectorId).length;
 }
 
+/* ---------------- my barcode: personal collection links ----------------
+   Every member's collection has a stable public link:
+   <site>/?collector=<handle> (the collector id works too). It is the
+   same shape as the referral link but answers "show me THIS shelf"
+   instead of "credit my inviter": arriving with ?collector= opens
+   that collector's public shelf page directly — the page a phone
+   lands on when it scans the QR on the member's shirt. The link
+   carries no private data: the shelf it opens is the ordinary public
+   profile, where values stay private unless the owner opted in.
+   The QR itself is drawn on the member's own device (bundled
+   qrcode.js — no CDN, no key) in the MY COLLECTION BARCODE panel on
+   My Shelf, from exactly this link. */
+function collectionLinkFor(profile) {
+  return `${window.location.origin}${window.location.pathname}?collector=${encodeURIComponent(profile.handle)}`;
+}
+function collectorFromUrl() {
+  let raw = null;
+  try { raw = new URLSearchParams(window.location.search).get("collector"); } catch { return null; }
+  if (!raw) return null;
+  const handle = raw.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
+  if (handle) {
+    const byHandle = profiles.find((p) => p.handle === handle);
+    if (byHandle) return byHandle;
+  }
+  return profiles.find((p) => p.id === raw.trim()) || null;
+}
+
 /* ---------------- ask-your-Muse helpers ----------------
    There is no Muse-to-Muse account link: a friend's own Muse helps
    them by opening this site in a browser and doing the steps with them,
@@ -549,6 +576,7 @@ async function loadMine() {
   myBookComments = [];
   myReports = []; adminReady = true;
   myMessages = []; messagesReady = true;
+  myShirtRequests = []; allShirtRequests = []; shirtRequestsReady = true;
   if (!myProfile) return;
   const [c, o] = await Promise.all([
     sb.from("comics").select("*").eq("collector_id", myProfile.id).order("created_at", { ascending: false }).limit(1000),
@@ -580,6 +608,7 @@ async function loadMine() {
   await loadAdmin();
   await loadMyMessages();
   await loadMyBookComments();
+  await loadMyShirtRequests();
 }
 // Comments on MY books, newest first — loaded only for the
 // Notifications panel (feature 7); the per-book threads still load
@@ -683,6 +712,29 @@ async function loadMyMessages() {
 function myUnreadCount() {
   if (!myProfile) return 0;
   return myMessages.filter((m) => m.recipient_id === myProfile.id && !m.read_at).length;
+}
+// Barcode-shirt requests load separately and never break anything
+// else: until supabase/add-shirt-requests.sql runs, the table doesn't
+// exist and the Shop panel says requests are being switched on (the
+// My Shelf barcode panel needs no table and always works). RLS shows
+// me only my own requests; the founder's read-all is what fills his
+// ADMIN work list.
+async function loadMyShirtRequests() {
+  myShirtRequests = [];
+  allShirtRequests = [];
+  if (!myProfile) return;
+  const { data, error } = await sb.from("shirt_requests")
+    .select("*")
+    .eq("collector_id", myProfile.id)
+    .order("created_at", { ascending: false }).limit(50);
+  if (error) { shirtRequestsReady = false; return; }
+  myShirtRequests = data || [];
+  if (myProfile.is_founder) {
+    const { data: all, error: allErr } = await sb.from("shirt_requests")
+      .select("*")
+      .order("created_at", { ascending: false }).limit(100);
+    if (!allErr) allShirtRequests = all || [];
+  }
 }
 async function refreshAll() {
   await loadPublic();
@@ -1403,6 +1455,10 @@ function offerCardHtml(o) {
    the product's own Shopify page, where the buying happens. */
 const SHOP_BASE = "https://qzeara-cv.myshopify.com";
 let shopState = { status: "idle", products: [] }; // idle | loading | ready | error
+let myShirtRequests = [];        // my barcode-shirt requests (add-shirt-requests.sql)
+let allShirtRequests = [];       // founder only: every member's requests, for the ADMIN page
+let shirtRequestsReady = true;   // false until the shirt_requests table exists
+let shirtRequestMsg = "";        // confirmation line shown in the shop panel after a submit
 function shopPriceLabel(p) {
   const prices = (p.variants || []).filter((v) => v.available)
     .map((v) => Number(v.price)).filter((n) => Number.isFinite(n));
@@ -1441,6 +1497,7 @@ function viewShopHtml() {
     <h2 class="view-title neon-text">THE SHOP</h2>
     <p class="view-sub">Official Magic City Culture merch — tees and caps from the founder's own store. Prices are pulled live from the shop; tap a product to open its page there and check out.</p>
     ${body}
+    ${shirtRequestPanelHtml()}
   </section>`;
 }
 async function loadShopProducts() {
@@ -1459,6 +1516,88 @@ async function loadShopProducts() {
 }
 function wireShop() {
   if (view.kind === "shop" && shopState.status === "idle") loadShopProducts();
+}
+
+/* ---------- barcode shirt requests (Shop panel) ----------
+   A signed-in member picks a design from the live tee lineup and
+   files a shirt_requests row; the founder builds that one shirt by
+   hand with the member's personal collection barcode on the back
+   and sends them a private shop link (that's the "sent to you" the
+   confirmation promises — there is no on-site checkout for these,
+   and MCC_MARKET_OPEN does not gate it: like the Shop itself, this
+   is the founder's own merch, not member-to-member selling).
+   Signed-out visitors just get the join/sign-in line. Until
+   add-shirt-requests.sql runs, members see the switching-on note. */
+function shopTeeDesigns() {
+  if (shopState.status !== "ready") return [];
+  return shopState.products.filter((p) => !/cap|hat/i.test(p.title || ""));
+}
+function shirtRequestPanelHtml() {
+  let inner;
+  if (!user) {
+    inner = `<p class="vp-note" style="margin-top:.4rem">Join The Collector's Hub or sign in, shelve your comics, and you can order a shirt with your own collection barcode on the back — anyone who scans it lands on your collection.</p>
+      <div class="row-actions">
+        <button type="button" class="btn btn-pink" data-action="open-auth" data-mode="join">JOIN THE COMMUNITY</button>
+        <button type="button" class="btn btn-blue" data-action="open-auth" data-mode="signin">SIGN IN</button>
+      </div>`;
+  } else if (!myProfile) {
+    inner = `<p class="vp-note" style="margin-top:.4rem">One more step: create your collector profile first — your barcode is made from your collection's own link.</p>
+      <div class="row-actions"><button type="button" class="btn btn-pink" data-action="create-profile">CREATE MY PROFILE</button></div>`;
+  } else if (!shirtRequestsReady) {
+    inner = `<p class="vp-note" style="margin-top:.4rem">Barcode shirt requests are being switched on — check back soon. Your barcode is already on your shelf, ready to scan.</p>`;
+  } else {
+    const tees = shopTeeDesigns();
+    const picker = shopState.status === "ready"
+      ? (tees.length
+          ? `<div class="field"><label class="label" for="shirt-design">Pick your shirt design</label>
+               <select id="shirt-design" class="input">${tees.map((p) => `<option value="${esc(p.title)}">${esc(p.title)}</option>`).join("")}</select></div>
+             <div class="row-actions"><button type="button" class="btn btn-pink" data-action="shirt-request-submit">REQUEST MY BARCODE SHIRT</button></div>`
+          : `<p class="vp-note" style="margin-top:.4rem">No tees in the shop right now — check back soon.</p>`)
+      : shopState.status === "error"
+        ? `<p class="vp-note" style="margin-top:.4rem">The shop feed didn't load, so the design list can't show — tap TRY AGAIN above.</p>`
+        : `<p class="vp-note" style="margin-top:.4rem">Loading the shirt lineup…</p>`;
+    const mine = myShirtRequests.length
+      ? `<p class="label" style="margin-top:1rem">Your requests</p>
+         ${myShirtRequests.map((r) => `<p class="vp-note" style="margin-top:.3rem">🧾 <strong>${esc(r.design)}</strong> — requested ${esc(orderDateLabel(r.created_at))}. Your private shop link will be sent to you.</p>`).join("")}`
+      : "";
+    inner = `<p class="vp-note" style="margin-top:.4rem">Pick a design and we'll print <strong>your</strong> collection barcode on the back of that shirt — the same barcode that's on your shelf. Each one is made to order, just for you; you pick your size on your private shop page.</p>
+      ${shirtRequestMsg ? `<p class="vp-note" style="margin-top:.5rem"><strong>${esc(shirtRequestMsg)}</strong></p>` : ""}
+      <div style="margin-top:.7rem">${picker}</div>
+      ${mine}`;
+  }
+  return `<div class="values-panel" style="margin-top:1.25rem">
+    <p class="vp-tag">GET A SHIRT WITH YOUR BARCODE</p>
+    ${inner}
+  </div>`;
+}
+async function submitShirtRequest() {
+  if (!myProfile || busy) return;
+  const sel = $("#shirt-design");
+  const design = sel ? sel.value : "";
+  if (!design) { setNotice("Pick a shirt design first."); return; }
+  busy = true;
+  try {
+    const { error } = await sb.from("shirt_requests").insert({
+      collector_id: myProfile.id,
+      handle: myProfile.handle,
+      design,
+    });
+    if (error) throw error;
+    myShirtRequests.unshift({
+      id: `local-${Date.now()}`,
+      collector_id: myProfile.id,
+      handle: myProfile.handle,
+      design,
+      created_at: new Date().toISOString(),
+    });
+    shirtRequestMsg = "Request in — your private shop link will be sent to you.";
+    setNotice(shirtRequestMsg);
+  } catch (e) {
+    if (/shirt_requests|PGRST205|404|does not exist/i.test(e?.message || "")) shirtRequestsReady = false;
+    setNotice("That request didn't go through — try again in a moment.");
+  }
+  busy = false;
+  render();
 }
 
 function viewTradeHtml() {
@@ -2204,6 +2343,68 @@ function invitePanelHtml(p) {
     <button type="button" class="btn btn-blue" data-action="copy-ref-claude">COPY THE MESSAGE</button>
   </div>`;
 }
+/* ---------- my collection barcode (My Shelf panel) ----------
+   The member's personal collection link, as text with a copy button
+   and as a QR drawn on their own device from exactly that link
+   (bundled qrcode.js draws it in drawCollectionQr after render).
+   Anyone who scans it lands on the member's public shelf — values
+   stay private there unless the owner opted in, exactly like any
+   other visit to their profile. No database involved: the panel
+   works whether or not the shirt_requests table exists yet. */
+function barcodePanelHtml(p) {
+  const link = collectionLinkFor(p);
+  return `<div class="values-panel">
+    <p class="vp-tag">MY COLLECTION BARCODE</p>
+    <p class="vp-note" style="margin-top:.4rem">Anyone who scans this lands on your collection. Put it on a shirt from the Shop.</p>
+    <div class="qr-wrap"><canvas id="my-collection-qr" role="img" aria-label="QR code that opens your collection"></canvas></div>
+    <div class="field" style="margin-top:.7rem"><label class="label" for="collection-link">Your collection link</label>
+      <div style="display:flex;gap:.5rem">
+        <input class="input" id="collection-link" style="flex:1" readonly value="${esc(link)}" aria-label="Your collection link" />
+        <button type="button" class="btn btn-blue" data-action="copy-collection-link">COPY LINK</button>
+      </div>
+    </div>
+    <div class="row-actions">
+      <button type="button" class="btn btn-pink" data-action="goto-shop">GET IT ON A SHIRT →</button>
+    </div>
+  </div>`;
+}
+function drawCollectionQr() {
+  const canvas = document.getElementById("my-collection-qr");
+  if (!canvas || !myProfile || typeof window.qrcode !== "function") return;
+  try {
+    const qr = window.qrcode(0, "M");
+    qr.addData(collectionLinkFor(myProfile));
+    qr.make();
+    const n = qr.getModuleCount();
+    const margin = 4, cell = 8;
+    const size = (n + margin * 2) * cell;
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = "#000000";
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        if (qr.isDark(r, c)) ctx.fillRect((c + margin) * cell, (r + margin) * cell, cell, cell);
+      }
+    }
+  } catch {
+    // The link below the QR still works on its own.
+    canvas.style.display = "none";
+  }
+}
+async function copyCollectionLink() {
+  const input = $("#collection-link");
+  if (!input) return;
+  try {
+    await navigator.clipboard.writeText(input.value);
+    setNotice("Collection link copied — anyone who opens it lands on your shelf.");
+  } catch {
+    input.select();
+    setNotice("Your collection link is selected — copy it and send it on.");
+  }
+}
 function payoutsPanelHtml(p) {
   const ready = p.stripe_payouts_enabled === true;
   const started = !!p.stripe_account_id;
@@ -2613,6 +2814,7 @@ function viewShelfHtml() {
     ${friendsPanelHtml(p)}
     ${followingPanelHtml(p)}
     ${invitePanelHtml(p)}
+    ${barcodePanelHtml(p)}
     ${myComics.length ? `
     <div class="toolbar">
       <label class="sr-only" for="shelf-search" style="position:absolute;left:-9999px">Search your shelf</label>
@@ -2720,6 +2922,19 @@ function viewAdminHtml() {
           ? myReports.map(adminReportRowHtml).join("")
           : `<p class="empty" style="padding:1.5rem 0">No reports — all quiet.</p>`)
       : `<p class="empty" style="padding:1.5rem 0">Reports are being switched on — check back shortly.</p>`}
+
+    <h3 class="sub-title">BARCODE SHIRT REQUESTS</h3>
+    ${shirtRequestsReady
+      ? (allShirtRequests.length
+          ? allShirtRequests.map((r) => {
+              const p = profileById(r.collector_id);
+              return adminRowHtml(p ? avatarHtml(p) : "",
+                `${esc(r.design)}`,
+                `@${esc(r.handle)} • ${esc(orderDateLabel(r.created_at))}`,
+                p ? `<button type="button" class="btn btn-ghost btn-sm" data-action="goto-profile" data-id="${p.id}">VIEW SHELF</button>` : "");
+            }).join("")
+          : `<p class="empty" style="padding:1.5rem 0">No barcode shirt requests yet.</p>`)
+      : `<p class="empty" style="padding:1.5rem 0">Barcode shirt requests are being switched on — check back shortly.</p>`}
 
     <h3 class="sub-title">FEATURED ON THE FRONT PAGE</h3>
     ${featuredBooks.length || featuredMembers.length ? `
@@ -3000,6 +3215,7 @@ function render() {
   wireUpcoming();
   wireMessages();
   wireShop();
+  drawCollectionQr();
 }
 async function copyReferralLink() {
   const input = $("#ref-link");
@@ -5031,6 +5247,9 @@ document.addEventListener("click", (e) => {
     case "notifications-seen": markNotificationsSeen(); break;
     case "copy-ref-link": copyReferralLink(); break;
     case "copy-ref-claude": copyTextFromField("ref-claude-text", el); break;
+    case "copy-collection-link": copyCollectionLink(); break;
+    case "goto-shop": setView({ kind: "shop" }); break;
+    case "shirt-request-submit": submitShirtRequest(); break;
     case "add-book": openComicForm(null); break;
     case "edit-book": openComicForm(id); break;
     case "delete-book": deleteBook(id); break;
@@ -5150,6 +5369,12 @@ async function boot() {
     renderHeader();
     return;
   }
+  // A personal collection link (?collector=<handle>, or the collector
+  // id) lands straight on that collector's shelf — it's where a
+  // scanned shirt barcode points. An unknown handle simply leaves
+  // the gallery as the opening view.
+  const deepCollector = collectorFromUrl();
+  if (deepCollector) view = { kind: "profile", collectorId: deepCollector.id };
   render();
   // Payments switch themselves on when the Stripe functions + keys
   // exist; until then this resolves to "off" and nothing changes.

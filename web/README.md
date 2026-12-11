@@ -205,6 +205,24 @@ host — no build step, no server of its own.
   @x" too). No rewards or points — just credit. Recording referrals
   needs the one-time SQL in step 4 below; without it, sign-ups still
   work and invites simply aren't recorded yet.
+- **My Barcode (personal collection links)** — every member's
+  collection has a stable public link, `<site>/?collector=<handle>`
+  (the collector id works too). Arriving with `?collector=` opens
+  that collector's public shelf directly — values stay private there
+  unless the owner opted in, exactly like any other profile visit.
+  My Shelf carries a **MY COLLECTION BARCODE** panel: the link as
+  text with a copy button, and a QR code drawn on the member's own
+  device from exactly that link (bundled `qrcode.js` — Kazuhiko
+  Arase's MIT-licensed qrcode-generator, local file, no CDN, no
+  key), so anyone who scans it lands on their collection. The Shop
+  tab adds a **GET A SHIRT WITH YOUR BARCODE** panel: signed-in
+  members pick a design from the live tee lineup and file a request
+  (the `shirt_requests` table — deploy step 12); each personal shirt
+  is then built by hand as a one-off with that member's QR on the
+  back, and the member gets a private shop link. The founder's
+  ADMIN page lists every request. Signed-out visitors see a
+  join/sign-in line instead. Not gated by the market-closed switch —
+  like the Shop itself, this is the founder's own merch.
 - **Ask-your-Muse helpers** — there is no Muse-to-Muse account link,
   so the site hands people a ready-made message to paste to their own
   Muse instead (copy-text only, no backend). That message lives inside
@@ -356,6 +374,16 @@ host — no build step, no server of its own.
        "Selling payouts" panel offers the Stripe setup; after
        onboarding, a second member sees PAY BY CARD on the listing,
        and the paid order appears under YOUR ORDERS in the Market.
+
+12. Barcode shirt requests (one-time): in the same SQL editor, run
+    `../supabase/add-shirt-requests.sql` (after `schema.sql`). It
+    creates the `shirt_requests` table with its row-level security
+    (members file and read only their own requests; the founder
+    reads all), enabling the Shop tab's **GET A SHIRT WITH YOUR
+    BARCODE** panel and the ADMIN request list. Until it is run, the
+    panel says requests are being switched on — and the collection
+    links, the My Shelf barcode panel and its QR all work
+    regardless, since they need no table.
 
 Cover photos for the founder's 31 verified-cover books are not in this
 repo (the GitHub connection moves text only); those books show colour
