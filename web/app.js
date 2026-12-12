@@ -770,25 +770,28 @@ function renderHeader() {
   document.querySelectorAll("#main-nav .nav-btn").forEach((b) => {
     b.setAttribute("aria-pressed", String(b.dataset.view === view.kind));
   });
-  const slot = $("#header-actions");
-  if (user && myProfile) {
-    slot.innerHTML = `
-      <button type="button" class="me-chip" data-action="goto-shelf" aria-label="Your shelf — signed in as ${esc(myProfile.display_name)}">
-        ${avatarHtml(myProfile)}<span class="me-name">${esc(myProfile.display_name)}</span>
-      </button>
-      <button type="button" class="btn btn-ghost btn-sm" data-action="sign-out">SIGN OUT</button>`;
-  } else if (user) {
-    slot.innerHTML = `
-      <button type="button" class="btn btn-blue" data-action="create-profile">CREATE PROFILE</button>
-      <button type="button" class="btn btn-ghost btn-sm" data-action="sign-out">SIGN OUT</button>`;
-  } else {
-    slot.innerHTML = `<button type="button" class="btn btn-blue" data-action="open-auth" data-mode="join">JOIN</button>`;
+  // The account controls live in the FOOTER now (Joshua's call,
+  // 2026-12-11): the banner row under the masthead — logo thumbnail,
+  // PRESENTS / THE COLLECTOR'S HUB, the member's avatar chip and the
+  // SIGN OUT button — duplicated the hero and is gone. The footer
+  // slot carries SIGN OUT for members; the controls that shared the
+  // old row ride along so no path is lost: CREATE PROFILE for a
+  // signed-in user with no profile yet, and JOIN for signed-out
+  // visitors (the views carry their own sign-in/join buttons too).
+  const slot = $("#footer-actions");
+  if (slot) {
+    if (user && myProfile) {
+      slot.innerHTML = `<button type="button" class="btn btn-ghost btn-sm" data-action="sign-out">SIGN OUT</button>`;
+    } else if (user) {
+      slot.innerHTML = `
+        <button type="button" class="btn btn-blue btn-sm" data-action="create-profile">CREATE PROFILE</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-action="sign-out">SIGN OUT</button>`;
+    } else {
+      slot.innerHTML = `<button type="button" class="btn btn-blue btn-sm" data-action="open-auth" data-mode="join">JOIN</button>`;
+    }
   }
-  // The actions block may have just changed size — most importantly the
-  // signed-in chip appearing after sign-in — so re-measure the header
-  // labels against the space actually available now. Without this, the
-  // brand title kept the size fitted for an empty actions block and
-  // slid underneath the chip on phones.
+  // Re-measure the masthead and the tab labels: the ADMIN / MESSAGES
+  // tabs appearing or disappearing changes the space they share.
   if (window.__mccFitBranding) window.__mccFitBranding();
 }
 
@@ -5435,8 +5438,8 @@ document.addEventListener("error", (e) => {
 
 /* ---------------- branding: final logo, backdrop, label fit ----------------
    The final comic-cover logo ships in logo.js as window.MCC_LOGO. Set it
-   as the header mark and the faded page backdrop, and measure the tab
-   and brand labels on screen, shrinking each until it fits inside its
+   as the hero logo and the faded page backdrop, and measure the masthead
+   and tab labels on screen, shrinking each until it fits inside its
    box — the same guarantee the Collector's Hub rebuild uses, so no word
    clips, splits mid-word, or spills at any phone width. */
 (function initBranding() {
@@ -5457,11 +5460,9 @@ document.addEventListener("error", (e) => {
   function fitBranding() {
     fitText($(".masthead"), 58, 16);
     document.querySelectorAll("#main-nav .nav-btn").forEach((b) => fitText(b, 13, 7.5));
-    fitText($(".brand .brand-name"), 11, 6);
-    fitText($(".brand .brand-sub"), 17, 8);
   }
   // renderHeader() calls this after every render, so the labels are
-  // re-fitted whenever the header actions change (sign-in, sign-out).
+  // re-fitted whenever the tab row changes (sign-in, sign-out).
   window.__mccFitBranding = fitBranding;
   fitBranding();
   if (document.fonts?.ready) document.fonts.ready.then(fitBranding);

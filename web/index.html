@@ -23,14 +23,12 @@
     <header class="site">
       <div class="wrap">
         <div class="masthead">MAGIC CITY CULTURE</div>
-        <div class="header-row">
-          <img class="logo-badge" data-mcc-logo alt="Magic City Culture logo — a caped hero on the beach facing the Miami skyline at sunset" />
-          <div class="brand">
-            <div class="brand-name">PRESENTS</div>
-            <div class="brand-sub">THE COLLECTOR'S HUB</div>
-          </div>
-          <div class="header-actions" id="header-actions"></div>
-        </div>
+        <!-- The banner row that used to sit under the masthead (logo
+             thumbnail, PRESENTS / THE COLLECTOR'S HUB, member avatar,
+             SIGN OUT) is gone — it duplicated the hero below. The
+             account controls it carried (sign out; join / create
+             profile) now render in the footer — see #footer-actions,
+             filled by app.js renderHeader(). -->
       </div>
     </header>
 
@@ -39,7 +37,7 @@
          belongs to the Gallery view alone: app.js unhides it only while
          the gallery renders and hides it on every other view, so the
          tabs always come right after it. The logo image is filled in
-         from logo.js by app.js, same as the header badge. -->
+         from logo.js by app.js. -->
     <div class="wrap">
       <section class="hero" id="site-hero" hidden>
         <img class="hero-logo" data-mcc-logo alt="Magic City Culture — comic-cover logo: a caped hero on the beach looking across the water at the Miami skyline at sunset, palm trees and a dock, MAGIC CITY CULTURE in pink comic lettering" />
@@ -76,6 +74,11 @@
           <button type="button" data-action="goto-page" data-page="guidelines">COMMUNITY GUIDELINES</button>
           <button type="button" data-action="goto-page" data-page="contact">CONTACT</button>
         </nav>
+        <!-- Account controls live at the foot of the page now:
+             app.js renderHeader() fills this with SIGN OUT for
+             members (plus CREATE PROFILE when a signed-in user has
+             no profile yet) and JOIN for signed-out visitors. -->
+        <div class="footer-actions" id="footer-actions"></div>
         Magic City Culture presents The Collector's Hub — Miami, FL. Every collector. One community.<br />
         Collection values stay private unless a collector chooses to share them. Sellers who set up payouts take card payments through Stripe; everyone settles handoffs between themselves.
       </div>
