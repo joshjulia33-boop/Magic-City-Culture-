@@ -245,6 +245,12 @@ let shelfFilter = "all";         // all | covers | signed | graded | for_sale
 let vaultSearch = "";            // key vault: search text (title / character)
 let vaultFilter = "all";         // key vault: all | first | origin | cover | solo | event | golden | silver | bronze | modern
 let vaultKeyId = null;           // key vault: key whose detail modal is open
+let importRows = null;           // collection import: parsed preview rows (null = no preview up)
+let importPaste = "";            // collection import: paste-box draft, kept across re-renders
+let importMsg = "";              // collection import: plain error line inside the panel
+let importNote = "";             // collection import: neutral note (cap / unreadable lines)
+let importResult = "";           // collection import: result line after a finished import
+let importFileName = "";         // collection import: name of the file the rows came from
 let busy = false;
 
 const profileById = (id) => profiles.find((p) => p.id === id) || null;
@@ -2834,6 +2840,509 @@ function exportShelfCsv() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   setNotice(`Exported ${myComics.length} book${myComics.length === 1 ? "" : "s"} to my-shelf-export.csv — it includes your private numbers, so keep the file somewhere private.`);
 }
+/* ---------------- collection import ----------------
+   "Import your collection" (My Badge panel): a member brings the
+   books they already track somewhere else — ANY other site, app or
+   spreadsheet — without typing them one by one. Two ways in, both
+   fully on-device: the file is read in the browser and the pasted
+   text never leaves the page; the only thing saved is the book
+   rows themselves, to the member's OWN shelf, through the same
+   insert the Add a Book form and the Key Vault's WANT IT use.
+   No logging into other sites, no scraping, no other-site
+   passwords — file or paste only.
+
+   The CSV reader is deliberately forgiving: comma, tab or
+   semicolon delimiters; quoted cells; a BOM; header names matched
+   loosely (case and spacing don't matter) against the shapes the
+   big platforms export — League of Comic Geeks ("Series Name",
+   "Publisher Name", "Release Date", "Price Paid", "Condition"),
+   CLZ Comics ("Series", "Issue", "Variant Description",
+   "Purchase Price", "Release Date"), Key Collector and plain
+   spreadsheets — plus this site's own shelf export, which
+   round-trips. A file with no recognisable header row is read
+   loosely, cell by cell, and whatever it holds still lands in the
+   preview for the member to check. Fields with no home in the
+   schema are dropped, never invented: the comics table has NO
+   year column, so a file's year is shown in the preview (it helps
+   the member spot the right book) but is not stored; prices land
+   ONLY in the private comic_values row, exactly like Add a Book. */
+const IMPORT_CAP = 500;
+
+function blankImportRow() {
+  return {
+    title: "", issue: "", publisher: "", year: "", grade: "",
+    isSigned: false, signedBy: "", variant: "", priceCents: null,
+    notes: "", hasCoa: false, hasRemark: false, coverType: "",
+    status: "owned", dup: false, keep: true,
+  };
+}
+function importHeaderKey(h) {
+  return String(h ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+}
+function importTruthy(v) {
+  return /^(y|yes|true|1|x|signed)$/i.test(String(v ?? "").trim());
+}
+function importGradeOf(raw) {
+  // The shelf's grades are plain numbers ("9.8"), the same rule the
+  // Add a Book form enforces. A cell with a plausible number in it
+  // ("9.8", "CGC 9.8", "NM 9.8") keeps the number; a word-only
+  // condition ("Near Mint") has no number to keep and is dropped.
+  const m = String(raw ?? "").match(/(\d{1,2}(?:\.\d+)?)/);
+  if (!m) return "";
+  const n = parseFloat(m[1]);
+  if (!Number.isFinite(n) || n < 0.5 || n > 10) return "";
+  return n.toFixed(1);
+}
+function importYearOf(raw) {
+  const m = String(raw ?? "").match(/(?:19|20)\d{2}/);
+  return m ? m[0] : "";
+}
+/* Header synonyms per field, on normalised header names (lowercase,
+   punctuation stripped). A column also matches when its name STARTS
+   WITH a synonym, which is how "Purchase price (USD)" and
+   "Release Date (US)" land. "Value" columns are never the price
+   paid — bare "price" is the only risky synonym, and a "Cover
+   Price" or "Current Value" header normalises to something else. */
+const IMPORT_HEADER_FIELDS = [
+  ["title", ["seriesname", "series", "title", "name", "comicname", "comic", "booktitle", "book", "seriestitle"]],
+  ["fullTitle", ["fulltitle"]],
+  ["issue", ["issue", "issuenumber", "issueno", "issuenum", "number"]],
+  ["publisher", ["publisher", "publishername", "company"]],
+  ["date", ["releasedate", "publicationdate", "coverdate", "publishdate", "released", "date", "year", "publicationyear"]],
+  ["grade", ["grade", "condition", "mygrade", "comicgrade", "slabgrade", "cgcgrade", "grading", "rawgrade", "bookgrade"]],
+  ["signed", ["signed", "issigned", "autographed", "signature", "hassignature"]],
+  ["signedBy", ["signedby", "autographedby"]],
+  ["variant", ["variantdescription", "variant", "variantname", "variantcover", "edition", "printing"]],
+  ["price", ["purchaseprice", "pricepaid", "paid", "cost", "purchasecost", "boughtfor", "amountpaid", "price"]],
+  ["notes", ["notes", "note", "mynotes", "comments", "comment", "personalnotes"]],
+  ["coa", ["coa", "hascoa", "certificateofauthenticity"]],
+  ["remark", ["remark", "hasremark", "remarqued"]],
+  ["coverType", ["covertype", "covertypes"]],
+  ["status", ["collectionstatus", "status", "listtype"]],
+];
+function mapImportHeaders(headerCells) {
+  const keys = headerCells.map((cell) => importHeaderKey(cell));
+  const map = {};
+  let found = 0;
+  // Exact names first, so a real "Title" column always beats a
+  // "Book Value" that merely starts with a title synonym; then a
+  // prefix pass for the dressed-up names ("Purchase price (USD)").
+  for (const pass of [0, 1]) {
+    keys.forEach((key, idx) => {
+      if (!key || Object.values(map).includes(idx)) return;
+      for (const [field, synonyms] of IMPORT_HEADER_FIELDS) {
+        if (map[field] !== undefined) continue;
+        const hit = pass === 0
+          ? synonyms.some((s) => key === s)
+          : synonyms.some((s) => s.length >= 4 && key.startsWith(s));
+        if (hit) { map[field] = idx; found++; break; }
+      }
+    });
+  }
+  return found ? map : null;
+}
+/* One CSV table, however it was delimited: quotes, doubled quotes,
+   commas inside quotes, CRLF, a BOM — the shapes real exports use. */
+function parseCsvText(text, delim) {
+  const rows = [];
+  let row = [], cell = "", inQ = false;
+  const s = String(text ?? "").replace(/^\uFEFF/, "");
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (inQ) {
+      if (ch === '"') {
+        if (s[i + 1] === '"') { cell += '"'; i++; }
+        else inQ = false;
+      } else cell += ch;
+    } else if (ch === '"' && cell === "") {
+      inQ = true;
+    } else if (ch === delim) {
+      row.push(cell); cell = "";
+    } else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && s[i + 1] === "\n") i++;
+      row.push(cell); cell = "";
+      rows.push(row); row = [];
+    } else cell += ch;
+  }
+  row.push(cell);
+  rows.push(row);
+  return rows.filter((r) => r.some((c) => String(c).trim() !== ""));
+}
+/* Pull a "(year)" and a trailing "#300" out of a title string into
+   the row, leaving the clean title behind. */
+function splitImportTitle(text, book) {
+  let t = String(text ?? "");
+  const ym = t.match(/\((\d{4})\)/);
+  if (ym && !book.year) { book.year = ym[1]; t = t.replace(ym[0], " "); }
+  const im = t.match(/#\s*(\d+[a-zA-Z]?)\s*$/);
+  if (im && !book.issue) { book.issue = `#${im[1]}`; t = t.slice(0, im.index); }
+  return t.replace(/[\s,;|]+$/, "").replace(/\s+/g, " ").trim();
+}
+function importRowFromHeader(cells, map) {
+  const get = (f) => (map[f] !== undefined ? String(cells[map[f]] ?? "").trim() : "");
+  const book = blankImportRow();
+  book.title = get("title");
+  book.issue = get("issue");
+  if (!book.issue && get("fullTitle")) {
+    const m = get("fullTitle").match(/#\s*(\d+[a-zA-Z]?)\b/);
+    if (m) book.issue = `#${m[1]}`;
+  }
+  if (!book.title && get("fullTitle")) book.title = splitImportTitle(get("fullTitle"), book);
+  if (book.title && !book.issue) book.title = splitImportTitle(book.title, book);
+  else book.title = book.title.replace(/\s+/g, " ").trim();
+  book.publisher = get("publisher");
+  book.year = importYearOf(get("date"));
+  book.grade = importGradeOf(get("grade"));
+  book.signedBy = get("signedBy");
+  book.isSigned = importTruthy(get("signed")) || !!book.signedBy;
+  book.variant = get("variant");
+  const price = dollarsToCents(get("price"));
+  book.priceCents = price !== null && price > 0 ? price : null;
+  book.notes = get("notes");
+  book.hasCoa = importTruthy(get("coa"));
+  book.hasRemark = importTruthy(get("remark"));
+  book.coverType = get("coverType");
+  const st = get("status").toLowerCase();
+  if (/wish|want/.test(st)) book.status = "wishlist";
+  else if (/sold/.test(st)) book.status = "sold";
+  return book;
+}
+/* No usable headers: read the row loosely, cell by cell — a year
+   cell, a grade cell, a $ price cell and a bare issue number each
+   find their home, and the longest text left over is the title. */
+function importRowFromLooseCells(cells) {
+  const book = blankImportRow();
+  const texts = [];
+  for (const rawCell of cells) {
+    const c = String(rawCell ?? "").trim();
+    if (!c) continue;
+    if (/^(19|20)\d{2}$/.test(c) && !book.year) { book.year = c; continue; }
+    if (/^\d{1,2}\.\d$/.test(c) && !book.grade) { book.grade = importGradeOf(c); continue; }
+    if (/^\$[\d,]+(\.\d{1,2})?$/.test(c) && book.priceCents === null) { book.priceCents = dollarsToCents(c); continue; }
+    if (/^#?\d{1,4}[a-zA-Z]?$/.test(c) && !book.issue) { book.issue = c; continue; }
+    texts.push(c);
+  }
+  // Lists and exports put the title first: the first text cell is
+  // the title, the next one (if any) the publisher.
+  if (texts.length) book.title = splitImportTitle(texts[0], book);
+  if (texts.length > 1 && !book.publisher) book.publisher = texts[1];
+  return book;
+}
+function rowsFromCsvText(text) {
+  const s = String(text ?? "");
+  if (s.includes("\u0000")) {
+    return { error: "That file doesn't look like a CSV list — if it came from Excel, save a copy as CSV (comma separated) and bring that one." };
+  }
+  if (!s.trim()) return { error: "That file is empty — check you saved the right one and try again." };
+  const firstLine = s.slice(0, 4000).split(/\r?\n/, 1)[0];
+  const count = (ch) => firstLine.split(ch).length - 1;
+  const delim = count("\t") > count(",") && count("\t") >= count(";") ? "\t" : count(";") > count(",") ? ";" : ",";
+  const table = parseCsvText(s, delim);
+  if (!table.length) return { error: "No books could be read from that file — try the copy & paste way below instead." };
+  const map = mapImportHeaders(table[0]);
+  let books;
+  if (map && map.title !== undefined) {
+    books = table.slice(1).map((cells) => importRowFromHeader(cells, map));
+  } else if (map) {
+    // A header row exists but names no title column: skip it and
+    // read the rest loosely rather than failing the whole file.
+    books = table.slice(1).map((cells) => importRowFromLooseCells(cells));
+  } else {
+    books = table.map((cells) => importRowFromLooseCells(cells));
+  }
+  return { books };
+}
+/* One pasted line, forgiven as much as a line can be: bullets and
+   list numbers stripped, "(1988)" read as the year, "CGC 9.8" as
+   the grade, the word "signed" as signed, "#300" — or a trailing
+   bare number — as the issue, and "Spawn | 1 | 1992 | Image" read
+   as the separated list it is. */
+function parseImportPasteLine(raw) {
+  let line = String(raw ?? "").trim();
+  if (!line) return null;
+  line = line.replace(/^[\s•\-*·]+/, "").replace(/^\d{1,3}[.)]\s+/, "").trim();
+  if (!line) return null;
+  if ((line.match(/[|\t]/g) || []).length >= 2) {
+    return importRowFromLooseCells(line.split(/[|\t]/).map((c) => c.trim()).filter(Boolean));
+  }
+  const book = blankImportRow();
+  const ym = line.match(/\((\d{4})\)/);
+  if (ym) { book.year = ym[1]; line = line.replace(ym[0], " "); }
+  if (/\bsigned\b/i.test(line)) {
+    book.isSigned = true;
+    line = line.replace(/\(?\s*\bsigned\b\s*\)?/i, " ");
+  }
+  const gm = line.match(/(?:cgc|pgx|cbcs|graded?\s*:?)\s*(\d{1,2}\.\d)\b/i)
+    || line.match(/\b(\d{1,2}\.\d)\s*(?:cgc|pgx|cbcs)\b/i)
+    || line.match(/[\s,](\d{1,2}\.\d)\s*$/);
+  if (gm) {
+    const g = importGradeOf(gm[1]);
+    if (g) { book.grade = g; line = line.replace(gm[0], " "); }
+  }
+  const im = line.match(/#\s*(\d+[a-zA-Z]?)\b/);
+  if (im) { book.issue = `#${im[1]}`; line = line.replace(im[0], " "); }
+  else {
+    const tm = line.match(/[\s,]+(\d+[a-zA-Z]?)\s*$/);
+    if (tm) { book.issue = tm[1]; line = line.slice(0, tm.index); }
+  }
+  book.title = line.replace(/[\s,;|–—-]+$/, "").replace(/\s+/g, " ").trim();
+  return book.title ? book : null;
+}
+/* Shared landing for both routes: drop the unreadable rows, flag
+   duplicates — against the member's OWN shelf (owned books; the
+   Want List's own matcher, wantBooksMatch) and against earlier
+   rows in the same list — cap the batch, and set the panel state. */
+function finishImportRows(books) {
+  const owned = myComics.filter((c) => c.status !== "wishlist");
+  const seen = new Set();
+  const rows = [];
+  let unreadable = 0;
+  for (const b of books) {
+    if (!b.title) { unreadable++; continue; }
+    const inList = wantIssueKey(b.issue) !== "" && seen.has(`${wantTitleKey(b.title)}|${wantIssueKey(b.issue)}`);
+    seen.add(`${wantTitleKey(b.title)}|${wantIssueKey(b.issue)}`);
+    b.dup = inList || owned.some((c) => wantBooksMatch(b, c));
+    b.keep = !b.dup;
+    rows.push(b);
+  }
+  const notes = [];
+  if (rows.length > IMPORT_CAP) {
+    notes.push(`That list is big — only the first ${IMPORT_CAP} books were loaded. Import those, then bring the rest.`);
+    rows.length = IMPORT_CAP;
+  }
+  if (unreadable) notes.push(`${unreadable} line${unreadable === 1 ? "" : "s"} couldn't be read and ${unreadable === 1 ? "was" : "were"} left out.`);
+  importNote = notes.join(" ");
+  if (!rows.length) {
+    importRows = null;
+    importMsg = "No books could be read from that — check it's a list of your comics, or try the other way above.";
+    return;
+  }
+  importRows = rows;
+  importMsg = "";
+}
+function handleImportText(text) {
+  const parsed = rowsFromCsvText(text);
+  if (parsed.error) {
+    importRows = null;
+    importMsg = parsed.error;
+    importNote = "";
+    render();
+    return;
+  }
+  finishImportRows(parsed.books);
+  render();
+}
+async function onImportFile(e) {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  importResult = "";
+  try {
+    const text = await file.text();
+    importFileName = file.name || "";
+    handleImportText(text);
+  } catch {
+    importRows = null;
+    importMsg = "That file couldn't be read — try saving it again as a CSV and bringing it back.";
+    render();
+  }
+}
+function buildPastePreview() {
+  const el = $("#import-paste");
+  if (el) importPaste = el.value;
+  importResult = "";
+  importFileName = "";
+  if (!importPaste.trim()) {
+    importRows = null;
+    importMsg = "Paste your list in the box first — one book per line.";
+    render();
+    return;
+  }
+  finishImportRows(importPaste.split(/\r?\n/).map(parseImportPasteLine).filter(Boolean));
+  render();
+}
+function removeImportRow(idx) {
+  if (!importRows) return;
+  importRows.splice(idx, 1);
+  if (!importRows.length) {
+    importRows = null;
+    importNote = "";
+    importMsg = "List cleared — bring a file or paste your list whenever you're ready.";
+  }
+  render();
+}
+function importPayloadFor(r) {
+  return {
+    title: r.title, issue: r.issue, publisher: r.publisher,
+    variant: r.variant, grade: r.grade,
+    is_signed: r.isSigned, signed_by: r.isSigned ? r.signedBy : "",
+    has_coa: r.hasCoa, has_remark: r.hasRemark, cover_type: r.coverType,
+    status: r.status, asking_price_cents: null,
+    payment_methods: "", payment_other: "", open_to_trades: false,
+    cover_color: pickTileColor(),
+  };
+}
+async function insertOneImportRow(r) {
+  let payload = importPayloadFor(r);
+  for (let attempt = 0; attempt < OPTIONAL_COMIC_COLUMNS.length + 1; attempt++) {
+    const res = await sb.from("comics").insert({ ...payload, collector_id: myProfile.id }).select("id").single();
+    if (!res.error) return res.data.id;
+    const missing = missingColumnOf(res.error, payload);
+    if (!missing || !(missing in payload)) return null;
+    const { [missing]: _dropped, ...rest } = payload;
+    payload = rest;
+  }
+  return null;
+}
+async function runImport() {
+  if (busy || !importRows) return;
+  const rows = importRows.filter((r) => r.keep);
+  if (!rows.length) return;
+  busy = true;
+  try {
+    let imported = 0, failed = 0, valuesMissed = 0;
+    const skippedDups = importRows.filter((r) => r.dup && !r.keep).length;
+    for (let start = 0; start < rows.length; start += 50) {
+      const chunk = rows.slice(start, start + 50);
+      let payloads = chunk.map(importPayloadFor);
+      let ids = null;
+      for (let attempt = 0; attempt < OPTIONAL_COMIC_COLUMNS.length + 1; attempt++) {
+        const res = await sb.from("comics").insert(payloads.map((p) => ({ ...p, collector_id: myProfile.id }))).select("id");
+        if (!res.error) { ids = (res.data || []).map((d) => d.id); break; }
+        const missing = missingColumnOf(res.error, payloads[0]);
+        if (!missing) break;
+        payloads = payloads.map((p) => { const { [missing]: _d, ...rest } = p; return rest; });
+      }
+      if (!ids || ids.length !== chunk.length) {
+        // Salvage the chunk row by row, so one bad row can't sink
+        // the fifty around it.
+        for (const r of chunk) {
+          const id = await insertOneImportRow(r);
+          if (!id) { failed++; continue; }
+          imported++;
+          if ((r.priceCents !== null || r.notes) && await saveImportValues(id, r)) valuesMissed++;
+        }
+        continue;
+      }
+      const valueRows = [];
+      chunk.forEach((r, i) => {
+        if (r.priceCents !== null || r.notes) {
+          valueRows.push({
+            comic_id: ids[i], purchase_price_cents: r.priceCents,
+            current_value_cents: null, purchase_date: null, source: "", notes: r.notes || "",
+          });
+        }
+      });
+      if (valueRows.length) {
+        const { error: vErr } = await sb.from("comic_values").upsert(valueRows, { onConflict: "comic_id" });
+        if (vErr) valuesMissed += valueRows.length;
+      }
+      imported += chunk.length;
+    }
+    importResult = `Imported ${imported} book${imported === 1 ? "" : "s"}${skippedDups ? `, skipped ${skippedDups} duplicate${skippedDups === 1 ? "" : "s"}` : ""}.`
+      + (failed ? ` ${failed} couldn't be saved — try ${failed === 1 ? "it" : "those"} one at a time with Add a Book.` : "")
+      + (valuesMissed ? " Some prices couldn't be stored — the books are on your shelf; add the price from the book's page." : "");
+    importRows = null;
+    importPaste = "";
+    importMsg = "";
+    importNote = "";
+    importFileName = "";
+    setNotice(importResult);
+    await refreshAll();
+    render();
+  } catch (ex) {
+    importMsg = ex.message || "The import didn't finish — check your connection and try again.";
+    render();
+  } finally {
+    busy = false;
+  }
+}
+async function saveImportValues(comicId, r) {
+  const { error } = await sb.from("comic_values").upsert({
+    comic_id: comicId, purchase_price_cents: r.priceCents,
+    current_value_cents: null, purchase_date: null, source: "", notes: r.notes || "",
+  }, { onConflict: "comic_id" });
+  return !!error;
+}
+function importPreviewHtml() {
+  const rows = importRows;
+  const keepCount = rows.filter((r) => r.keep).length;
+  const dupCount = rows.filter((r) => r.dup).length;
+  const list = rows.map((r, i) => {
+    const meta = [
+      r.publisher, r.year,
+      r.grade ? `Grade ${r.grade}` : "",
+      r.isSigned ? "Signed" : "",
+      r.priceCents !== null ? `Paid ${money(r.priceCents)}` : "",
+      r.status === "wishlist" ? "Want list" : "",
+    ].filter(Boolean).join(" • ");
+    return `<div class="import-row${r.dup ? " is-dup" : ""}">
+      <label class="check import-keep"><input type="checkbox" data-import-keep="${i}" ${r.keep ? "checked" : ""} aria-label="Import ${esc(r.title)} ${esc(r.issue)}" /></label>
+      <div class="grow">
+        <p class="import-title">${esc(r.title)}${r.issue ? ` ${esc(r.issue)}` : ""}</p>
+        ${meta ? `<p class="import-meta">${esc(meta)}</p>` : ""}
+        ${r.dup ? `<p class="import-meta import-dup-note">Already on your shelf — skipped unless you tick it.</p>` : ""}
+      </div>
+      <button type="button" class="btn btn-ghost import-x" data-action="import-remove" data-idx="${i}" aria-label="Take ${esc(r.title)} off this list">✕</button>
+    </div>`;
+  }).join("");
+  return `<div class="import-preview">
+    <p class="import-summary">${rows.length} book${rows.length === 1 ? "" : "s"} ready${importFileName ? ` from ${esc(importFileName)}` : ""} — ${keepCount} will be imported${dupCount ? `, ${dupCount} already on your shelf` : ""}. Untick a book or tap ✕ to leave it out.</p>
+    <div class="import-list">${list}</div>
+    <div class="row-actions">
+      <button type="button" class="btn btn-pink" data-action="import-confirm" ${keepCount ? "" : "disabled"}>IMPORT ${keepCount} BOOK${keepCount === 1 ? "" : "S"}</button>
+      <button type="button" class="btn btn-ghost" data-action="import-cancel">START OVER</button>
+    </div>
+  </div>`;
+}
+function importPanelHtml() {
+  if (!myProfile) return "";
+  return `<div class="values-panel">
+    <p class="vp-tag">📥 IMPORT YOUR COLLECTION</p>
+    <p class="vp-note" style="margin-top:.4rem">Moving your books over from another site or app? Do it all at once — nothing is added until you check the list and tap IMPORT. Imported books arrive with a plain tile; add your cover photos any time from each book's page.</p>
+    <p class="import-steps-title">WAY 1 — BRING YOUR FILE</p>
+    <ol class="import-steps">
+      <li>Open the site or app where your books are now.</li>
+      <li>Look for <strong>Export</strong>, <strong>Download</strong>, or <strong>Backup</strong> in its menu or settings.</li>
+      <li>Save the <strong>CSV</strong> file it gives you.</li>
+      <li>Come back here and tap <strong>CHOOSE FILE</strong>.</li>
+      <li>Check the list, then tap <strong>IMPORT</strong>.</li>
+    </ol>
+    <div class="row-actions" style="margin-top:.5rem">
+      <button type="button" class="btn btn-pink" data-action="import-pick">CHOOSE FILE</button>
+      <input type="file" id="import-file" class="photo-input" accept=".csv,.txt,.tsv,text/csv,text/plain" aria-label="Choose your collection file" />
+    </div>
+    <p class="import-steps-title" style="margin-top:1rem">WAY 2 — COPY &amp; PASTE</p>
+    <ol class="import-steps">
+      <li>Open your collection on the other site.</li>
+      <li>Copy the list of your books.</li>
+      <li>Paste it in the box below.</li>
+      <li>Tap <strong>BUILD MY LIST</strong>, check it, then <strong>IMPORT</strong>.</li>
+    </ol>
+    <div class="field" style="margin-top:.6rem"><label class="label" for="import-paste">Paste your list — one book per line</label>
+      <textarea class="input" id="import-paste" rows="4" placeholder="Amazing Spider-Man #300&#10;New Mutants 98&#10;Saga #12 (2012)">${esc(importPaste)}</textarea></div>
+    <div class="row-actions" style="margin-top:.4rem">
+      <button type="button" class="btn btn-blue" data-action="import-paste-go">BUILD MY LIST</button>
+    </div>
+    ${importMsg ? `<p class="form-error" role="alert">${esc(importMsg)}</p>` : ""}
+    ${importNote ? `<p class="vp-note">${esc(importNote)}</p>` : ""}
+    ${importRows ? importPreviewHtml() : ""}
+    ${importResult ? `<p class="import-result">${esc(importResult)}</p>` : ""}
+  </div>`;
+}
+function wireImport() {
+  const fileEl = $("#import-file");
+  if (fileEl) fileEl.addEventListener("change", onImportFile);
+  const pasteEl = $("#import-paste");
+  if (pasteEl) pasteEl.addEventListener("input", (e) => { importPaste = e.target.value; });
+  document.querySelectorAll("[data-import-keep]").forEach((el) => {
+    el.addEventListener("change", () => {
+      const row = importRows && importRows[Number(el.dataset.importKeep)];
+      if (row) { row.keep = el.checked; render(); }
+    });
+  });
+}
+
 async function markNotificationsSeen() {
   if (!myProfile || !notificationsReady || busy) return;
   busy = true;
@@ -2929,6 +3438,7 @@ function viewShelfHtml() {
     ${MARKET_OPEN ? payoutsPanelHtml(p) : ""}
     ${friendsFollowingPanelHtml(p)}
     ${barcodePanelHtml(p)}
+    ${importPanelHtml()}
     ${myComics.length ? `
     <div class="toolbar">
       <label class="sr-only" for="shelf-search" style="position:absolute;left:-9999px">Search your shelf</label>
@@ -3640,6 +4150,7 @@ function render() {
   wireMessages();
   wireShop();
   wireContact();
+  wireImport();
   drawCollectionQr();
 }
 function setView(v) { view = v; render(); window.scrollTo({ top: 0 }); }
@@ -5870,6 +6381,11 @@ document.addEventListener("click", (e) => {
     case "radar-geolocate": radarMsg = ""; tryRadarGeolocate(false); break;
     case "toggle-values": toggleValues(); break;
     case "export-shelf": exportShelfCsv(); break;
+    case "import-pick": { const f = $("#import-file"); if (f) f.click(); break; }
+    case "import-paste-go": buildPastePreview(); break;
+    case "import-remove": removeImportRow(Number(el.dataset.idx)); break;
+    case "import-confirm": runImport(); break;
+    case "import-cancel": importRows = null; importMsg = ""; importNote = ""; importResult = ""; render(); break;
     case "notifications-seen": markNotificationsSeen(); break;
     case "copy-collection-link": copyCollectionLink(); break;
     case "goto-shop": setView({ kind: "shop" }); break;
