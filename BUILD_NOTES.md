@@ -1744,3 +1744,45 @@ member can ask for a shop shirt carrying their barcode.
   dashboard). Until then the live request table returns 404 and
   the panels show the switching-on state, exactly as designed;
   deep links and barcode panels are already fully live.
+
+## Update — Collectors tab + Newest Collectors strip removed (2026-12-11)
+
+At the founder's request, two things come off the site. Front-end
+only, no database step.
+
+- **Collectors tab removed**: the COLLECTORS button is gone from
+  the nav (`web/index.html`), along with the `viewCollectorsHtml()`
+  renderer and its router branch in `web/app.js`, the view-kind
+  mention in the `view` state comment, and the profile→collectors
+  special case in the nav's aria-pressed sync (a profile page now
+  simply leaves every tab unpressed). The wide-screen nav grid
+  counts drop by one to match (base 7→6, +ADMIN 8→7, +MESSAGES
+  8→7, both 9→8). The Friends panel copy no longer points at the
+  tab ("from their profile page"). Individual shelves are NOT
+  affected: profile pages still open from the Featured strip,
+  Gallery cards and group heads, Friends/Follow rows, search, and
+  the `?collector=<handle>` deep link — only the browse-all-members
+  page is gone. The `.collector-*` card styles stay: the Featured
+  by the Founder strip renders its member cards with them.
+- **Newest Collectors strip removed**: the Gallery's "👋 NEWEST
+  COLLECTORS" welcome strip (the site's new-member announcement
+  display) is gone — the `newestCollectorsHtml()` renderer, its
+  call in the Gallery view, and the `.newest-*` rules in
+  `web/styles.css`. Nothing else announced joins site-wide:
+  Notifications are per-member only (likes, comments, followers,
+  friend requests, messages, offers, want matches) and are
+  untouched, as are the founder-only Admin stats. `joinedLabel()`
+  stays — profile pages and featured cards still show a member's
+  own join month on their own card.
+- **Nothing else changed**: the pre-push diff against the remote
+  head (78d388d0) showed only these removals plus the comment/copy
+  touch-ups that named the removed pieces. `MCC_MARKET_OPEN`
+  untouched; the My Barcode panel and shirt requests untouched.
+- **Verified**: commit `bd7e5829`; after the deploy, the served
+  `index.html` / `app.js` / `styles.css` on
+  magic-city-culture.vercel.app match the local files byte for
+  byte and contain zero references to the Collectors view or the
+  newest strip; the homepage serves HTTP 200 with the nav reading
+  GALLERY / MARKET / TRADE / MY SHELF / RADAR / SHOP, and the
+  served `app.js` still carries the profile view, the
+  `?collector=` deep link, Friends/Follow and the Shop.
