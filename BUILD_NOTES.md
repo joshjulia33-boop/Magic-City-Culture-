@@ -2479,3 +2479,115 @@ placeholder tile, exactly like a member book with no photo yet.
   false positive was identified and excluded: the site's sr-only
   search labels sit at left:-9999px by design, the gallery's own
   included.)
+
+## Update — COLLECTION IMPORT (2026-12-12)
+
+Joshua's direction: "Add a way for every Collector to import their
+collection from other sites easily" — then sharpened twice: it
+must work from ANY other site, not just the named platforms, and be
+as easy as possible; and the panel must carry simple numbered
+step-by-step instructions, in plain words, visible up front (he
+asks for walkthroughs slowly and simply — no help toggles).
+
+- **The panel (`importPanelHtml`, My Badge, under the barcode
+  panel)**: a `.values-panel` tagged "📥 IMPORT YOUR COLLECTION"
+  carrying BOTH instruction sets before anything else — WAY 1 —
+  BRING YOUR FILE (5 one-line steps: open the other site/app →
+  find Export / Download / Backup → save the CSV → tap CHOOSE
+  FILE → check the list, tap IMPORT) and WAY 2 — COPY & PASTE
+  (4 steps: open your collection there → copy the list → paste
+  it in the box → BUILD MY LIST, check it, IMPORT). Generic
+  wording throughout — no platform is named in the panel, because
+  the routes work from anywhere.
+- **CSV route (the file never leaves the device)**: the file is
+  read with `file.text()` and parsed in the browser; the only
+  thing saved is the book rows, to the member's own shelf. The
+  reader is built for tolerance: comma / tab / semicolon
+  delimiters sniffed from the first line, RFC-4180 quoting
+  (commas and newlines inside quotes, doubled quotes), a BOM,
+  CRLF. Header names are normalised (case/punctuation stripped)
+  and matched in two passes — exact first, then prefix — against
+  synonym lists covering League of Comic Geeks ("Series Name",
+  "Publisher Name", "Release Date", "Price Paid", "Condition"),
+  CLZ Comics ("Series", "Issue", "Variant Description",
+  "Purchase Price"), Key Collector shapes and plain spreadsheets,
+  plus this site's own shelf export, which round-trips (its
+  "Asking price (USD)" and "Current value (USD)" deliberately do
+  NOT map to price paid; "Purchase price (USD)" does). A file
+  whose first row names no title column is read loosely, cell by
+  cell (year / grade / $-price / bare-issue cells find their
+  homes, first text cell is the title), so unknown shapes still
+  land in the preview for the member to confirm. A file with NUL
+  bytes (an .xlsx or other binary) or no readable books gets one
+  plain friendly error — nothing half-imports.
+- **Paste route (first-class)**: `parseImportPasteLine` forgives
+  what a copy from a web page actually looks like — bullets and
+  list numbers stripped, "(1988)" read as the year, "CGC 9.8" /
+  a trailing decimal read as the grade, the word "signed" read
+  as signed, "#300" or a trailing bare number read as the issue,
+  and "Spawn | 1 | 1992 | Image Comics | 9.4" read as the
+  separated list it is. The paste draft lives in state, so a
+  re-render never eats it.
+- **Preview + confirm (required, shared by both routes)**: every
+  parsed row lists with a keep checkbox, its publisher / year /
+  grade / signed / paid line, and a ✕ to take it off the list.
+  Duplicates — against the member's OWN owned books via the Want
+  List's own matcher (`wantBooksMatch` / `wantTitleKey` /
+  `wantIssueKey`), and against earlier rows in the same list —
+  are flagged "Already on your shelf", start unticked, and count
+  as skipped unless the member ticks them back on. Want-list
+  books do NOT count as duplicates (importing a book you were
+  hunting is the point). The result line reads "Imported X
+  books, skipped Y duplicates." Cap: 500 rows per import, with a
+  plain note when a list is trimmed. Status maps where a file
+  says it plainly (a "wish" value → wishlist row, "sold" →
+  sold); everything else lands owned.
+- **Field mapping**: title, issue, publisher, variant, grade
+  (numeric only — the form's rule; "Near Mint 9.8" keeps 9.8, a
+  word-only condition drops), signed / signed-by, COA, remark,
+  cover type, notes and purchase price. The insert mirrors Add a
+  Book exactly (same payload shape, same OPTIONAL_COMIC_COLUMNS
+  drop-and-retry, batched 50 at a time with a row-by-row salvage
+  pass) and the price + notes ride in the member's PRIVATE
+  `comic_values` row — the comics payload carries no money at
+  all, so values privacy is untouched. Imported books get a
+  palette placeholder tile and NO cover URL — covers are never
+  guessed. **Dropped, by the schema rule: the publication year.**
+  The comics table has no year column and `purchase_date` means
+  the day the member bought it, so the year is shown in the
+  preview (it helps the member spot the right book) but never
+  stored; no migration was added for this feature.
+- **Untouched**: every other view/feature, tab labels and order,
+  `MCC_MARKET_OPEN` still `false`, no database step. Files
+  changed: `web/app.js` (state, the import block, one panel call
+  in `viewShelfHtml`, `wireImport()` in `render()`, five action
+  cases), `web/styles.css` (one appended import section), this
+  file. The pre-push diff against the live served files was
+  pure additions — zero changed or removed lines.
+- **Verified locally (2026-12-12)**: `node --check` passes.
+  Headless Chrome gate against a stubbed backend (member whose
+  shelf owns New Mutants #98 and Saga #12 and wants Incredible
+  Hulk #181; inserts/upserts captured) at 360 / 375 / 390 / 414 /
+  430px — **75/75 checks**: panel renders with both step sets;
+  parser units for the League shape (grade "Near Mint 9.8" →
+  9.8, price $25.00 → 2500¢), CLZ tab-delimited shape (variant,
+  grade, purchase price), a generic Title / Issue # / Year /
+  Cost sheet, the site's own export round-trip, a headerless
+  file, binary and empty files (friendly errors, no preview,
+  zero writes); paste units for "#300 (1988)", trailing-number,
+  pipe-list, "CGC 9.8 signed", bulleted and plain lines; the
+  paste UI flow end to end (4 rows, 2 duplicates flagged and
+  unticked, a row removed, result "Imported 1 book, skipped 2
+  duplicates.", the saved payload carrying no year, no price and
+  no cover); the file UI flow (preview meta line, ticking a
+  duplicate back on updates the IMPORT count, price found ONLY
+  in the comic_values upsert); want-list books not flagged as
+  duplicates; the 500-row cap with its plain note; and at every
+  width no document overflow, no element spill and no clipped
+  text in the panel, the steps or the preview. Screenshots at
+  390px (shelf, panel with preview) were read visually — steps,
+  chips, rows and buttons all sit inside their boxes. (Three
+  first-run failures were wrong expectations in the test itself
+  and one was real — loose-cell reading picked the longest text
+  cell as the title and swapped a short title with its publisher;
+  fixed to first-text-cell-is-the-title and re-run clean.)
