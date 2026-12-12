@@ -20,9 +20,9 @@
 // - The Gallery strip shows today's entry when one exists, otherwise
 //   the nearest date's entry, labelled with its date.
 window.MCC_ON_THIS_DAY = {
-  dataUpdated: "2026-11-30",
+  dataUpdated: "2026-12-12",
   sourceNote:
-    "Hand-researched comic-history dates (publisher announcements, Wikipedia, on-sale records), verified 2026-11-30. On-sale dates, not cover dates; month-only dates are omitted rather than guessed.",
+    "Hand-researched comic-history dates (publisher announcements, Wikipedia, on-sale records), verified 2026-11-30; Dec 12 and Dec 26 entries added 2026-12-12 (DC.com official on-sale date; Wikipedia / Marvel press coverage). On-sale dates, not cover dates; month-only dates are omitted rather than guessed.",
   entries: {
     "01-22": {
       year: 2003,
@@ -234,11 +234,23 @@ window.MCC_ON_THIS_DAY = {
       detail:
         "New Mutants #98 (cover-dated February 1991) introduces Deadpool, created by Rob Liefeld and Fabian Nicieza — hired to take out Cable.",
     },
+    "12-12": {
+      year: 2018,
+      headline: "The Batman Who Laughs gets his own series",
+      detail:
+        "The Batman Who Laughs #1 by Scott Snyder and Jock goes on sale — the Dark Nights: Metal breakout nightmare, a Joker-poisoned Batman from the Dark Multiverse, headlines his own mini-series.",
+    },
     "12-20": {
       year: 1940,
       headline: "Captain America debuts",
       detail:
         "Captain America Comics #1 (cover-dated March 1941) introduces Captain America and Bucky — with Cap punching Hitler on the cover, a full year before Pearl Harbor.",
+    },
+    "12-26": {
+      year: 2012,
+      headline: "Peter Parker dies — the Superior Spider-Man begins",
+      detail:
+        "Amazing Spider-Man #700, the series' final issue, goes on sale: Dan Slott and Humberto Ramos end the 50-year run with Doctor Octopus swapped into Peter Parker's body — Peter dies, and Ock vows to become a 'Superior' Spider-Man.",
     },
     "12-29": {
       year: 1959,
