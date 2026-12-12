@@ -2787,3 +2787,66 @@ kinda like a comic book villain, the founder sees all and knows all."
   pages) — the touched surfaces are text-only swaps inside layouts
   that already fit longer member names, plus one short block line
   under the table sign inside the profile header's text column.
+
+## The Founder's handle — @joshua becomes @thefounder (2026-12-12)
+
+Joshua approved the follow-up the mystery change flagged: his
+handle itself carried his first name, so it is renamed to match
+the persona. Two halves — a data update still to run, and the
+front-end work, which is live.
+
+- **The data update is prepared, NOT yet run.**
+  `supabase/rename-founder-handle.sql` (committed alongside this
+  change) is a one-time SQL Editor run in the established pattern:
+  a guard that stops the run if any OTHER member already holds
+  'thefounder', then a single UPDATE scoped to the founder's row
+  (`where handle = 'joshua' and is_founder`), then a proof SELECT.
+  Uniqueness was verified against the live data before writing it
+  (2026-12-12): no collector holds 'thefounder' in any case, and
+  exactly one founder row exists (`f0000000-…-000000000001`,
+  handle 'joshua'). The anonymous REST path cannot do this —
+  profile updates are owner-only under RLS (a publishable-key
+  PATCH matched zero rows) — and the Edit Profile form offers no
+  handle field for an existing profile, so the SQL Editor is the
+  route, exactly like add-shirt-requests.sql and
+  add-contact-messages.sql before it. The founder guard trigger
+  passes it (it returns early when auth.uid() is null).
+- **The moment the SQL runs, everything follows on its own.** The
+  front end resolves `?collector=<handle>` live from
+  public_profiles and the MY COLLECTION BARCODE panel builds his
+  link + QR from `profile.handle` — no code change needed for the
+  new link `?collector=thefounder` to work or for his barcode
+  panel to re-issue it. His `?collector=<collector-id>` link never
+  changes. Display stays "The Founder" everywhere (the override
+  keys on the founder flag, not the handle).
+- **Old-link alias (live now, front end only, no schema change).**
+  `collectorFromUrl()` gained one narrow fallback: if the
+  requested handle matches no member AND is the retired 'joshua',
+  it resolves to the profile holding 'thefounder'. Shirts and
+  links already printed with `?collector=joshua` keep landing on
+  his shelf. A future member registering 'joshua' wins the normal
+  lookup first, so the alias can never hijack a real account.
+- **Handle sweep.** The one member-facing hardcoded handle left —
+  the create-profile form's handle placeholder "e.g. joshua" —
+  now reads "e.g. comicfan305". Everything else prints handles
+  from data. Historical setup docs (seed.sql, schema.sql,
+  set-founder-covers.sql, web/README.md) still mention the
+  original 'joshua' seed/claim — left as the record of how the
+  founder row was created; the rename SQL above is the record of
+  this change. shirt_requests rows already filed keep the handle
+  snapshot from filing time; new requests carry the new handle.
+- **Untouched:** every other member, all features, values
+  privacy, and `MCC_MARKET_OPEN` (still `false`; config.js not
+  in this push).
+- **Verified (2026-12-12):** `node --check` passes. The resolver
+  was exercised in Node against fixture profiles: 9/9 checks —
+  new handle resolves, old handle aliases to it (any case), the
+  collector-id link still resolves, an unknown handle still
+  falls through, pre-rename data still resolves the old handle
+  directly, and a hypothetical future 'joshua' member wins over
+  the alias. Pre-push, the remote `web/app.js` at branch head
+  matched the local pre-edit file blob-for-blob, so the push is
+  the only diff; the SQL file is a new path, confirmed absent
+  remotely. Caveat, same as prior changes: no live in-browser
+  tap-through from this agent context, and the new link itself
+  can only be exercised live once the SQL above has run.
