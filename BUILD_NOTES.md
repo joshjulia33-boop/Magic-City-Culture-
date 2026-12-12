@@ -2610,3 +2610,57 @@ asks for walkthroughs slowly and simply — no help toggles).
   magic-city-culture.vercel.app match local byte for byte, the
   served files contain no `hero-burst` / `MIAMI!` / `starburst`
   anywhere, and the homepage returns HTTP 200.
+
+## Radar removed — Signings tab is announcements only (2026-12-12)
+
+- Joshua's direction: "Lets also remove the radar, lets keep the
+  signings announcements under a tab but remove the actual radar."
+  The radar scope is gone entirely: the circular map (OpenStreetMap
+  tiles, rings, sweep, blips, center dot), the USE MY LOCATION
+  button, the city/ZIP place form, the automatic geolocation
+  attempt, the Nominatim geocode lookup, and blip/card selection
+  (`radar-select`) were all deleted from `web/app.js`, along with
+  their state (`radarLoc`, `radarGeoTried`, `radarSelectedId`,
+  `radarMsg`) and every scope style in `web/styles.css`
+  (`.radar-scope`, `.radar-grid-bg`, `.radar-tiles`,
+  `.radar-map-shade`, `.radar-ring*`, `.radar-sweep`,
+  `.radar-center`, `.radar-blip*`, both radar keyframes,
+  `.radar-place`, `.radar-card.sel`).
+- **What stays**: the signing announcements themselves — the whole
+  Autograph Alley content. The view is now a clean announcements
+  list in the con design language: hanging-sign AUTOGRAPH ALLEY
+  title, the member alert strip (unchanged wording — e.g. Dan Mora
+  "is signing ~4.3 miles away at Florida Supercon"), the "Find a
+  signature artist" search with its suggestions and SHOW ALL filter
+  bar, and the announcement cards (event, venue — city, state,
+  dates, signing artists with ★ for the member's own shelf signers,
+  notes, OFFICIAL PAGE link, source). Distances are still true
+  haversine miles but are now measured from the standing Miami, FL
+  center (there is no location control anymore) and say so: cards
+  read "~4.3 mi from Miami" and a line under the search reads
+  "📍 Distances measured from Miami, FL — closest first." Mail-ins
+  still read "MAIL-IN — mail your books in (CGC HQ is ~… mi from
+  Miami)". Card names are plain text now (they were buttons only
+  to highlight a blip). The list still sorts closest-first.
+- **Tab renamed**: the nav button (index.html) now reads SIGNINGS
+  (was RADAR); `data-view="radar"` and the internal view kind are
+  unchanged, so the floor-map AUTOGRAPH ALLEY card routes exactly
+  as before. Member-facing "radar" wording was cleaned everywhere
+  it named the feature (view sub-copy, empty-search line, code
+  comments, signings.js header). The Exclusives Board and Coming
+  Soon carousels were not touched; `MCC_MARKET_OPEN` is untouched
+  (still `false`).
+- **Verified (2026-12-12)**: pre-push, the local `web/app.js`,
+  `web/index.html`, `web/styles.css` and this file matched their
+  sync bases on GitHub blob-for-blob, so the push is the only diff.
+  Headless Chrome (stubbed backend: local Supabase JS, empty REST)
+  ran **58/58 checks**: at 360/375/390/414/430px the SIGNINGS tab
+  shows AUTOGRAPH ALLEY with every signing event listed as a card,
+  no scope/blip/sweep/tile/place-form/geolocate/select element
+  exists, no horizontal overflow, no card spill, the search input
+  fits; the Dan Mora artist filter narrows to his events and SHOW
+  ALL restores the full list; a simulated member with two Dan
+  Mora-signed books gets the alert strip with the exact Dan Mora
+  line and ★ hits on his cards; the floor-map Autograph Alley card
+  still routes to the view. A 390px screenshot was read visually —
+  clean announcements list, Florida Supercon first at ~4.3 mi.
