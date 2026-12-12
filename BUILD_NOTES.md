@@ -2719,3 +2719,71 @@ manual run.
 - **Free Reads (`web/library.js`)** — all 37 Internet Archive read
   URLs re-checked Dec 12, 2026: every one returns HTTP 200. No
   changes needed; file untouched.
+
+## The Founder — the founder's public name becomes a mystery (2026-12-12)
+
+Joshua's direction: "everywhere my name is supposed to be on the site
+I want it to say The Founder. I want to be the mystery of the site
+kinda like a comic book villain, the founder sees all and knows all."
+
+- **Display-layer override, keyed on the flag that already exists.**
+  Three helpers in `web/app.js` — `shownName(profile)`,
+  `shownOwnerName(book)`, `shownSellerName(listing)` — return
+  `"The Founder"` whenever the profile is the founder's
+  (`is_founder`, or a book's `collector_is_founder`, with a
+  profile-lookup fallback for listing-shaped rows). Every render
+  site that used to print a name now goes through them: Exhibit Hall
+  book cards and grouped-by-collector heads, Founder's Picks cards,
+  Grail of the Week (section + Main Stage card), public profile /
+  shelf header, book detail "Collector" line, comments, likes /
+  comments / follows / friend-request / message / offer / want-match
+  notifications, the Want List match line, Friends & Following rows,
+  message picker + conversation list + thread header, market /
+  trade / order cards and the buy-flow modals, Admin (reports,
+  featured lists, shirt requests, contact inbox, latest joins /
+  books), the Contact page's "signed in as" line, and his own
+  MY BADGE header ("MY BADGE — THE FOUNDER"). Gallery and Admin
+  search also match the shown name, so searching "founder" finds
+  his books. His avatar initial follows the shown name ("T").
+- **Stored data is never rewritten.** His profile still holds its
+  real display name in the database (the Edit Profile form and the
+  Contact form's name box still show him his own stored value —
+  those are his own data-entry fields, not site identity). His
+  @handle is untouched, so `?collector=` barcode links and every
+  @mention keep working exactly as before. Fully reversible: drop
+  the helpers' founder branch and his name returns everywhere.
+  FLAGGED for Joshua: his handle is `@joshua` — his first name — so
+  the handle printed next to "The Founder" still carries it.
+  Changing the handle would change his collection link / barcode
+  URL, so it was left alone for him to decide.
+- **The redundant FOUNDER tag retired.** The three places that
+  printed his name with a separate "FOUNDER" badge (featured card,
+  gallery group head, profile header) now just say "The Founder" —
+  the name carries it.
+- **Mystery flavor, kept to one line.** His Artist Alley table sign
+  reads "THE FOUNDER'S TABLE" (everyone else's stays "THIS
+  COLLECTOR'S TABLE"), with one quiet italic line under it on his
+  shelf only: "The Founder sees all." (`.founder-mystery` in
+  styles.css). The featured strip header is now "THE FOUNDER'S
+  PICKS", and member-facing copy that referred to him now says
+  "The Founder" throughout: report modal + notice, Privacy, Terms,
+  Guidelines, Contact page, and the Shop tab's "The Founder's own
+  tables". One stray sighting removed: the profile form's example
+  placeholder "e.g. Joshua" is now "e.g. ComicFan305".
+- **Untouched:** every other member's name everywhere, all
+  features and routing, values privacy, and `MCC_MARKET_OPEN`
+  (still `false`; config.js not in this push).
+- **Verified (2026-12-12):** `node --check` passes. The changed
+  renderers were exercised in Node against fixture data (founder
+  profile "Joshua"/@joshua + a second member): 32/32 checks —
+  helpers, avatar initial, gallery cards, featured card + strip,
+  Grail of the Week, Main Stage card, profile header / table line /
+  mystery line (and their absence on a member's shelf), comments,
+  notifications, want-list matches, book detail, MY BADGE header.
+  A diff of the live served `app.js`/`styles.css` against the
+  edited local files shows exactly this change and nothing else.
+  Caveat, same as prior changes: no live in-browser tap-through
+  from this agent context (the bundled Chromium here won't drive
+  pages) — the touched surfaces are text-only swaps inside layouts
+  that already fit longer member names, plus one short block line
+  under the table sign inside the profile header's text column.
