@@ -2924,3 +2924,39 @@ welcome video greets visitors on the landing.
   live in-browser tap-through from this agent context (the
   bundled Chromium refuses non-brokered launches); the served
   files were verified byte-for-byte after the deploy.
+
+## Founder media swap — Hub marquee + welcome video v2 (2026-12-12)
+
+Joshua's edits to the Founder media shipped earlier today: the
+background marquee should carry the site's own name, and the
+welcome video should drop the line about his face being hidden.
+Placements, markup, copy and behavior are unchanged — only the
+two media payloads moved.
+
+- **Portrait (`web/founder.js`).** The `MCC_FOUNDER_PORTRAIT`
+  payload is the re-rendered welcoming portrait: same pose, same
+  art, but the marquee behind him now reads "THE COLLECTOR'S
+  HUB" instead of "MIAMI COMIC CON". Recompressed with the same
+  spec as before (900×1125, WebP q80; 923 KB master → 189 KB).
+  Because the poster, the Key Vault entrance and his shelf head
+  all read this one payload, all three updated in the same move.
+  The `MCC_FOUNDER_POINTING` payload is byte-for-byte untouched.
+- **Video (`web/founder-video.js`).** The `MCC_FOUNDER_VIDEO`
+  payload is welcome video v2 (9.1 MB master): the same greeting
+  minus the hidden-face line, with the backdrop marquee reading
+  THE COLLECTOR'S HUB. Re-encoded with the same spec as before
+  (720×900 H.264/AAC, faststart, 20.07 s, 2,945,821 bytes), and
+  the embedded copy was decode-verified byte-identical to that
+  encode. Frame grabs from the encode show the COLLECTOR'S HUB
+  marquee in frame; duration and streams match the brief (no
+  local transcription tool, so the dropped line is verified by
+  the master's provenance plus duration/streams, not by ear).
+- **Untouched:** every placement and renderer, all features,
+  values privacy, the "The Founder" display override, and
+  `MCC_MARKET_OPEN` (still `false`; config.js not in this push).
+- **Verified (2026-12-12):** `node --check` passes on founder.js
+  and founder-video.js. Pre-push, the served founder.js and
+  founder-video.js matched the local pre-change files exactly
+  (no divergence from remote head `ed98f83f`). Media push commit
+  `5e0932e7`; after the deploy the served files were verified
+  byte-for-byte against local and the homepage returned 200.
