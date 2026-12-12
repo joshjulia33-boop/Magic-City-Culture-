@@ -2285,3 +2285,96 @@ data changed.
   run — this agent context's browsers can't reach the live site;
   the behaviour rests on the identical files' local headless runs
   above, the same standard as the previous changes.
+
+## Update — the convention design goes site-wide (2026-12-12)
+
+Joshua's direction: "Concentrate on making my whole website look
+like that landing page." The landing's design language — the
+Lovable prototype's marquee system (hard ink edges, hard offset
+shadows, hanging-sign plaques, announcement-tag chips, the site
+palette) — is now applied across every other view. **One file
+changed: `web/styles.css`.** No markup, labels, copy, routing,
+ids, data or behaviour changed anywhere; `MCC_MARKET_OPEN` is
+still `false`; members' message-bubble colours and lettering are
+untouched (the rollout styles the Messages chrome around them
+only). Two supporting moves: `:root` gained `--ink` (the marquee's
+#0d0b24 edge) and definitions for the legacy `--panel` / `--line`
+/ `--pink` aliases a few older components were written against —
+the Panel Room poll, On This Day card, notification rows and the
+My Stats bars now render with the fills they were always meant
+to have.
+
+- **Panels (the site's one panel, `.values-panel`)**: ink edge,
+  a soft pink wash at the top, extra top padding — and every
+  panel's `.vp-tag` is now an announcement-tag chip riding the
+  panel's top edge, Main Stage style (blue fill, ink border,
+  Archivo Black). That one move restyles My Badge's numbers,
+  notifications, want list, stats, friends & following, barcode
+  and payouts panels, the Dealers Room barcode-shirt panel, the
+  Contact page and the trade counter-offer alike. Inside the
+  numbers panel, each stat now sits in a rounded speech-bubble
+  frame (ink-edged, hard shadow) with its number wrap-guaranteed
+  to fit inside; the collection QR's white card takes the badge
+  card's hard pink shadow; in-panel group labels (Friends /
+  Following, stat groups) became small bordered chips.
+- **View titles** (`h2.view-title` — Dealers Room, Market, Trade,
+  Messages, Admin, Autograph Alley, the four footer pages) hang
+  as plaques with the aisle signs' twin cables; **section
+  sub-titles** (`h3.sub-title`, comments and follow-feed titles)
+  wear the same plaque one size down. The Panel Room poll gained
+  the panel walls it was missing, its options the hard row
+  treatment; the On This Day card took the hard edge and shadow.
+- **Rows everywhere** — friends, message inbox, deal pickers,
+  want list, admin rows, reports, offer sides, form photo rows —
+  moved from 1px hairlines to 2px edges, 10px corners and short
+  hard shadows. Buttons, chips, tabs and inputs took the hard
+  offset shadow / 2px edge; avatars the ink ring and shadow;
+  shelf and profile names the floor-map title's pink drop; the
+  Artist Alley table line is now a little bordered sign; status
+  pills and tags got ink outlines.
+- **Radar**: cards and carousel covers take the ink edge, the
+  alert strip and arrows hard shadows, rank/date badges ink
+  outlines — and the radar's two bare text boxes (artist search,
+  city/ZIP) are dressed as `.input`s here, since they never took
+  the class. **Market/Trade closed panels**: ink edge plus a row
+  of marquee bulbs over the notice. **Modals** (book detail,
+  sign-in/join, profile and book forms): the badge card's frame —
+  3px ink edge, hard pink shadow. **Footer**: hard top edge, a
+  marquee bulb row across it, hard-edged link buttons; the
+  footer pages' section heads got a pink spine. The sticky
+  masthead took the marquee's hard bottom edge.
+- **Fit fix found by the gate**: dressing the radar's place
+  input widened its flex row's intrinsic size past the controls'
+  single implicit grid column at 360px (the view ran 3px wide).
+  The column is now explicitly `minmax(0, 1fr)` (the ≥640px
+  two-column split is unchanged) and the row shrinks as it
+  should. A specificity catch was fixed the same session: the
+  panel chip's selector had to match the base rule's
+  (`.values-panel .vp-tag`) or the tag kept its old blue-on-blue
+  colours.
+- **Verified locally (2026-12-12)**: a dedicated headless-Chrome
+  gate (stubbed backend, fixtures enriched to exercise every
+  restyled surface — featured/grail books, a poll with votes,
+  friend requests, follows, messages, a report, a shirt request,
+  a contact message, stress-test money on the shelf) at 360 /
+  375 / 390 / 414 / 430px, visitor and founder-member — **175/175
+  checks**: gallery, footer, market, trade, radar, shop, the
+  four footer pages, a collector's profile, the book detail,
+  auth, edit-profile and add-book modals, My Badge with every
+  panel, messages inbox and thread, and Admin — no document or
+  element horizontal spill, no clipped text in the restyled
+  components, no covered tap targets, and every panel chip
+  inside its panel and clear of its first content. Screenshots
+  at 390px (shelf, poll, admin, radar) were read visually — the
+  chips, plaques, bubble frames and rows all sit in their boxes.
+  Two first-run findings were checked against the pre-rollout
+  stylesheet before being cleared: radar blips stacking on the
+  scope (pin-on-pin) fails identically there — it is the map's
+  own design, not a rollout finding — and the thread header
+  under the sticky masthead only occurred mid-scroll in the
+  test flow; at rest it is clean on both stylesheets.
+- **Deployed (2026-12-12)**: pre-push, the branch head matched
+  the sync record (`1820c8a8`) and local `app.js` / `index.html`
+  / `config.js` matched the live served files byte for byte;
+  `web/styles.css` was the only diff. Code push: commit
+  `da1f1fc0` (`web/styles.css`).
