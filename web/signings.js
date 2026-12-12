@@ -1,4 +1,4 @@
-// Magic City Culture presents The Collector's Hub — Signing Radar data.
+// Magic City Culture presents The Collector's Hub — signing announcements data.
 //
 // A hand-curated list of upcoming signings: conventions, CGC Signature
 // Series mail-in private signings, and comic-shop signings. Static on
@@ -13,7 +13,7 @@
 //
 // type: "convention" | "mail-in signing" | "shop signing".
 // For mail-in signings, startDate/endDate are the submission deadline
-// (books must REACH CGC by then) and lat/lng plot CGC's facility in
+// (books must REACH CGC by then) and lat/lng are CGC's facility in
 // Lakewood Ranch / Sarasota, FL — the distance shown is to CGC HQ,
 // and the UI labels these clearly as mail-ins.
 window.MCC_SIGNINGS = {
