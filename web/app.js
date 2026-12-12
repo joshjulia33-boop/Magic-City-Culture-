@@ -842,7 +842,7 @@ function featuredStripHtml() {
   const books = gallery.filter((c) => c.is_featured);
   const members = profiles.filter((p) => p.is_featured);
   if (!books.length && !members.length) return "";
-  return `<section class="featured-strip">
+  return `<section class="featured-strip" id="sec-featured">
     <h2 class="heat-title">⭐ FOUNDER'S PICKS</h2>
     ${books.length ? `<div class="grid">${books.map(galleryCardHtml).join("")}</div>` : ""}
     ${members.length ? `<div class="collector-list">${members.map(featuredMemberCardHtml).join("")}</div>` : ""}
@@ -1006,7 +1006,7 @@ function pollPanelHtml() {
       ? `<button type="button" class="poll-opt${isMine ? " mine" : ""}" data-action="poll-vote" data-id="${o.id}" aria-pressed="${isMine}">${inner}</button>`
       : `<div class="poll-opt">${inner}</div>`;
   }).join("");
-  return `<section class="poll-panel">
+  return `<section class="poll-panel" id="sec-panel">
     <h2 class="heat-title">🎤 PANEL ROOM — COMMUNITY POLL</h2>
     <p class="poll-question">${esc(poll.question)}</p>
     <div class="poll-opts">${rows}</div>
@@ -1098,7 +1098,7 @@ function freeReadsHtml() {
       ${it.source ? `<p class="reads-src">Read at ${esc(it.source)}</p>` : ""}
     </article>`;
   }).join("");
-  return `<section class="reads-panel">
+  return `<section class="reads-panel" id="sec-swag">
     <h2 class="heat-title">📚 FREE SWAG TABLE — FREE READS</h2>
     <p class="reads-sub">Six public-domain classics to read free right now — a fresh six rotates in every hour, the same six for everyone.</p>
     <div class="reads-grid">${cards}</div>
@@ -1166,6 +1166,124 @@ function mainStageHtml() {
   return h;
 }
 
+/* ---------------- the floor map + your badge (prototype port) ----------------
+   The Lovable landing prototype's two middle sections, rebuilt in
+   the site's own code (2026-12-12). THE FLOOR MAP tops the Exhibit
+   Hall floor — directly under the tabs, above the book floor — as
+   eight hanging-sign cards in the prototype's style: cards for the
+   floor's own sections scroll to them (their sections carry the
+   sec-* ids), cards for other views switch views, and MY BADGE
+   follows the visitor's state (a member lands on their shelf, a
+   signed-in user without a profile gets the profile form, a
+   visitor gets the join box — the site's normal paths). YOUR BADGE
+   sits under the map: the prototype's tilted all-access badge card
+   (a drawn sample barcode — the member's real QR lives on their
+   shelf, in the My Collection Barcode panel) beside the pitch.
+   Members see their own handle on the badge and the way to their
+   barcode; visitors see the grab-your-badge version. */
+function floorMapHtml() {
+  const cards = [
+    ["exhibit", "EXHIBIT HALL", "Browse everyone's newest books."],
+    ["alley", "ARTIST ALLEY", "Every collector has a table — visit their shelves."],
+    ["radar", "AUTOGRAPH ALLEY", "Which creators are signing near you."],
+    ["panel", "PANEL ROOM", "Polls and fandom talk."],
+    ["heat", "EXCLUSIVES BOARD", "The hottest comics right now."],
+    ["swag", "FREE SWAG TABLE", "Free comics to read."],
+    ["shop", "DEALERS ROOM", "Shop shirts and hats."],
+    ["badge", "MY BADGE", "Your profile and collection shelf."],
+  ];
+  return `<section class="floor-map" id="floor-map" aria-label="Convention floor map">
+    <p class="fm-kicker">YOU ARE HERE ★</p>
+    <h2 class="fm-title">THE FLOOR MAP</h2>
+    <div class="fm-grid">${cards.map(([target, name, desc], i) => `
+      <button type="button" class="fm-card${i % 2 ? " alt" : ""}" data-action="floor-nav" data-target="${target}" aria-label="${esc(name)} — ${esc(desc)}">
+        <span class="fm-cable l" aria-hidden="true"></span><span class="fm-cable r" aria-hidden="true"></span>
+        <span class="fm-plaque"><span class="fm-name">${esc(name)}</span><span class="fm-desc">${esc(desc)}</span></span>
+      </button>`).join("")}
+    </div>
+  </section>`;
+}
+function badgeCardHtml(nameLine, subLine) {
+  const widths = [3, 1, 2, 1, 4, 1, 1, 3, 2, 1, 1, 2, 4, 1, 2, 1, 3, 1, 1, 2, 3, 1, 2, 4, 1, 1];
+  const bars = widths.map((w, i) => `<span class="${i % 2 ? "" : "on"}" style="flex-grow:${w}"></span>`).join("");
+  return `<div class="badge-card" aria-hidden="true">
+    <div class="bc-band">ALL ACCESS</div>
+    <p class="bc-name">${esc(nameLine)}</p>
+    <p class="bc-sub">${esc(subLine)}</p>
+    <div class="badge-bars">${bars}</div>
+    <p class="bc-scan">SCAN MY SHELF</p>
+  </div>`;
+}
+function badgeStripHtml() {
+  if (myProfile) {
+    return `<section class="badge-strip" aria-label="Your badge">
+      ${badgeCardHtml(`@${myProfile.handle}`, "Collector · The Collector's Hub")}
+      <div class="badge-text">
+        <p class="fm-kicker">YOUR BADGE</p>
+        <h2 class="badge-title">WEAR YOUR COLLECTION</h2>
+        <p>Every member gets their own collection page with a personal barcode — yours is live on your badge. Put it on a shirt, and anyone who scans it lands straight on your collection.</p>
+        <div class="row-actions">
+          <button type="button" class="btn btn-pink" data-action="goto-shelf">SEE MY BADGE →</button>
+          <button type="button" class="btn btn-ghost" data-action="goto-shop">GET IT ON A SHIRT</button>
+        </div>
+      </div>
+    </section>`;
+  }
+  if (user) {
+    return `<section class="badge-strip" aria-label="Your badge">
+      ${badgeCardHtml("@YOUR_NAME", "Collector · The Collector's Hub")}
+      <div class="badge-text">
+        <p class="fm-kicker">YOUR BADGE</p>
+        <h2 class="badge-title">YOUR BADGE IS ALMOST READY</h2>
+        <p>One more step: create your collector profile and your badge switches on — your own collection page with a personal barcode, ready to put on a shirt.</p>
+        <div class="row-actions">
+          <button type="button" class="btn btn-pink" data-action="create-profile">CREATE PROFILE</button>
+        </div>
+      </div>
+    </section>`;
+  }
+  return `<section class="badge-strip" aria-label="Your badge">
+    ${badgeCardHtml("@YOUR_NAME", "Collector · Miami, FL")}
+    <div class="badge-text">
+      <p class="fm-kicker">YOUR BADGE</p>
+      <h2 class="badge-title">WEAR YOUR COLLECTION</h2>
+      <p>Every member gets their own collection page with a personal barcode. Put it on a shirt and let people scan straight to your collection.</p>
+      <div class="row-actions">
+        <button type="button" class="btn btn-pink" data-action="open-auth" data-mode="join">GRAB YOUR BADGE — JOIN FREE</button>
+        <button type="button" class="btn btn-ghost" data-action="open-auth" data-mode="signin">SIGN IN</button>
+      </div>
+    </div>
+  </section>`;
+}
+/* Floor-map navigation: view cards switch views, section cards
+   scroll (the sticky masthead is cleared by the sections'
+   scroll-margin). A section that isn't on the floor right now —
+   no active poll, nothing featured — falls back to the nearest
+   sensible stop instead of doing nothing. */
+function scrollToSel(sel) {
+  const t = document.querySelector(sel);
+  if (!t) return false;
+  t.scrollIntoView({ behavior: "smooth", block: "start" });
+  return true;
+}
+function floorNav(target) {
+  if (target === "radar") { setView({ kind: "radar" }); return; }
+  if (target === "shop") { setView({ kind: "shop" }); return; }
+  if (target === "badge") {
+    if (myProfile) setView({ kind: "shelf" });
+    else if (user) openProfileForm();
+    else openAuth("join");
+    return;
+  }
+  const sections = { exhibit: "#sec-fresh", alley: "#sec-featured", panel: "#sec-panel", heat: "#sec-exclusives", swag: "#sec-swag" };
+  if (sections[target] && scrollToSel(sections[target])) return;
+  if (target === "alley") {
+    const table = profiles.find((p) => p.is_featured) || profiles.find((p) => p.is_founder);
+    if (table) { setView({ kind: "profile", collectorId: table.id }); return; }
+  }
+  scrollToSel("#sec-fresh") || scrollToSel("#floor-map");
+}
+
 function viewGalleryHtml() {
   const withCovers = gallery.filter((c) => c.cover_url).length;
   const filtered = filteredGallery();
@@ -1206,14 +1324,18 @@ function viewGalleryHtml() {
   // lives there too, between the hero and the tabs — the Grail of
   // the Week and On This Day announce from the stage now, so their
   // old floor sections are gone from this list (nothing shows twice).
+  // The floor map and the Your Badge strip (the prototype port) top
+  // the floor itself, under the tabs and above the book floor.
   return `
+  ${floorMapHtml()}
+  ${badgeStripHtml()}
   ${featuredStripHtml()}
   ${wallOfGrailsHtml()}
   ${pollPanelHtml()}
   ${heatCarouselHtml()}
   ${upcomingCarouselHtml()}
   ${freeReadsHtml()}
-  <section class="floor-books">
+  <section class="floor-books" id="sec-fresh">
     <h2 class="heat-title">🆕 FRESH ON THE FLOOR</h2>
     <p class="view-sub">The Exhibit Hall's newest books — every member's latest additions, newest first. Tap a cover to see it up close; tap a name to visit their table in Artist Alley.</p>
     <div class="toolbar">
@@ -5264,7 +5386,7 @@ function heatCarouselHtml() {
   }).join("");
   const dots = items.map((it, i) =>
     `<button type="button" class="heat-dot${i === heatIndex ? " active" : ""}" data-action="heat-goto" data-idx="${i}" aria-label="Show hot comic ${i + 1}"></button>`).join("");
-  return `<section class="heat">
+  return `<section class="heat" id="sec-exclusives">
     <h2 class="heat-title">🔥 EXCLUSIVES BOARD — HOTTEST COMICS RIGHT NOW</h2>
     ${updated ? `<p class="heat-updated">Updated ${esc(updated)}</p>` : ""}
     <div class="heat-carousel">
@@ -5417,6 +5539,8 @@ document.addEventListener("click", (e) => {
     case "dismiss-notice": setNotice(""); break;
     case "close-modal": closeModal(); break;
     case "goto-shelf": setView({ kind: "shelf" }); break;
+    case "enter-floor": scrollToSel("#floor-map"); break;
+    case "floor-nav": floorNav(el.dataset.target); break;
     case "goto-page": closeModal(); setView({ kind: el.dataset.page }); break;
     case "forgot-password": openForgotPassword(); break;
     case "contact-again": contactMsg = ""; render(); break;
