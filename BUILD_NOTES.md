@@ -1896,3 +1896,107 @@ stays in the repo as history).
   profile creation are intact with the plain insert payload (no
   `referred_by`), and the served `config.js` still serves
   `MCC_MARKET_OPEN = false`.
+
+## Update — Top-five gap fixes: forgot password, Privacy, Terms, Guidelines, Contact (2026-12-11)
+
+The five top gaps from the 2026-12-11 gap audit, built in one push.
+Front end only for four of them; Contact adds one new table whose
+SQL is written but — like shirt_requests before it — **still has to
+be run live by hand (step 3 at the bottom)**.
+
+- **Forgot password / account recovery** (`web/app.js`): the
+  sign-in form gains a "Forgot password?" link under the password
+  field. It opens a reset box (email prefilled from the sign-in
+  form) whose submit calls Supabase `resetPasswordForEmail` with
+  `redirectTo` set to the site origin + path, then shows a neutral
+  "CHECK YOUR EMAIL" box — the same answer whether or not the
+  address has an account, so the site never confirms who is or
+  isn't a member. The recovery landing is caught two ways:
+  `sb.auth.onAuthStateChange` opens the set-a-new-password form on
+  the `PASSWORD_RECOVERY` event (the SDK fires it for both the
+  implicit hash landing and the PKCE code exchange — verified in
+  the bundled SDK source, which maps the exchange's recovery
+  redirect type to that event), and `boot()` reads the URL hash
+  itself: `type=recovery` arms the same form once the session is
+  in, while an `error`/`otp_expired` hash shows a plain "that link
+  has expired — request a fresh one" notice and cleans the URL.
+  The set-password form asks for the new password twice (mismatch
+  gets a plain error), saves via `updateUser`, cleans the URL,
+  confirms with a notice, and lands the member signed in (or in
+  the create-profile form if they have no profile yet).
+  **Dashboard note**: the redirect only lands if this site's URL
+  is on the Supabase Auth redirect allowlist (Authentication → URL
+  Configuration). Step 3 of the original build notes said to set
+  the Site URL so email links land right; whether it was actually
+  saved is unconfirmed — if reset emails land wrong, check there
+  first.
+- **Privacy Policy, Terms of Service, Community Guidelines**
+  (`web/app.js`, new `.prose` styles in `web/styles.css`): three
+  new views (`privacy`, `terms`, `guidelines`) in the site's plain
+  comic voice, true to how the site works — values private by
+  default and shared only by member choice, no selling personal
+  data, cookies only for sign-in, account deletion via the Contact
+  page; members own their content, founder can remove rule-breaking
+  content/accounts, member buying/selling stated as currently
+  paused, site provided as-is. Each page cross-links the other
+  three plus Contact.
+- **Footer links** (`web/index.html`, `.footer-links` styles): the
+  existing static footer gains a pill-button row — PRIVACY POLICY /
+  TERMS OF SERVICE / COMMUNITY GUIDELINES / CONTACT — wired through
+  the same global `data-action="goto-page"` delegation as every
+  other button. The join flow carries the agreement lines too: the
+  join form ("Joining means you agree to the Terms of Service…")
+  and the create-profile form link Terms + Privacy.
+- **Contact page + founder inbox** (`web/app.js`,
+  `supabase/add-contact-messages.sql`, folded into
+  `supabase/schema.sql`): a fourth new view (`contact`) with a
+  simple form — name, email, message; a signed-in member's name and
+  account email come prefilled and the row carries their
+  `collector_id`. Submissions insert into the new
+  `public.contact_messages` table; the founder reads them in a new
+  CONTACT MESSAGES section on his ADMIN page (sender, email,
+  member tag when the sender was signed in, message, date). The
+  migration mirrors `add-shirt-requests.sql`: INSERT open to
+  visitors and members (a member may only attach their OWN
+  collector id), SELECT founder-only, no update/delete for anyone,
+  check constraints reject blank/oversized fields. **Until the SQL
+  runs live, the front end degrades exactly like shirt_requests
+  did**: a member's load probes the table and the Contact page
+  shows "Contact messages are being switched on", a visitor's
+  failed submit lands on the same note, and the ADMIN section says
+  the same — never a broken form.
+- **Nothing else changed**: `MCC_MARKET_OPEN` untouched (still
+  `false` in `web/config.js`); no existing view, panel or flow was
+  modified beyond the auth modal's two added lines and the Admin
+  page's added section.
+- **Verified locally (2026-12-11)**: `node --check` passes. SQL:
+  the full `schema.sql` + `add-contact-messages.sql` (run twice —
+  idempotent) under PGlite with Supabase auth/storage stubs —
+  13/13 checks: visitor insert with no collector id OK, visitor or
+  member claiming someone else's id rejected, visitor select
+  denied outright, member select returns zero rows, founder reads
+  the inbox, blank/oversized fields rejected, no update/delete for
+  anyone, collector deletion nulls the link but keeps the message.
+  Front end: headless Chrome at 390px with the Supabase backend
+  stubbed — 25/25 checks across six scenarios: visitor (gallery
+  loads, all four footer links navigate, all three pages render,
+  no horizontal overflow, visitor contact submit posts the right
+  row, sign-in form shows Forgot password?, the recover request
+  carries `redirect_to` = the site origin, the join form shows the
+  agreement line); recovery landing (form opens, mismatch error,
+  `updateUser` completes, success notice); member (contact form
+  prefilled, submit carries their collector id); missing table
+  (switching-on note, site otherwise fine); founder (ADMIN lists
+  both messages with the member tag); expired link (plain notice,
+  no form, hash cleaned).
+- **Deployed (2026-12-11)**: code commit `27e93549` (`web/app.js`,
+  `web/index.html`, `web/styles.css`,
+  `supabase/add-contact-messages.sql`, `supabase/schema.sql`).
+  **Step 3 — still to run live**: paste
+  `supabase/add-contact-messages.sql` into the Supabase SQL Editor
+  and run it, exactly like `add-shirt-requests.sql`; until then the
+  Contact page shows its switching-on note by design. Also worth a
+  glance while there: Authentication → URL Configuration — confirm
+  the Site URL / redirect allowlist covers
+  `https://magic-city-culture.vercel.app` so password-reset emails
+  land back on the site.
