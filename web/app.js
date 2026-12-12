@@ -281,43 +281,10 @@ function milestoneBadgesHtml(counts) {
   return `<span class="milestone-badges" aria-label="Milestone badges">${earned.map((b) => `<span class="milestone-badge ${b.key}">${esc(b.label)}</span>`).join("")}</span>`;
 }
 
-/* ---------------- referrals ----------------
-   A member's personal link is <site>/?ref=<handle>. Arriving with a
-   ?ref= stores the handle; when that handle names a real collector the
-   join view credits them, and profile creation records referred_by
-   (column added by ../supabase/referrals.sql — until that SQL runs the
-   insert simply goes ahead without it, see onProfileSubmit). */
-const REF_STORAGE_KEY = "mcc_ref";
-let refHandle = null;        // handle stored from a ?ref= link, or null
-let referrerProfile = null;  // public_profiles row for refHandle, once loaded
-
-function captureReferral() {
-  try {
-    const fromUrl = new URLSearchParams(window.location.search).get("ref");
-    if (fromUrl) {
-      const h = fromUrl.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
-      if (h) { refHandle = h; localStorage.setItem(REF_STORAGE_KEY, h); return; }
-    }
-    refHandle = localStorage.getItem(REF_STORAGE_KEY) || null;
-  } catch { refHandle = null; }
-}
-function resolveReferrer() {
-  referrerProfile = refHandle ? (profiles.find((p) => p.handle === refHandle) || null) : null;
-  // You can't refer yourself.
-  if (referrerProfile && myProfile && referrerProfile.id === myProfile.id) referrerProfile = null;
-}
-function referralLinkFor(handle) {
-  return `${window.location.origin}${window.location.pathname}?ref=${encodeURIComponent(handle)}`;
-}
-function referralCountFor(collectorId) {
-  return profiles.filter((p) => p.referred_by && p.referred_by === collectorId).length;
-}
-
 /* ---------------- my barcode: personal collection links ----------------
    Every member's collection has a stable public link:
-   <site>/?collector=<handle> (the collector id works too). It is the
-   same shape as the referral link but answers "show me THIS shelf"
-   instead of "credit my inviter": arriving with ?collector= opens
+   <site>/?collector=<handle> (the collector id works too). It answers
+   "show me THIS shelf": arriving with ?collector= opens
    that collector's public shelf page directly — the page a phone
    lands on when it scans the QR on the member's shirt. The link
    carries no private data: the shelf it opens is the ordinary public
@@ -340,16 +307,6 @@ function collectorFromUrl() {
   return profiles.find((p) => p.id === raw.trim()) || null;
 }
 
-/* ---------------- ask-your-Muse helpers ----------------
-   There is no Muse-to-Muse account link: a friend's own Muse helps
-   them by opening this site in a browser and doing the steps with them,
-   exactly the way Joshua's Muse built all of this. There is ONE invite
-   on the site — the panel on My Shelf — and its second option hands the
-   member a ready-made message (carrying their referral link) for a
-   friend to paste to their own Muse. Copy-text only — no new backend. */
-function claudeInviteText(link) {
-  return `Join me on Magic City Culture — a Miami community for comic collectors: ${link}\n\nGot Muse? Paste this to it and it'll set you up:\n"Join Magic City Culture at ${link} — I was invited through this link, so please open this exact address. Sign me up, create my collector profile, then help me add my comics with their cover photos to my shelf."`;
-}
 /* ---------------- shared fragments ---------------- */
 function avatarHtml(p, size = "md") {
   const initial = (p.display_name || "?").trim()[0]?.toUpperCase() || "?";
@@ -739,7 +696,6 @@ async function loadMyShirtRequests() {
 async function refreshAll() {
   await loadPublic();
   await resolveMyProfile();
-  resolveReferrer();
   await loadMine();
 }
 
@@ -2224,7 +2180,6 @@ function wireMessages() {
 function viewProfileHtml(collectorId) {
   const p = profileById(collectorId);
   if (!p) return `<section class="block"><p class="empty">That collector isn't here anymore.</p></section>`;
-  const inviter = p.referred_by ? profileById(p.referred_by) : null;
   const books = gallery.filter((c) => c.collector_id === collectorId);
   const signed = books.filter((c) => c.is_signed).length;
   const remarqued = books.filter((c) => c.has_remark).length;
@@ -2237,7 +2192,6 @@ function viewProfileHtml(collectorId) {
       <div class="grow">
         <h2>${esc(p.display_name.toUpperCase())} ${p.is_founder ? '<span class="founder-tag">FOUNDER</span>' : ""}</h2>
         <p class="handle-line">@${esc(p.handle)}${p.city ? ` • ${esc(p.city)}` : ""} • Joined ${esc(joinedLabel(p.created_at))}</p>
-        ${inviter ? `<p class="handle-line">Invited by <button type="button" class="owner-link" data-action="goto-profile" data-id="${inviter.id}">@${esc(inviter.handle)}</button></p>` : ""}
         ${p.bio ? `<p style="margin:.4rem 0 0;font-size:14px;color:#c9c5ef">${esc(p.bio)}</p>` : ""}
       </div>
     </div>
@@ -2274,34 +2228,6 @@ function filteredShelf() {
       (c.publisher || "").toLowerCase().includes(q)
     );
   });
-}
-function invitePanelHtml(p) {
-  const link = referralLinkFor(p.handle);
-  const count = referralCountFor(p.id);
-  return `<div class="values-panel">
-    <p class="vp-tag">INVITE A COLLECTOR</p>
-    <p class="vp-note" style="margin-top:.4rem">One invite, two ways to send it — either way, you get the credit when they join. Referrals: ${count} collector${count === 1 ? "" : "s"} joined through your link.</p>
-    <p class="label" style="margin-top:.9rem">Option 1 — Share your link</p>
-    <div class="field" style="margin-top:.4rem"><label class="label" for="ref-link">Your referral link</label>
-      <div style="display:flex;gap:.5rem">
-        <input class="input" id="ref-link" style="flex:1" readonly value="${esc(link)}" aria-label="Your referral link" />
-        <button type="button" class="btn btn-blue" data-action="copy-ref-link">COPY LINK</button>
-      </div>
-    </div>
-    <form id="invite-form">
-      <div class="field"><label class="label" for="invite-email">Friend's email</label>
-        <input class="input" id="invite-email" type="email" required placeholder="friend@example.com" /></div>
-      <div class="row-actions">
-        <button type="submit" class="btn btn-pink">SEND REFERRAL EMAIL</button>
-      </div>
-    </form>
-    <p class="vp-note">The email opens in your own mail app, from you — the site never sends mail for you.</p>
-    <p class="label" style="margin-top:1rem">Option 2 — Your friend has Muse?</p>
-    <p class="vp-note" style="margin-top:.4rem">Send them this message instead — they paste it to their own Muse and it does the whole setup for them. Your invite link is inside it, so you still get the credit:</p>
-    <div class="field" style="margin-top:.4rem"><label class="label" for="ref-claude-text">Message for your friend's Muse</label>
-      <textarea class="input copy-text" id="ref-claude-text" rows="4" readonly>${esc(claudeInviteText(link))}</textarea></div>
-    <button type="button" class="btn btn-blue" data-action="copy-ref-claude">COPY THE MESSAGE</button>
-  </div>`;
 }
 /* ---------- my collection barcode (My Shelf panel) ----------
    The member's personal collection link, as text with a copy button
@@ -2772,7 +2698,6 @@ function viewShelfHtml() {
     ${myStatsPanelHtml()}
     ${MARKET_OPEN ? payoutsPanelHtml(p) : ""}
     ${friendsFollowingPanelHtml(p)}
-    ${invitePanelHtml(p)}
     ${barcodePanelHtml(p)}
     ${myComics.length ? `
     <div class="toolbar">
@@ -3156,54 +3081,12 @@ function render() {
   }
   const msgInput = $("#msg-input");
   if (msgInput) msgInput.addEventListener("input", (e) => { msgDraft = e.target.value; });
-  const inviteForm = $("#invite-form");
-  if (inviteForm) {
-    inviteForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const email = $("#invite-email").value.trim();
-      if (!email || !myProfile) return;
-      const link = referralLinkFor(myProfile.handle);
-      const subject = "Join me on Magic City Culture";
-      const body = `Hi!\n\nI'm inviting you to Magic City Culture — a Miami community for comic collectors. Shelve your own books, browse everyone's collections, and trade in the market.\n\nOpen your account with my referral link:\n${link}\n\nSee you in the city,\n${myProfile.display_name}`;
-      window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    });
-  }
   wireRadar();
   wireHeat();
   wireUpcoming();
   wireMessages();
   wireShop();
   drawCollectionQr();
-}
-async function copyReferralLink() {
-  const input = $("#ref-link");
-  if (!input) return;
-  try {
-    await navigator.clipboard.writeText(input.value);
-    setNotice("Referral link copied — send it to a fellow collector.");
-  } catch {
-    input.select();
-    setNotice("Your referral link is selected — copy it and send it on.");
-  }
-}
-async function copyTextFromField(inputId, btn) {
-  const input = document.getElementById(inputId);
-  if (!input) return;
-  let copied = false;
-  try {
-    await navigator.clipboard.writeText(input.value);
-    copied = true;
-  } catch {
-    input.focus();
-    input.select();
-    try { copied = document.execCommand("copy"); } catch { copied = false; }
-  }
-  if (btn) {
-    const original = btn.textContent;
-    btn.textContent = copied ? "COPIED ✓" : "SELECTED — COPY IT";
-    setTimeout(() => { btn.textContent = original; }, 2000);
-  }
-  if (!copied) setNotice("The text is selected — copy it, then paste it to your Muse.");
 }
 function setView(v) { view = v; render(); window.scrollTo({ top: 0 }); }
 
@@ -3438,7 +3321,6 @@ function openAuth(mode = "join") {
       <div class="field"><label class="label" for="auth-password">Password</label>
         <input class="input" id="auth-password" type="password" required autocomplete="${mode === "join" ? "new-password" : "current-password"}" minlength="6" /></div>
       <p class="form-error" id="auth-error"></p>
-      ${mode === "join" && referrerProfile ? `<p class="form-note" style="margin-bottom:.6rem">Invited by <strong>@${esc(referrerProfile.handle)}</strong> — they saved you a spot in the city.</p>` : ""}
       <button type="submit" class="btn btn-pink" style="width:100%">${mode === "join" ? "CREATE MY ACCOUNT" : "SIGN IN"}</button>
       <p class="form-note" style="margin-top:.6rem">${mode === "join"
         ? "After your account, you'll pick the name and handle for your shelf. Your collection values are private by default — always."
@@ -3507,7 +3389,6 @@ function openProfileForm() {
   openModal(`
     ${modalHead(p ? "EDIT YOUR PROFILE" : "CREATE YOUR COLLECTOR PROFILE")}
     <form id="profile-form">
-      ${!p && referrerProfile ? `<p class="form-note" style="margin-bottom:.6rem">Invited by <strong>@${esc(referrerProfile.handle)}</strong> — they'll get the credit when your shelf opens.</p>` : ""}
       <div class="field"><label class="label" for="pf-name">Display name</label>
         <input class="input" id="pf-name" required maxlength="60" value="${esc(p?.display_name || "")}" placeholder="e.g. Joshua" /></div>
       ${p ? "" : `<div class="field"><label class="label" for="pf-handle">Handle (your @name, lowercase)</label>
@@ -3733,22 +3614,11 @@ async function onProfileSubmit(e) {
       const handle = $("#pf-handle").value.trim().toLowerCase();
       if (!handle) throw new Error("Pick a handle.");
       const payload = { ...fields, handle, auth_user_id: user.id };
-      if (referrerProfile) payload.referred_by = referrerProfile.id;
-      let { error } = await sb.from("collectors").insert(payload);
-      if (error && payload.referred_by && /referred_by|column|PGRST204/i.test(error.message || "")) {
-        // The referrals column isn't installed yet (supabase/referrals.sql
-        // not run) — an invite must never block a sign-up, so retry plain.
-        delete payload.referred_by;
-        ({ error } = await sb.from("collectors").insert(payload));
-      }
+      const { error } = await sb.from("collectors").insert(payload);
       if (error) {
         if (/duplicate|unique/i.test(error.message)) throw new Error("That handle is taken — try another.");
         throw error;
       }
-      // The invite has done its job; don't credit it to a later account
-      // created on this same device.
-      try { localStorage.removeItem(REF_STORAGE_KEY); } catch { /* ignore */ }
-      refHandle = null; referrerProfile = null;
       setNotice("Profile created — welcome to Magic City Culture! Add your first book from your shelf.");
     }
     closeModal();
@@ -5203,8 +5073,6 @@ document.addEventListener("click", (e) => {
     case "toggle-values": toggleValues(); break;
     case "export-shelf": exportShelfCsv(); break;
     case "notifications-seen": markNotificationsSeen(); break;
-    case "copy-ref-link": copyReferralLink(); break;
-    case "copy-ref-claude": copyTextFromField("ref-claude-text", el); break;
     case "copy-collection-link": copyCollectionLink(); break;
     case "goto-shop": setView({ kind: "shop" }); break;
     case "shirt-request-submit": submitShirtRequest(); break;
@@ -5311,7 +5179,6 @@ async function handleReturnParams() {
 }
 
 async function boot() {
-  captureReferral();
   try {
     const { data } = await sb.auth.getSession();
     user = data.session?.user || null;
