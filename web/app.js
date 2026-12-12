@@ -23,8 +23,8 @@ function marketClosedHtml(title) {
   return `<section class="block">
     <h2 class="view-title neon-text">${title}</h2>
     <div class="center-note market-closed">
-      <p class="big">🛑 THE MARKET IS CLOSED</p>
-      <p>Buying and selling are paused for now. Browsing the Gallery still works — check back soon.</p>
+      <p class="big">🛑 THE TRADING FLOOR IS CLOSED — FOR NOW</p>
+      <p>Buying, selling and trading are paused while this part of the con gets ready — the trading floor opens later. The rest of the floor is open: browsing the Exhibit Hall still works. Check back soon.</p>
     </div>
   </section>`;
 }
@@ -843,7 +843,7 @@ function featuredStripHtml() {
   const members = profiles.filter((p) => p.is_featured);
   if (!books.length && !members.length) return "";
   return `<section class="featured-strip">
-    <h2 class="heat-title">⭐ FEATURED BY THE FOUNDER</h2>
+    <h2 class="heat-title">⭐ FOUNDER'S PICKS</h2>
     ${books.length ? `<div class="grid">${books.map(galleryCardHtml).join("")}</div>` : ""}
     ${members.length ? `<div class="collector-list">${members.map(featuredMemberCardHtml).join("")}</div>` : ""}
   </section>`;
@@ -892,13 +892,17 @@ function isoWeekStamp(d) {
   const week = 1 + Math.round((date - first) / (7 * 24 * 3600 * 1000));
   return year * 100 + week;
 }
-function grailOfWeekHtml() {
+function grailOfWeekPick() {
   const grails = gallery.filter((c) => c.is_grail);
-  if (!grails.length) return "";
+  if (!grails.length) return null;
   const sorted = [...grails].sort((a, b) =>
     String(a.collector_id).localeCompare(String(b.collector_id))
     || String(a.created_at || "").localeCompare(String(b.created_at || "")));
-  const pick = sorted[isoWeekStamp(new Date()) % sorted.length];
+  return sorted[isoWeekStamp(new Date()) % sorted.length];
+}
+function grailOfWeekHtml() {
+  const pick = grailOfWeekPick();
+  if (!pick) return "";
   const owner = profileById(pick.collector_id);
   return `<section class="grail-week">
     <h2 class="heat-title">🏆 GRAIL OF THE WEEK</h2>
@@ -931,11 +935,14 @@ function onThisDayPick(now = new Date()) {
   }
   return best ? { key: best.key, entry: best.entry, isToday: false } : null;
 }
+function onThisDayWhenLabel(pick) {
+  const [m, d] = pick.key.split("-").map(Number);
+  return pick.isToday ? "Today" : `${ON_THIS_DAY_MONTHS[m - 1]} ${d}`;
+}
 function onThisDayHtml() {
   const pick = onThisDayPick();
   if (!pick) return "";
-  const [m, d] = pick.key.split("-").map(Number);
-  const when = pick.isToday ? "Today" : `${ON_THIS_DAY_MONTHS[m - 1]} ${d}`;
+  const when = onThisDayWhenLabel(pick);
   return `<section class="onthisday-strip">
     <h2 class="heat-title">🗓️ ON THIS DAY IN COMICS</h2>
     <div class="onthisday-card">
@@ -1000,7 +1007,7 @@ function pollPanelHtml() {
       : `<div class="poll-opt">${inner}</div>`;
   }).join("");
   return `<section class="poll-panel">
-    <h2 class="heat-title">🗳️ COMMUNITY POLL</h2>
+    <h2 class="heat-title">🎤 PANEL ROOM — COMMUNITY POLL</h2>
     <p class="poll-question">${esc(poll.question)}</p>
     <div class="poll-opts">${rows}</div>
     <p class="view-sub">${total} vote${total === 1 ? "" : "s"} so far${myProfile
@@ -1044,7 +1051,8 @@ async function castPollVote(optionId) {
   }
 }
 /* ---------- free reads library ----------
-   "📚 FREE READS — THIS HOUR": six public-domain Golden Age
+   "📚 FREE SWAG TABLE — FREE READS" (the free reads panel): six
+   public-domain Golden Age
    comics that everyone — signed in or not — can read free, right
    now, at the source. Data is the static pool in web/library.js
    (window.MCC_LIBRARY): every item is a verified public-domain
@@ -1091,11 +1099,71 @@ function freeReadsHtml() {
     </article>`;
   }).join("");
   return `<section class="reads-panel">
-    <h2 class="heat-title">📚 FREE READS — THIS HOUR</h2>
+    <h2 class="heat-title">📚 FREE SWAG TABLE — FREE READS</h2>
     <p class="reads-sub">Six public-domain classics to read free right now — a fresh six rotates in every hour, the same six for everyone.</p>
     <div class="reads-grid">${cards}</div>
     <p class="reads-foot">Free and legal — public domain classics, read at the source.</p>
   </section>`;
+}
+
+/* ---------------- the main stage (convention redesign) ----------------
+   The landing is the con entrance: the hero is the marquee, and
+   directly under it — above the floor-map tabs — sits the MAIN
+   STAGE band (the #main-stage section in index.html, filled by
+   render() only while the Gallery view shows). The band frames the
+   site's three standing announcements as stage moments, reusing the
+   features' own pick logic — grailOfWeekPick() for the Grail of the
+   Week, heatItems() for the Exclusives Board's #1, onThisDayPick()
+   for On This Day — as compact cards, never a second copy of their
+   data or logic. The full sections keep their homes on the floor
+   below (the Exclusives Board carousel, the Wall of Grails); the
+   Grail of the Week and On This Day sections themselves moved up
+   here, so nothing shows twice. Signed-out visitors also get the
+   badge pitch: the floor is free to browse, joining (the badge) is
+   what gets you a table of your own. Renders "" — and the band
+   hides — when there is nothing to announce and nobody to pitch. */
+function stageThumbHtml(imgUrl, title, issue) {
+  const name = `${title || ""} ${issue || ""}`.trim();
+  return `<span class="stage-thumb"><span class="stage-ph"><span>${esc(title || "")}</span><span class="stage-ph-issue">${esc(issue || "")}</span></span>${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(name)} cover" loading="lazy" decoding="async" onerror="this.remove()" />` : ""}</span>`;
+}
+function mainStageHtml() {
+  const cards = [];
+  const grail = grailOfWeekPick();
+  if (grail) {
+    const owner = profileById(grail.collector_id);
+    cards.push(`<button type="button" class="stage-card" data-action="open-detail" data-id="${grail.id}" aria-label="Grail of the Week: ${esc(grail.title)} ${esc(grail.issue)}${owner ? `, ${esc(owner.display_name)}'s grail` : ""}">
+      <span class="stage-tag gold">🏆 GRAIL OF THE WEEK</span>
+      <span class="stage-main">${stageThumbHtml(grail.cover_url, grail.title, grail.issue)}<span class="stage-text"><span class="stage-name">${esc(grail.title)} ${esc(grail.issue)}</span><span class="stage-sub">${owner ? `${esc(owner.display_name)}'s grail — in the spotlight all week` : "One member's grail — in the spotlight all week"}</span></span></span>
+    </button>`);
+  }
+  const hot = heatItems()[0];
+  if (hot) {
+    const trendLabel = { up: "▲ TRENDING UP", heating: "🔥 HEATING UP", cooling: "▼ COOLING OFF" };
+    cards.push(`<a class="stage-card" href="${esc(hot.link || "#")}" target="_blank" rel="noopener" aria-label="Number one on the Exclusives Board: ${esc(hot.title)} ${esc(hot.issue)}">
+      <span class="stage-tag hot">🔥 #1 ON THE EXCLUSIVES BOARD</span>
+      <span class="stage-main">${stageThumbHtml(hot.coverUrl, hot.title, hot.issue)}<span class="stage-text"><span class="stage-name">${esc(hot.title)} ${esc(hot.issue)}</span><span class="stage-sub">${esc(hot.priceSignal || hot.note || "")} ${trendLabel[hot.trend] || trendLabel.heating}</span></span></span>
+    </a>`);
+  }
+  const otd = onThisDayPick();
+  if (otd) {
+    cards.push(`<div class="stage-card">
+      <span class="stage-tag blue">🗓️ ON THIS DAY IN COMICS</span>
+      <span class="stage-text"><span class="stage-name">${esc(otd.entry.headline)}</span><span class="stage-sub">${esc(onThisDayWhenLabel(otd))} • ${esc(String(otd.entry.year))}</span><span class="stage-detail">${esc(otd.entry.detail)}</span></span>
+    </div>`);
+  }
+  if (!cards.length && user) return "";
+  let h = `<div class="stage-sign">ON THE MAIN STAGE</div>`;
+  if (cards.length) h += `<div class="stage-cards">${cards.join("")}</div>`;
+  if (!user) {
+    h += `<div class="stage-welcome">
+      <p>🎟️ <strong>Welcome to the con!</strong> The floor is free to browse — wander the Exhibit Hall, stop at the Free Swag Table, see what's hot on the Exclusives Board. Want a table of your own? Grab your badge: joining is free, and your shelf goes up on the floor next to everyone else's.</p>
+      <div class="row-actions" style="margin-top:0">
+        <button type="button" class="btn btn-pink btn-sm" data-action="open-auth" data-mode="join">GET YOUR BADGE — JOIN FREE</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-action="open-auth" data-mode="signin">SIGN IN</button>
+      </div>
+    </div>`;
+  }
+  return h;
 }
 
 function viewGalleryHtml() {
@@ -1134,17 +1202,20 @@ function viewGalleryHtml() {
   }
   // The hero (logo + name + tagline) is no longer rendered here: it
   // lives in index.html above the section tabs, and render() shows it
-  // only while the gallery is the current view.
+  // only while the gallery is the current view. The Main Stage band
+  // lives there too, between the hero and the tabs — the Grail of
+  // the Week and On This Day announce from the stage now, so their
+  // old floor sections are gone from this list (nothing shows twice).
   return `
   ${featuredStripHtml()}
-  ${grailOfWeekHtml()}
   ${wallOfGrailsHtml()}
-  ${onThisDayHtml()}
   ${pollPanelHtml()}
   ${heatCarouselHtml()}
   ${upcomingCarouselHtml()}
   ${freeReadsHtml()}
-  <section>
+  <section class="floor-books">
+    <h2 class="heat-title">🆕 FRESH ON THE FLOOR</h2>
+    <p class="view-sub">The Exhibit Hall's newest books — every member's latest additions, newest first. Tap a cover to see it up close; tap a name to visit their table in Artist Alley.</p>
     <div class="toolbar">
       <label class="sr-only" for="gallery-search" style="position:absolute;left:-9999px">Search the gallery</label>
       <input id="gallery-search" class="input grow" type="search" placeholder="Search titles, variants, collectors…" value="${esc(gallerySearch)}" />
@@ -1439,19 +1510,19 @@ function viewShopHtml() {
   if (shopState.status === "ready") {
     body = shopState.products.length
       ? `<div class="grid">${shopState.products.map(shopCardHtml).join("")}</div>`
-      : `<p class="empty">The shop shelves are empty right now — check back soon.</p>`;
+      : `<p class="empty">The dealers' tables are empty right now — check back soon.</p>`;
   } else if (shopState.status === "error") {
     body = `<div class="center-note">
-      <p class="big">THE SHOP DIDN'T LOAD</p>
+      <p class="big">THE DEALERS ROOM DIDN'T LOAD</p>
       <p>The store feed didn't answer — your connection or the shop itself may be having a moment.</p>
       <button type="button" class="btn btn-pink" data-action="shop-retry">TRY AGAIN</button>
     </div>`;
   } else {
-    body = `<p class="empty">Loading the shop…</p>`;
+    body = `<p class="empty">Loading the Dealers Room…</p>`;
   }
   return `<section class="block">
-    <h2 class="view-title neon-text">THE SHOP</h2>
-    <p class="view-sub">Official Magic City Culture merch — tees and caps from the founder's own store. Prices are pulled live from the shop; tap a product to open its page there and check out.</p>
+    <h2 class="view-title neon-text">THE DEALERS ROOM</h2>
+    <p class="view-sub">Official Magic City Culture merch — tees and caps at the founder's own tables. Prices are pulled live from the shop; tap a product to open its page there and check out.</p>
     ${body}
     ${shirtRequestPanelHtml()}
   </section>`;
@@ -1508,7 +1579,7 @@ function shirtRequestPanelHtml() {
           ? `<div class="field"><label class="label" for="shirt-design">Pick your shirt design</label>
                <select id="shirt-design" class="input">${tees.map((p) => `<option value="${esc(p.title)}">${esc(p.title)}</option>`).join("")}</select></div>
              <div class="row-actions"><button type="button" class="btn btn-pink" data-action="shirt-request-submit">REQUEST MY BARCODE SHIRT</button></div>`
-          : `<p class="vp-note" style="margin-top:.4rem">No tees in the shop right now — check back soon.</p>`)
+          : `<p class="vp-note" style="margin-top:.4rem">No tees on the tables right now — check back soon.</p>`)
       : shopState.status === "error"
         ? `<p class="vp-note" style="margin-top:.4rem">The shop feed didn't load, so the design list can't show — tap TRY AGAIN above.</p>`
         : `<p class="vp-note" style="margin-top:.4rem">Loading the shirt lineup…</p>`;
@@ -2217,6 +2288,7 @@ function viewProfileHtml(collectorId) {
       <div class="grow">
         <h2>${esc(p.display_name.toUpperCase())} ${p.is_founder ? '<span class="founder-tag">FOUNDER</span>' : ""}</h2>
         <p class="handle-line">@${esc(p.handle)}${p.city ? ` • ${esc(p.city)}` : ""} • Joined ${esc(joinedLabel(p.created_at))}</p>
+        <p class="table-line">🎨 ARTIST ALLEY — THIS COLLECTOR'S TABLE</p>
         ${p.bio ? `<p style="margin:.4rem 0 0;font-size:14px;color:#c9c5ef">${esc(p.bio)}</p>` : ""}
       </div>
     </div>
@@ -2266,7 +2338,7 @@ function barcodePanelHtml(p) {
   const link = collectionLinkFor(p);
   return `<div class="values-panel">
     <p class="vp-tag">MY COLLECTION BARCODE</p>
-    <p class="vp-note" style="margin-top:.4rem">Anyone who scans this lands on your collection. Put it on a shirt from the Shop.</p>
+    <p class="vp-note" style="margin-top:.4rem">Anyone who scans this lands on your collection. Put it on a shirt from the Dealers Room.</p>
     <div class="qr-wrap"><canvas id="my-collection-qr" role="img" aria-label="QR code that opens your collection"></canvas></div>
     <div class="field" style="margin-top:.7rem"><label class="label" for="collection-link">Your collection link</label>
       <div style="display:flex;gap:.5rem">
@@ -2695,7 +2767,7 @@ function viewShelfHtml() {
     <div class="shelf-head">
       ${avatarHtml(p, "lg")}
       <div class="grow">
-        <h2>MY SHELF — ${esc(p.display_name.toUpperCase())}</h2>
+        <h2>MY BADGE — ${esc(p.display_name.toUpperCase())}</h2>
         <p class="handle-line">@${esc(p.handle)}${p.city ? ` • ${esc(p.city)}` : ""}</p>
       </div>
       <div class="row-actions" style="margin-top:0">
@@ -3324,6 +3396,19 @@ function render() {
   // back to the gallery, so this check sees the settled view.
   const heroEl = $("#site-hero");
   if (heroEl) heroEl.hidden = view.kind !== "gallery";
+  // The Main Stage band sits in index.html between the hero and the
+  // tabs and, like the hero, belongs to the Gallery view alone:
+  // fill and show it there, hide and empty it everywhere else.
+  const stageEl = $("#main-stage");
+  if (stageEl) {
+    if (view.kind === "gallery") {
+      stageEl.innerHTML = mainStageHtml();
+      stageEl.hidden = !stageEl.innerHTML;
+    } else {
+      stageEl.innerHTML = "";
+      stageEl.hidden = true;
+    }
+  }
   const app = $("#app");
   try {
     if (view.kind === "gallery") app.innerHTML = viewGalleryHtml();
@@ -5009,8 +5094,8 @@ function viewRadarHtml() {
   const center = radarCenter();
   const alerts = radarAlerts();
   let h = `<section class="block">
-    <h2 class="view-title">SIGNING RADAR</h2>
-    <p class="view-sub">Conventions, shop signings and CGC mail-in signings — plotted from where you are, with the miles to each one. Artists who signed books on your shelf get a ★, and near ones light the radar up.</p>`;
+    <h2 class="view-title">AUTOGRAPH ALLEY</h2>
+    <p class="view-sub">The signing radar, con-style: conventions, shop signings and CGC mail-in signings — plotted from where you are, with the miles to each one. Artists who signed books on your shelf get a ★, and near ones light the radar up.</p>`;
   if (alerts.length) {
     h += `<div class="radar-alerts" role="alert">${alerts.map((a) => `<p>⚠ <strong>${esc(a.artist)}</strong> — who signed ${a.count} of your books — is signing ~${esc(fmtMi(a.dist))} miles away at <strong>${esc(a.ev.name)}</strong> on ${esc(prettyDate(a.ev.startDate))}.</p>`).join("")}</div>`;
   }
@@ -5125,9 +5210,10 @@ function wireRadar() {
 }
 
 /* ---------------- heat monitor ----------------
-   "🔥 HEAT MONITOR — HOTTEST COMICS RIGHT NOW": a Top 10 carousel
-   of the hottest comics on the open market, shown at the top of the
-   gallery and on every collector profile. Data is the curated static
+   "🔥 EXCLUSIVES BOARD — HOTTEST COMICS RIGHT NOW" (the Heat
+   Monitor, in the convention redesign's con language): a Top 10
+   carousel of the hottest comics on the open market, shown at the
+   top of the gallery and on every collector profile. Data is the curated static
    list in heat.js (window.MCC_HEAT) — public market data about comics
    in general (sold prices, sales velocity), never any member's
    private values. No database step. If heat.js is missing or empty
@@ -5179,7 +5265,7 @@ function heatCarouselHtml() {
   const dots = items.map((it, i) =>
     `<button type="button" class="heat-dot${i === heatIndex ? " active" : ""}" data-action="heat-goto" data-idx="${i}" aria-label="Show hot comic ${i + 1}"></button>`).join("");
   return `<section class="heat">
-    <h2 class="heat-title">🔥 HEAT MONITOR — HOTTEST COMICS RIGHT NOW</h2>
+    <h2 class="heat-title">🔥 EXCLUSIVES BOARD — HOTTEST COMICS RIGHT NOW</h2>
     ${updated ? `<p class="heat-updated">Updated ${esc(updated)}</p>` : ""}
     <div class="heat-carousel">
       <div class="heat-track">
@@ -5220,10 +5306,12 @@ function wireHeat() {
 }
 
 /* ---------------- hot up & coming ----------------
-   "🚀 HOT UP & COMING — COMICS TO WATCH": a Top 10 carousel of
-   upcoming comics most likely to be hot, shown DIRECTLY UNDER the
-   Heat Monitor on the gallery and on every collector profile, and —
-   like the Heat Monitor — visible to everyone, signed in or not.
+   "🚀 COMING SOON TO THE FLOOR — COMICS TO WATCH" (Hot Up &
+   Coming, in the convention redesign's con language): a Top 10
+   carousel of upcoming comics most likely to be hot, shown DIRECTLY
+   UNDER the Exclusives Board on the gallery and on every collector
+   profile, and — like the Exclusives Board — visible to everyone,
+   signed in or not.
    Data is the curated static list in upcoming.js
    (window.MCC_UPCOMING): real release dates (or FOC dates, labeled
    as such) from publisher solicitations, Previews listings and
@@ -5277,7 +5365,7 @@ function upcomingCarouselHtml() {
   const dots = items.map((it, i) =>
     `<button type="button" class="upc-dot${i === upcIndex ? " active" : ""}" data-action="upc-goto" data-idx="${i}" aria-label="Show upcoming comic ${i + 1}"></button>`).join("");
   return `<section class="upc">
-    <h2 class="upc-title">🚀 HOT UP & COMING — COMICS TO WATCH</h2>
+    <h2 class="upc-title">🚀 COMING SOON TO THE FLOOR — COMICS TO WATCH</h2>
     ${updated ? `<p class="upc-updated">Updated ${esc(updated)}</p>` : ""}
     <div class="upc-carousel">
       <div class="upc-track">

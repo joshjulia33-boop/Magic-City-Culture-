@@ -49,14 +49,25 @@
         </div>
       </section>
     </div>
+    <!-- The Main Stage: the con entrance's headline band, directly
+         under the hero and above the floor-map tabs (convention
+         redesign, 2026-12-11). Like the hero it belongs to the
+         Gallery view alone: app.js fills it (mainStageHtml) only
+         while the gallery renders and hides it on every other view.
+         It surfaces the Grail of the Week, the #1 book on the
+         Exclusives Board and On This Day in Comics as stage
+         announcements, plus the badge pitch for signed-out visitors. -->
     <div class="wrap">
-      <nav class="main-nav" aria-label="Community sections" id="main-nav">
-        <button type="button" class="nav-btn" data-view="gallery" aria-pressed="true">GALLERY</button>
+      <section class="main-stage" id="main-stage" hidden aria-label="On the main stage"></section>
+    </div>
+    <div class="wrap">
+      <nav class="main-nav" aria-label="Convention floor map" id="main-nav">
+        <button type="button" class="nav-btn" data-view="gallery" aria-pressed="true">EXHIBIT HALL</button>
         <button type="button" class="nav-btn" data-view="market" aria-pressed="false">MARKET</button>
         <button type="button" class="nav-btn" data-view="trade" aria-pressed="false">TRADE</button>
-        <button type="button" class="nav-btn" data-view="shelf" aria-pressed="false">MY SHELF</button>
+        <button type="button" class="nav-btn" data-view="shelf" aria-pressed="false">MY BADGE</button>
         <button type="button" class="nav-btn" data-view="radar" aria-pressed="false">RADAR</button>
-        <button type="button" class="nav-btn" data-view="shop" aria-pressed="false">SHOP</button>
+        <button type="button" class="nav-btn" data-view="shop" aria-pressed="false">DEALERS ROOM</button>
         <button type="button" class="nav-btn" data-view="messages" aria-pressed="false" hidden>MESSAGES<span class="nav-badge" id="msg-nav-badge" hidden>0</span></button>
       </nav>
     </div>
