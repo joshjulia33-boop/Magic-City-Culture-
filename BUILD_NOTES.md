@@ -2850,3 +2850,77 @@ front-end work, which is live.
   remotely. Caveat, same as prior changes: no live in-browser
   tap-through from this agent context, and the new link itself
   can only be exercised live once the SQL above has run.
+
+## The Founder on the floor — welcome video + portraits (2026-12-12)
+
+Joshua's direction: The Founder's face stays covered and unknown —
+mysterious, NOT a villain — his images appear around the site in
+appropriate places (e.g. pointing toward a feature), and his
+welcome video greets visitors on the landing.
+
+- **The media pattern is the repo's own.** This repo is pushed
+  through a text-only connection (the snapshot push rejects binary
+  files), which is why the logo has always ridden as a data URI in
+  logo.js. The Founder's media follows exactly that pattern:
+  `web/founder.js` carries the two portraits as data URIs
+  (`window.MCC_FOUNDER_PORTRAIT`, the welcoming pose at the con
+  entrance; `window.MCC_FOUNDER_POINTING`, the inside-the-hall
+  pose gesturing toward an exhibit), and `web/founder-video.js`
+  carries the welcome video the same way
+  (`window.MCC_FOUNDER_VIDEO`). Both portraits were recompressed
+  for the web (900px wide, WebP q80: 767 KB → 166 KB and
+  787 KB → 177 KB); the video was re-encoded from the 9.0 MB
+  master to 720×900 H.264/AAC at ~2.9 MB (20.07 s, faststart),
+  and the embedded copy was decode-verified byte-identical to
+  that encode. There are deliberately no .mp4/.webp files in the
+  repo — there cannot be, over this connection.
+- **Placement 1 — the landing (hero).** A "🎙️ A WORD FROM THE
+  FOUNDER" panel inside the entrance marquee in index.html,
+  under the hero proper, so it shows only on the Gallery view
+  like the rest of the hero. The `<video>` (portrait 4:5 frame,
+  native controls, playsinline, preload="none") ships with NO
+  src: app.js sets its poster from founder.js at init, and the
+  play overlay (▶ HEAR HIS WELCOME) is the tap target. The tap
+  runs `playFounderVideo()`, which injects founder-video.js on
+  demand, hands the data URI to the element, hides the overlay
+  and plays — with sound, on a deliberate gesture; the landing
+  never downloads the ~3 MB greeting uninvited, and a second tap
+  reuses the loaded video. A failed load puts the overlay back
+  with a plain notice.
+- **Placement 2 — the floor map.** floorMapHtml() gained a host
+  row: the POINTING portrait (fixed 4:5 box, lazy) stands beside
+  the YOU ARE HERE heading — "The Founder points the way — pick
+  a hall, take your time." — gesturing down at the nine cards.
+- **Placement 3 — the Key Vault entry.** vaultEntryHtml() is a
+  flex row now: the copy and ENTER THE VAULT button in a
+  min-width:0 grow column, the welcoming PORTRAIT at the right
+  edge in the vault's gold. The pointing pose is used only at
+  the floor map, the portrait only here and as the video poster,
+  so no screen repeats an image.
+- **Bonus — his own shelf.** viewProfileHtml() shows the same
+  small portrait at the head of The Founder's shelf only (next
+  to THE FOUNDER'S TABLE); every other member's shelf is
+  untouched, verified by fixture.
+- **Untouched:** all features, every other member, values
+  privacy, the "The Founder" display override, and
+  `MCC_MARKET_OPEN` (still `false`; config.js not in this push).
+- **Verified (2026-12-12):** `node --check` passes on app.js,
+  founder.js and founder-video.js. The three changed renderers
+  plus the video lazy-load path were exercised in Node against
+  fixtures (the real founder.js / founder-video.js payloads):
+  26/26 checks — floor map and vault carry the right poses with
+  alt "The Founder", the founder's shelf carries the portrait
+  and a member's shelf does not, a tap injects founder-video.js
+  exactly once, the video src becomes the MP4 data URI, the
+  overlay hides, play() fires. The pre-push diff against remote
+  head `cdcaeb55` showed exactly this change set and nothing
+  else. Fit: the new boxes are fixed-aspect and width-capped
+  (frame min(100%, 19rem); floor-map figure 6.4rem beside a
+  min-width:0 text column; vault figure 5.4rem beside a
+  min-width:0 grow column; shelf portrait rides .shelf-head's
+  existing flex-wrap), so at 360px — the tightest of the
+  360/375/390/414/430 gate — every row resolves inside the
+  screen with room to spare. Caveat, same as prior changes: no
+  live in-browser tap-through from this agent context (the
+  bundled Chromium refuses non-brokered launches); the served
+  files were verified byte-for-byte after the deploy.
