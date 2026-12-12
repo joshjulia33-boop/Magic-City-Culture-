@@ -2093,3 +2093,99 @@ the sticky header is now the masthead alone.
   SIGN OUT button was not run (this agent context can't drive the
   live browser); the sign-out rests on the unchanged delegated
   action handler plus the render checks above.
+
+## Update — Convention redesign: the site framed as a comic con (2026-12-11)
+
+Joshua's direction: "I want people to feel the excitement of going
+to a comic con when they come to my website. Make my website look
+like you're going to a convention." A reframing + landing
+restructure only — every feature, view, route and data flow works
+exactly as before; only display labels, section framing, the
+landing's order and the signage styling changed.
+
+- **The landing is the entrance + Main Stage** (`web/index.html`,
+  `web/app.js`, `web/styles.css`): a new `#main-stage` band sits
+  between the hero and the floor-map tabs, filled by `render()`
+  only while the Gallery view shows (same pattern as the hero) via
+  a new `mainStageHtml()`. It presents the three standing
+  announcements as stage cards, reusing the features' own pick
+  logic — `grailOfWeekPick()` (split out of `grailOfWeekHtml()`,
+  which now calls it) for the Grail of the Week (its card opens the
+  book's detail page), `heatItems()[0]` for the Exclusives Board's
+  #1, and `onThisDayPick()` + the shared `onThisDayWhenLabel()` for
+  On This Day. The Grail of the Week and On This Day floor sections
+  moved up into the band, so nothing shows twice; the full
+  Exclusives Board carousel and the Wall of Grails stay on the
+  floor. Signed-out visitors also get the badge pitch in the band
+  ("Welcome to the con! The floor is free to browse… Grab your
+  badge: joining is free") with the same JOIN / SIGN IN buttons the
+  site already uses; members see the stage without the pitch, and
+  the band hides entirely when there is nothing to announce.
+- **The tabs are the floor map** (labels only; `data-view` routing
+  untouched): GALLERY → **EXHIBIT HALL**, MY SHELF → **MY BADGE**,
+  SHOP → **DEALERS ROOM**; MARKET / TRADE / RADAR / MESSAGES / ADMIN
+  keep their labels. `fitText` shrinks the longer labels into their
+  boxes as before. The Shop view follows its tab: title **THE
+  DEALERS ROOM**, matching loading / error / empty lines, and the
+  barcode panel's pointer now says "from the Dealers Room" (the
+  product cards still say VIEW IN THE SHOP — they open the actual
+  Shopify store). The My Shelf header reads **MY BADGE — <name>**.
+- **Con names inside the views** (headers only): Signing Radar →
+  **AUTOGRAPH ALLEY** (its sub-line still says "the signing radar"
+  so it stays plain); Heat Monitor → **EXCLUSIVES BOARD —
+  HOTTEST COMICS RIGHT NOW**; Hot Up & Coming → **COMING SOON TO
+  THE FLOOR — COMICS TO WATCH** (both carousels render on the
+  Exhibit Hall and on profiles, so the new names apply wherever
+  they appear); Featured by the Founder → **FOUNDER'S PICKS**; the
+  poll → **PANEL ROOM — COMMUNITY POLL**; Free Reads → **FREE SWAG
+  TABLE — FREE READS**; the gallery's book floor gains a **FRESH ON
+  THE FLOOR** header (the list is newest-first, as loaded). A
+  collector's public shelf carries a **🎨 ARTIST ALLEY — THIS
+  COLLECTOR'S TABLE** line under the handle (`.table-line`). The
+  closed Market/Trade panel is framed as the trading floor:
+  "THE TRADING FLOOR IS CLOSED — FOR NOW… the trading floor opens
+  later" — the switch and behaviour are unchanged.
+- **Convention signage look** (`web/styles.css`, appended block):
+  `.heat-title` / `.upc-title` section headers are now hanging
+  aisle signs — a filled plaque with border and hard shadow, hung
+  from two short CSS cables — and the Main Stage is a
+  marquee-framed band (pink border, gradient wash, a row of CSS
+  marquee bulbs over the ON THE MAIN STAGE sign, three stage cards
+  in a row on wide screens, stacked on phones). Existing palette
+  and comic lettering only; no new imagery, no extra requests.
+- **Nothing else changed**: `MCC_MARKET_OPEN` untouched (still
+  `false` in `web/config.js`); Shop feed, shirt requests, My
+  Barcode, Friends & Following, DMs, Admin (contact inbox + shirt
+  requests), the footer pages and forgot-password all verified
+  rendering as before.
+- **Verified locally (2026-12-11)**: `node --check` passes.
+  Headless Chrome (390px and 1280px) against a copy of the front
+  end with the Supabase backend stubbed — visitor run 35/35 and
+  member run 40/40 checks: landing order hero → Main Stage → tabs
+  → content measured on the page; all three stage cards present
+  (member run: no badge pitch); the stage grail card opens the
+  book's detail modal; renamed tabs all route to their original
+  views; Exhibit Hall shows Founder's Picks, Wall of Grails,
+  Exclusives Board, Coming Soon, Free Swag Table, Panel Room poll
+  and Fresh on the Floor with no duplicated Grail/On This Day;
+  Autograph Alley renders; the Dealers Room loads the live-feed
+  product and the barcode-shirt panel; Market shows the closed
+  trading floor; a collector's profile carries the Artist Alley
+  table line; My Badge shows the shelf + My Collection Barcode
+  panel; Messages renders; no horizontal overflow anywhere.
+- **Deployed (2026-12-11)**: pre-push, the local `index.html` /
+  `app.js` / `styles.css` matched the live served files byte for
+  byte (the deployed head was the previous change's), so the push
+  is the only diff. Code push: commit `0dd7e439` (`web/index.html`,
+  `web/app.js`, `web/styles.css`); the pushed blobs match local
+  byte for byte. Live after the deploy: the served three files on
+  magic-city-culture.vercel.app match local byte for byte, every
+  new label (EXHIBIT HALL, DEALERS ROOM, MY BADGE, ON THE MAIN
+  STAGE, EXCLUSIVES BOARD, COMING SOON TO THE FLOOR, FREE SWAG
+  TABLE, FRESH ON THE FLOOR, AUTOGRAPH ALLEY, FOUNDER'S PICKS,
+  PANEL ROOM, ARTIST ALLEY table line, the trading-floor closed
+  panel) is present in the served markup/code, and the homepage
+  returns HTTP 200. A live in-browser tap-through was not run —
+  this agent context's browsers can't reach the live site; the
+  behaviour rests on the identical files' local headless runs
+  above, the same standard as the previous changes.
