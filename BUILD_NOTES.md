@@ -2591,3 +2591,22 @@ asks for walkthroughs slowly and simply — no help toggles).
   and one was real — loose-cell reading picked the longest text
   cell as the title and swapped a short title with its publisher;
   fixed to first-text-cell-is-the-title and re-run clean.)
+
+## Hero "MIAMI!" starburst removed (2026-12-12)
+
+- Joshua's direction from his screenshot of the live landing: "See
+  the star on the top right that says miami remove that please."
+  Removed ONLY the orange "MIAMI!" starburst badge (`.hero-burst`)
+  from the landing hero — its `<span>` in `web/index.html` and its
+  rule in `web/styles.css`, plus the three comment mentions of it.
+  The marquee bulb rows, hero frame, tagline chip, "The comic
+  convention that never closes." line and the ENTER THE FLOOR
+  button are all exactly as they were; nothing else on the site
+  changed, and `MCC_MARKET_OPEN` is untouched (still `false`).
+- **Verified (2026-12-12)**: pre-push, the local `web/index.html`,
+  `web/styles.css` and this file matched their sync bases on
+  GitHub blob-for-blob, so this push is the only diff. After the
+  push, the served `index.html` / `styles.css` on
+  magic-city-culture.vercel.app match local byte for byte, the
+  served files contain no `hero-burst` / `MIAMI!` / `starburst`
+  anywhere, and the homepage returns HTTP 200.
