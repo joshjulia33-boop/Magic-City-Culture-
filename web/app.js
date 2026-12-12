@@ -236,7 +236,7 @@ let heatPaused = false;          // heat monitor: pause auto-cycle on hover/touc
 let upcIndex = 0;                // hot up & coming: slide currently showing
 let upcTimer = null;             // hot up & coming: auto-cycle interval (cleared every render)
 let upcPaused = false;           // hot up & coming: pause auto-cycle on hover/touch
-let view = { kind: "gallery" };  // gallery | market | trade | collectors | profile | shelf | radar | shop | admin (founder only) | messages (signed-in)
+let view = { kind: "gallery" };  // gallery | market | trade | profile | shelf | radar | shop | admin (founder only) | messages (signed-in)
 let gallerySearch = "";
 let galleryFilter = "all";       // all | covers | signed | graded | for_sale
 let galleryGroup = false;
@@ -788,7 +788,7 @@ function renderHeader() {
     }
   }
   document.querySelectorAll("#main-nav .nav-btn").forEach((b) => {
-    b.setAttribute("aria-pressed", String(b.dataset.view === view.kind || (view.kind === "profile" && b.dataset.view === "collectors")));
+    b.setAttribute("aria-pressed", String(b.dataset.view === view.kind));
   });
   const slot = $("#header-actions");
   if (user && myProfile) {
@@ -834,7 +834,7 @@ function filteredGallery() {
 /* ---------------- featured by the founder ----------------
    The front-page payoff of the Admin dashboard: whatever the founder
    features (a book, a member) shows here for EVERYONE, rendered with
-   the same cards the gallery and collectors views use. The flags ride
+   the same cards the gallery uses. The flags ride
    the public views (is_featured); until add-admin.sql runs they are
    simply absent and the strip renders nothing. */
 function featuredMemberCardHtml(p) {
@@ -921,30 +921,6 @@ function grailOfWeekHtml() {
     <h2 class="heat-title">🏆 GRAIL OF THE WEEK</h2>
     <p class="view-sub">One member's grail in the spotlight — a new one takes over every week.${owner ? ` This week it's <strong>${esc(owner.display_name)}</strong>'s grail.` : ""}</p>
     <div class="grid grail-week-grid">${galleryCardHtml(pick)}</div>
-  </section>`;
-}
-/* ---------------- newest collectors ----------------
-   A welcome strip on the Gallery: the three most recent joiners,
-   from public_profiles (loaded for everyone, signed in or not).
-   Each chip is the member's avatar, name and join month, and taps
-   through to their shelf. Renders nothing when there are no
-   profiles at all; with fewer than three members it shows who
-   there is. Public data only — nothing private rides along. */
-function newestCollectorsHtml() {
-  if (!profiles.length) return "";
-  const newest = [...profiles]
-    .sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")))
-    .slice(0, 3);
-  return `<section class="newest-strip">
-    <h2 class="heat-title">👋 NEWEST COLLECTORS</h2>
-    <p class="view-sub">Fresh shelves in the Hub — say hello.</p>
-    <div class="newest-row">
-      ${newest.map((p) => `<button type="button" class="newest-chip" data-action="goto-profile" data-id="${p.id}" aria-label="View ${esc(p.display_name)}'s shelf">
-        ${avatarHtml(p)}
-        <span class="newest-meta"><span class="newest-name">${esc(p.display_name)}${p.is_founder ? ' <span class="founder-tag">FOUNDER</span>' : ""}</span>
-        <span class="newest-sub">@${esc(p.handle)} • Joined ${esc(joinedLabel(p.created_at))}</span></span>
-      </button>`).join("")}
-    </div>
   </section>`;
 }
 /* ---------- on this day in comics (queue #2, feature 5) ----------
@@ -1186,7 +1162,6 @@ function viewGalleryHtml() {
   ${featuredStripHtml()}
   ${grailOfWeekHtml()}
   ${wallOfGrailsHtml()}
-  ${newestCollectorsHtml()}
   ${onThisDayHtml()}
   ${pollPanelHtml()}
   ${heatCarouselHtml()}
@@ -1745,7 +1720,7 @@ function myFriendCount() {
   return myFriendships.filter((f) => f.status === "accepted").length;
 }
 // The friend control for one member, in whatever state we're in with
-// them. Rendered on their Collectors card and on their profile page.
+// them. Rendered on their featured card and on their profile page.
 function friendButtonHtml(p) {
   if (!friendsReady || (myProfile && p.id === myProfile.id)) return "";
   const f = friendshipWith(p.id);
@@ -1785,7 +1760,7 @@ function friendsPanelHtml(p) {
   const otherIdOf = (f) => (f.requester_id === p.id ? f.addressee_id : f.requester_id);
   return `<div class="values-panel">
     <p class="vp-tag">FRIENDS — ${friends.length} FRIEND${friends.length === 1 ? "" : "S"}</p>
-    <p class="vp-note" style="margin-top:.4rem">Add fellow collectors as friends from the Collectors tab or their profile page. Only you and each friend can see that you're friends — there's no public friend list.</p>
+    <p class="vp-note" style="margin-top:.4rem">Add fellow collectors as friends from their profile page. Only you and each friend can see that you're friends — there's no public friend list.</p>
     ${incoming.length ? `<p class="label" style="margin-top:.9rem">Requests for you</p>
       <div class="friend-list">${incoming.map((f) => friendRowHtml(f, otherIdOf(f),
         `<button type="button" class="btn btn-pink btn-sm" data-action="friend-accept" data-id="${f.id}">ACCEPT</button><button type="button" class="btn btn-ghost btn-sm" data-action="friend-remove" data-id="${f.id}">DECLINE</button>`)).join("")}</div>` : ""}
@@ -1878,7 +1853,7 @@ function iFollow(collectorId) {
   return !!myProfile && allFollows.some((f) => f.follower_id === myProfile.id && f.followee_id === collectorId);
 }
 // The follow control for one member, in whatever state we're in with
-// them. Rendered on their Collectors card, their profile page and in
+// them. Rendered on their featured card, their profile page and in
 // the featured strip. Never on your own card/profile. Signed-out
 // visitors see the button too — tapping it opens the join flow (the
 // counts above it are public either way).
@@ -2050,7 +2025,7 @@ function threadMessages(otherId) {
     .slice()
     .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
 }
-// The MESSAGE button for one member: on their Collectors card and on
+// The MESSAGE button for one member: on their featured card and on
 // their profile page. Never on your own card/profile, never for
 // signed-out visitors.
 function messageButtonHtml(p) {
@@ -2225,42 +2200,7 @@ function wireMessages() {
   msgTimer = setInterval(refreshMessagesTick, 15000);
 }
 
-/* ---------------- collectors & public profile ---------------- */
-function viewCollectorsHtml() {
-  const counts = new Map();
-  for (const c of gallery) {
-    const cur = counts.get(c.collector_id) || { books: 0, signed: 0, graded: 0 };
-    cur.books += 1; if (c.is_signed) cur.signed += 1; if (isGraded(c.grade)) cur.graded += 1;
-    counts.set(c.collector_id, cur);
-  }
-  return `<section class="block">
-    <h2 class="view-title neon-text">THE COLLECTORS</h2>
-    <p class="view-sub">Every member of the community. Tap a collector to browse their shelf.</p>
-    <div class="collector-list">
-      ${profiles.map((p) => {
-        const ct = counts.get(p.id) || { books: 0, signed: 0, graded: 0 };
-        const isMe = !!myProfile && p.id === myProfile.id;
-        const friendBit = isMe && friendsReady ? ` • ${myFriendCount()} friend${myFriendCount() === 1 ? "" : "s"}` : "";
-        const followBit = followsReady ? ` • ${followCountLabel(followerCountFor(p.id), "follower")}` : "";
-        return `<article class="collector-card">
-          <button type="button" class="collector-main" data-action="goto-profile" data-id="${p.id}" aria-label="View ${esc(p.display_name)}'s shelf">
-            ${avatarHtml(p, "lg")}
-            <span>
-              <span class="cname">${esc(p.display_name)} ${p.is_founder ? '<span class="founder-tag">FOUNDER</span>' : ""}</span>
-              <span class="chandle" style="display:block">@${esc(p.handle)}${p.city ? ` • ${esc(p.city)}` : ""}</span>
-              ${p.bio ? `<span class="cbio" style="display:block">${esc(p.bio)}</span>` : ""}
-              <span class="cmeta" style="display:block">${ct.books} books • ${ct.signed} signed${friendBit}${followBit} • Joined ${esc(joinedLabel(p.created_at))}</span>
-              ${milestoneBadgesHtml(ct)}
-            </span>
-          </button>
-          ${friendButtonHtml(p)}
-          ${followButtonHtml(p)}
-          ${messageButtonHtml(p)}
-        </article>`;
-      }).join("")}
-    </div>
-  </section>`;
-}
+/* ---------------- public profile ---------------- */
 function viewProfileHtml(collectorId) {
   const p = profileById(collectorId);
   if (!p) return `<section class="block"><p class="empty">That collector isn't here anymore.</p></section>`;
@@ -3125,7 +3065,6 @@ function render() {
     if (view.kind === "gallery") app.innerHTML = viewGalleryHtml();
     else if (view.kind === "market") app.innerHTML = viewMarketHtml();
     else if (view.kind === "trade") app.innerHTML = viewTradeHtml();
-    else if (view.kind === "collectors") app.innerHTML = viewCollectorsHtml();
     else if (view.kind === "profile") app.innerHTML = viewProfileHtml(view.collectorId);
     else if (view.kind === "shelf") app.innerHTML = viewShelfHtml();
     else if (view.kind === "radar") app.innerHTML = viewRadarHtml();

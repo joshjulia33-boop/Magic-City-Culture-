@@ -90,25 +90,25 @@ header.site {
   color: var(--text); margin-top: 4px; white-space: nowrap;
 }
 .header-actions { margin-left: auto; display: flex; align-items: center; gap: 0.5rem; flex: none; }
-/* Section tabs: a square bordered box around each word. Seven tabs:
+/* Section tabs: a square bordered box around each word. Six tabs:
    rows of two on phones, three per row from 560px up, one row of
-   seven on wide screens. Each label is measured on screen by app.js
+   six on wide screens. Each label is measured on screen by app.js
    and shrunk until it fits inside its box, and the box clips
    overflow — no word can clip, split mid-word, or spill. The
-   founder's nav carries an eighth tab (ADMIN, added by app.js only
-   for him); on wide screens his row fits all eight. */
+   founder's nav carries a seventh tab (ADMIN, added by app.js only
+   for him); on wide screens his row fits all seven. */
 nav.main-nav {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.375rem; padding-bottom: 0.6rem;
 }
 @media (min-width: 560px) { nav.main-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (min-width: 1024px) { nav.main-nav { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
-@media (min-width: 1024px) { nav.main-nav.has-admin { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
-/* Signed-in members get an eighth tab (MESSAGES, unhidden by app.js);
-   the founder's nav then carries nine. The wide row widens to match
+@media (min-width: 1024px) { nav.main-nav { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { nav.main-nav.has-admin { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+/* Signed-in members get a seventh tab (MESSAGES, unhidden by app.js);
+   the founder's nav then carries eight. The wide row widens to match
    so every label still fits its box. */
-@media (min-width: 1024px) { nav.main-nav.has-messages { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
-@media (min-width: 1024px) { nav.main-nav.has-admin.has-messages { grid-template-columns: repeat(9, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { nav.main-nav.has-messages { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { nav.main-nav.has-admin.has-messages { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
 .nav-btn[hidden] { display: none; }
 .nav-badge {
   display: inline-block; min-width: 1.05rem; margin-left: 0.3rem; padding: 0 0.28rem;
@@ -360,7 +360,7 @@ h2.view-title { font-family: var(--font-display); font-size: 24px; margin: 0; }
 .group-head .gmeta { font-size: 12px; font-weight: 700; color: var(--dim); }
 .founder-tag { font-size: 10px; font-weight: 800; letter-spacing: 0.08em; background: var(--orange); color: #000; padding: 0.12rem 0.45rem; border-radius: 3px; }
 
-/* collectors */
+/* collector cards (featured-member strip on the Gallery) */
 .collector-list { display: grid; gap: 0.75rem; margin-top: 1.25rem; }
 @media (min-width: 640px) { .collector-list { grid-template-columns: repeat(2, 1fr); } }
 .collector-card {
@@ -808,19 +808,6 @@ footer.site { border-top: 1px solid var(--border); padding: 1.5rem 0 2.5rem; col
   font-size: 19px; margin-top: 0.25rem; overflow-wrap: break-word;
 }
 .onthisday-detail { color: var(--dim); margin-top: 0.3rem; overflow-wrap: break-word; }
-.newest-strip { margin-top: 1.25rem; }
-.newest-strip .view-sub { overflow-wrap: break-word; }
-.newest-row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.7rem; }
-.newest-chip {
-  display: flex; align-items: center; gap: 0.6rem; text-align: left;
-  border: 1px solid var(--border); border-radius: 999px;
-  padding: 0.35rem 0.9rem 0.35rem 0.4rem;
-  background: var(--surface); color: var(--text); cursor: pointer; max-width: 100%;
-}
-.newest-chip .avatar { flex: none; }
-.newest-meta { display: flex; flex-direction: column; min-width: 0; }
-.newest-name { font-weight: 800; font-size: 14px; overflow-wrap: break-word; }
-.newest-sub { font-size: 12px; color: var(--dim); font-weight: 700; overflow-wrap: break-word; }
 .admin-row {
   display: flex; align-items: center; gap: 0.65rem; width: 100%; text-align: left;
   border: 1px solid var(--border); border-radius: 8px; padding: 0.4rem 0.55rem;
