@@ -15,6 +15,14 @@
   --accent-soft: #ff6ec7;
   --blue: #00d4ff;
   --orange: #ff8a00;
+  /* The convention design language's ink (the landing marquee's
+     hard edge) plus the legacy aliases a few older components were
+     written against — defined at last so the poll, On This Day,
+     notifications and stat bars render in the same system. */
+  --ink: #0d0b24;
+  --panel: var(--surface);
+  --line: var(--border);
+  --pink: var(--accent);
   --radius: 12px;
   --font-display: "Archivo Black", "Arial Black", system-ui, sans-serif;
   --font-sans: "Archivo", system-ui, sans-serif;
@@ -1455,3 +1463,224 @@ button.stage-card { cursor: pointer; }
 
 /* Floor-map scroll targets clear the sticky masthead. */
 #floor-map, #sec-featured, #sec-panel, #sec-exclusives, #sec-swag, #sec-fresh { scroll-margin-top: 6rem; }
+
+/* ---------- site-wide convention rollout (2026-12-12) ----------
+   The landing's design language — the Lovable prototype's marquee
+   system — carried across every other view, so the whole site
+   reads as one convention: hard ink edges (var(--ink)), hard
+   offset shadows, hanging-sign plaques for view and section
+   titles, announcement-tag chips on panels, and bordered-box
+   controls everywhere. Pure presentation: no markup, layout
+   mechanics, copy or behaviour changes, and nothing here animates
+   (so nothing new needs a reduced-motion guard). Where an older
+   rule already spoke this language (book cards, the heat / up &
+   coming boards, the grail frame) it is left exactly as it was. */
+
+/* The sticky masthead gets the marquee's hard bottom edge. */
+header.site { border-bottom: 2px solid var(--ink); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3); }
+
+/* Nav boxes: every tab carries the hard floor shadow, not just
+   the pressed one. */
+.nav-btn { box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35); }
+
+/* Buttons & controls: the pill keeps its shape and gains the
+   hard offset shadow the marquee button wears. */
+.btn { box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5); }
+.chip { border-width: 2px; }
+.chip[aria-pressed="true"] { box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45); }
+.tabs button { box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35); }
+.tabs button[aria-pressed="true"] { box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45); }
+.input { border-width: 2px; }
+.input:focus { border-color: var(--accent); box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.4); }
+/* The radar's two text boxes never took the .input class; dress
+   them in it here so Autograph Alley types in the same system. */
+#radar-artist, #radar-place {
+  border-radius: 8px; background: var(--bg);
+  border: 2px solid var(--border); padding: 0.55rem 0.75rem;
+  font-size: 15px; color: var(--text);
+}
+#radar-artist { width: 100%; }
+#radar-artist::placeholder, #radar-place::placeholder { color: var(--dimmer); }
+#radar-artist:focus, #radar-place:focus { outline: none; border-color: var(--accent); box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.4); }
+/* Fit fix the restyle exposed: the dressed-up place input's
+   intrinsic width plus the SET LOCATION button outgrew the
+   radar controls' single implicit grid column at 360px and
+   pushed the whole view 3px past the screen. The column is now
+   explicitly container-wide (the two-column split above 640px
+   is unchanged), so the flex row inside shrinks like it should. */
+.radar-controls { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .radar-controls { grid-template-columns: 1fr 1fr; } }
+
+/* View titles hang as the area's main sign: the same filled
+   plaque, ink edge, hard shadow and twin cables as the aisle
+   signs (.heat-title), scaled up for a view's name. */
+h2.view-title {
+  display: inline-block; position: relative; max-width: 100%;
+  margin-top: 0.6rem;
+  background: linear-gradient(180deg, var(--surface-alt), var(--surface));
+  border: 2px solid var(--ink); border-radius: 10px;
+  padding: 0.5rem 0.9rem;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
+}
+h2.view-title::before, h2.view-title::after {
+  content: ""; position: absolute; top: -0.62rem;
+  width: 2px; height: 0.62rem; background: var(--dimmer);
+}
+h2.view-title::before { left: 16%; }
+h2.view-title::after { right: 16%; }
+
+/* Section sub-titles (Admin, Market, Trade) and the smaller
+   in-flow headings wear the same plaque, one size down and
+   cable-free — they stack too densely to hang. */
+h3.sub-title, .comments-title, .follow-feed-title {
+  display: inline-block; max-width: 100%;
+  background: linear-gradient(180deg, var(--surface-alt), var(--surface));
+  border: 2px solid var(--ink); border-radius: 8px;
+  padding: 0.38rem 0.7rem;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
+}
+.follow-feed-title { margin: 0 0 0.6rem; }
+
+/* Panels: the site's one panel (.values-panel — My Badge's
+   numbers, barcode, friends & following, want list, stats,
+   notifications, payouts, the Dealers Room barcode-shirt panel,
+   the Contact page, counter-offers) gains the marquee frame and
+   an announcement-tag chip riding its top edge, exactly like the
+   Main Stage cards' tags. The extra top padding and the panels'
+   standing top margins leave the chip its room. */
+.values-panel {
+  position: relative;
+  border: 2px solid var(--ink);
+  background: linear-gradient(180deg, rgba(255, 46, 136, 0.05), rgba(255, 46, 136, 0) 42%), var(--surface);
+  padding: 1.5rem 1rem 1rem;
+}
+.values-panel .vp-tag {
+  position: absolute; top: -0.62rem; left: 0.9rem; z-index: 1;
+  max-width: calc(100% - 1.8rem);
+  margin: 0; padding: 0.16rem 0.5rem;
+  background: var(--blue); color: var(--ink);
+  border: 2px solid var(--ink); border-radius: 6px;
+  font-family: var(--font-display); font-size: 10px;
+  letter-spacing: 0.05em; line-height: 1.3;
+  overflow-wrap: break-word;
+}
+/* The shelf numbers inside their panel: each stat sits in a
+   rounded speech-bubble frame — ink edge, hard shadow — with the
+   number wrapped so a long amount always fits inside its bubble. */
+.values-grid > div {
+  min-width: 0;
+  background: var(--bg); border: 2px solid var(--border);
+  border-radius: 14px; padding: 0.55rem 0.3rem;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+}
+.values-grid .num { overflow-wrap: anywhere; }
+/* In-panel group labels (Friends / Following, the stat groups)
+   become small bordered chips. */
+.ff-group-title, .stat-group-title {
+  display: inline-block; max-width: 100%;
+  border: 1.5px solid var(--border); border-radius: 9999px;
+  background: var(--bg); padding: 0.18rem 0.6rem;
+}
+.stat-group-title { color: var(--blue); }
+/* The member's collection QR rides in its white card with the
+   badge card's hard pink shadow. */
+.qr-wrap { box-shadow: 6px 6px 0 var(--accent); }
+
+/* List rows across the site — friends, message inbox, deal
+   pickers, want list, admin rows and reports, offer sides, form
+   photo rows — move from hairlines to the hard system: a 2px
+   edge, a 10px corner and a short hard shadow. Fills stay as
+   they were, so a row inside a panel still reads against it. */
+.friend-item, .msg-row, .pick-row, .want-row, .admin-row,
+.report-row, .offer-side, .extra-photo-item {
+  border: 2px solid var(--border); border-radius: 10px;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+}
+.signer-suggest { border-width: 2px; }
+.extra-photos, .sell-trade {
+  border: 2px solid var(--border); border-radius: var(--radius);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+}
+.find-book { box-shadow: 0 4px 0 rgba(0, 0, 0, 0.4); }
+
+/* Exhibit Hall rooms that floated unboxed get their walls: the
+   Panel Room poll becomes a panel like the boards beside it,
+   and the On This Day card takes the hard edge and shadow. */
+.poll-panel {
+  border: 2px solid var(--ink); background: var(--surface);
+  border-radius: var(--radius); padding: 0.9rem 0.9rem 1rem;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.45);
+  margin-bottom: 1.1rem;
+}
+.poll-opt { border: 2px solid var(--border); background: var(--surface); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35); }
+.poll-opt.mine { border-color: var(--accent); }
+.onthisday-card {
+  border: 2px solid var(--border); border-left: 4px solid var(--blue);
+  background: var(--surface); box-shadow: 0 4px 0 rgba(0, 0, 0, 0.4);
+}
+.reads-card { box-shadow: 0 4px 0 rgba(0, 0, 0, 0.4); }
+.reads-cover { border-color: var(--ink); }
+
+/* Radar & the boards: cards and covers take the ink edge; the
+   alert strip and the carousel furniture take hard shadows;
+   the rank and date badges get ink outlines like the stage
+   chips. (A hot or selected radar card keeps its own border
+   colour — those rules outrank this one.) */
+.radar-card { border-color: var(--ink); }
+.radar-alerts { box-shadow: 0 4px 0 rgba(0, 0, 0, 0.4); }
+.heat-cover, .upc-cover { border-color: var(--ink); }
+.heat-arrow, .upc-arrow { border-color: var(--ink); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45); }
+.heat-badge, .upc-badge, .upc-date { border: 1.5px solid var(--ink); }
+
+/* The closed trading floor gets a row of marquee bulbs over
+   its notice, like the stage sign's. */
+.market-closed { border-color: var(--ink); }
+.market-closed::before {
+  content: ""; display: block; height: 8px; margin-bottom: 1.1rem;
+  background-image: radial-gradient(circle, #ffd9a3 2.4px, transparent 3px);
+  background-size: 24px 8px; background-repeat: repeat-x; background-position: center;
+  opacity: 0.8;
+}
+.notice { border-width: 2px; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.4); }
+
+/* People: avatars take the ink ring and a short hard shadow;
+   shelf and profile names take the floor-map title's pink drop;
+   the Artist Alley table line becomes a little bordered sign;
+   status pills and tags get ink outlines. */
+.avatar { border: 2px solid var(--ink); box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.4); }
+.shelf-head h2 { text-shadow: 2px 2px 0 rgba(255, 46, 136, 0.4); }
+.table-line {
+  display: inline-block;
+  border: 1.5px solid var(--blue); border-radius: 9999px;
+  background: rgba(0, 212, 255, 0.08); padding: 0.15rem 0.55rem;
+}
+.stat-chips span { border: 2px solid var(--border); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
+.founder-tag { border: 1.5px solid var(--ink); }
+.milestone-badge { box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.4); }
+.friend-state { border-width: 1.5px; }
+.order-status { border: 1.5px solid rgba(0, 0, 0, 0.55); }
+.group-head { border-bottom: 2px dashed var(--border); padding-bottom: 0.5rem; }
+.like-btn { border-width: 2px; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
+.center-note .big { text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5); }
+
+/* Modals (book detail, sign-in / join, profile and book forms,
+   confirmations): the badge card's frame — a 3px ink edge with
+   the hard pink shadow. */
+.modal { border: 3px solid var(--ink); box-shadow: 8px 8px 0 var(--accent); }
+.msg-font-chip { box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
+
+/* The footer pages' section heads get a pink spine, and the
+   footer itself is restyled to match: a hard top edge, a row of
+   marquee bulbs across it, and hard-edged link buttons. */
+.prose h3 { border-left: 4px solid var(--accent); padding-left: 0.55rem; }
+footer.site { border-top: 2px solid var(--ink); }
+footer.site::before {
+  content: ""; display: block; height: 8px; margin-bottom: 1.1rem;
+  background-image: radial-gradient(circle, #ffd9a3 2.4px, transparent 3px);
+  background-size: 24px 8px; background-repeat: repeat-x; background-position: center;
+  opacity: 0.7;
+}
+.footer-links button {
+  background: var(--surface-alt); border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
+}
