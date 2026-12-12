@@ -1129,16 +1129,10 @@ function viewGalleryHtml() {
   } else {
     gridHtml = `<div class="grid">${filtered.map(galleryCardHtml).join("")}</div>`;
   }
+  // The hero (logo + name + tagline) is no longer rendered here: it
+  // lives in index.html above the section tabs, and render() shows it
+  // only while the gallery is the current view.
   return `
-  <section class="hero">
-    <img class="hero-logo" src="${window.MCC_LOGO || ""}" alt="Magic City Culture — comic-cover logo: a caped hero on the beach looking across the water at the Miami skyline at sunset, palm trees and a dock, MAGIC CITY CULTURE in pink comic lettering" />
-    <div class="hero-text">
-      <p class="presents">MAGIC CITY CULTURE PRESENTS</p>
-      <h1 class="neon-text">THE COLLECTOR'S HUB</h1>
-      <p class="tagline">EVERY COLLECTOR. <span class="blue">ONE COMMUNITY.</span></p>
-      <p class="lede">A shared gallery for comic collectors — browse every shelf in the community, then join and put your own books up next to them.</p>
-    </div>
-  </section>
   ${featuredStripHtml()}
   ${grailOfWeekHtml()}
   ${wallOfGrailsHtml()}
@@ -3320,6 +3314,13 @@ async function onResetSubmit(e) {
 /* ---------------- render ---------------- */
 function render() {
   renderHeader();
+  // The landing hero lives in index.html above the section tabs and
+  // belongs to the Gallery view alone: show it only while the gallery
+  // renders. renderHeader() has already bounced any view the visitor
+  // can't be on (admin for non-founders, messages when signed out)
+  // back to the gallery, so this check sees the settled view.
+  const heroEl = $("#site-hero");
+  if (heroEl) heroEl.hidden = view.kind !== "gallery";
   const app = $("#app");
   try {
     if (view.kind === "gallery") app.innerHTML = viewGalleryHtml();

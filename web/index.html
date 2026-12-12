@@ -31,17 +31,37 @@
           </div>
           <div class="header-actions" id="header-actions"></div>
         </div>
-        <nav class="main-nav" aria-label="Community sections" id="main-nav">
-          <button type="button" class="nav-btn" data-view="gallery" aria-pressed="true">GALLERY</button>
-          <button type="button" class="nav-btn" data-view="market" aria-pressed="false">MARKET</button>
-          <button type="button" class="nav-btn" data-view="trade" aria-pressed="false">TRADE</button>
-          <button type="button" class="nav-btn" data-view="shelf" aria-pressed="false">MY SHELF</button>
-          <button type="button" class="nav-btn" data-view="radar" aria-pressed="false">RADAR</button>
-          <button type="button" class="nav-btn" data-view="shop" aria-pressed="false">SHOP</button>
-          <button type="button" class="nav-btn" data-view="messages" aria-pressed="false" hidden>MESSAGES<span class="nav-badge" id="msg-nav-badge" hidden>0</span></button>
-        </nav>
       </div>
     </header>
+
+    <!-- The landing hero — the big logo, the name and the tagline —
+         sits ABOVE the section tabs (Joshua's order, 2026-12-11). It
+         belongs to the Gallery view alone: app.js unhides it only while
+         the gallery renders and hides it on every other view, so the
+         tabs always come right after it. The logo image is filled in
+         from logo.js by app.js, same as the header badge. -->
+    <div class="wrap">
+      <section class="hero" id="site-hero" hidden>
+        <img class="hero-logo" data-mcc-logo alt="Magic City Culture — comic-cover logo: a caped hero on the beach looking across the water at the Miami skyline at sunset, palm trees and a dock, MAGIC CITY CULTURE in pink comic lettering" />
+        <div class="hero-text">
+          <p class="presents">MAGIC CITY CULTURE PRESENTS</p>
+          <h1 class="neon-text">THE COLLECTOR'S HUB</h1>
+          <p class="tagline">EVERY COLLECTOR. <span class="blue">ONE COMMUNITY.</span></p>
+          <p class="lede">A shared gallery for comic collectors — browse every shelf in the community, then join and put your own books up next to them.</p>
+        </div>
+      </section>
+    </div>
+    <div class="wrap">
+      <nav class="main-nav" aria-label="Community sections" id="main-nav">
+        <button type="button" class="nav-btn" data-view="gallery" aria-pressed="true">GALLERY</button>
+        <button type="button" class="nav-btn" data-view="market" aria-pressed="false">MARKET</button>
+        <button type="button" class="nav-btn" data-view="trade" aria-pressed="false">TRADE</button>
+        <button type="button" class="nav-btn" data-view="shelf" aria-pressed="false">MY SHELF</button>
+        <button type="button" class="nav-btn" data-view="radar" aria-pressed="false">RADAR</button>
+        <button type="button" class="nav-btn" data-view="shop" aria-pressed="false">SHOP</button>
+        <button type="button" class="nav-btn" data-view="messages" aria-pressed="false" hidden>MESSAGES<span class="nav-badge" id="msg-nav-badge" hidden>0</span></button>
+      </nav>
+    </div>
 
     <div class="wrap"><div id="notice-slot"></div></div>
     <main class="wrap" id="app" aria-live="polite">
