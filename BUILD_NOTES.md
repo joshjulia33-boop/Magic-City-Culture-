@@ -2960,3 +2960,87 @@ two media payloads moved.
   (no divergence from remote head `ed98f83f`). Media push commit
   `5e0932e7`; after the deploy the served files were verified
   byte-for-byte against local and the homepage returned 200.
+
+## The Pre-Show — the Founder's welcome as the entry experience (2026-12-12)
+
+Joshua's direction: the welcome video should be the first thing a
+visitor sees the moment they enter the site — "kinda like a comic
+would do it, kinda like a theme park ride intro." The greeting now
+opens as a pre-show before the floor.
+
+- **The overlay (`web/index.html` `#site-intro`, styles in
+  `web/styles.css`).** A full-screen fixed overlay (z-index 90,
+  near-black `#0B0B10`) holding one marquee card in the site's
+  design system: bulb rows top and bottom, a "🎬 THE PRE-SHOW"
+  kicker, the hanging-sign title "BEFORE YOU ENTER THE FLOOR…",
+  the line "The host of the Hub has a word for you.", the portrait
+  video frame, and an actions row. It ships `hidden` and inert —
+  if scripts fail it never renders, so it can never block the
+  floor.
+- **Autoplay reality, handled.** Browsers refuse autoplay with
+  sound, so the greeting autoplays MUTED (the shared payload is
+  loaded for the intro — the one exception to the hero panel's
+  tap-only rule). **🔊 TAP FOR SOUND** restarts it from the top
+  with sound and retires itself. **ENTER THE FLOOR ↓** (the hero's
+  own `.btn-marquee`) is visible from the first second, a plain ✕
+  sits in the corner, and Escape dismisses too — nobody is
+  trapped. When the greeting ends, the sub-line becomes "The
+  floor is yours, collector." and ENTER pulses as the screen's
+  hero (`.intro-enter-hero`). Dismissal fades the overlay out,
+  pauses the video and unlocks the page scroll (`body.intro-open`).
+- **Once per visit.** A `sessionStorage` flag (`mcc_intro_seen`)
+  is set the moment the pre-show opens: moving around the app or
+  refreshing within the visit never replays it; a fresh visit
+  (new session) gets it again, signed-in members included. No
+  permanent opt-out and no setting, per the brief. A
+  password-reset landing (`#…&type=recovery`) skips the pre-show
+  entirely — and doesn't burn the flag — so the reset form is
+  never stepped in front of.
+- **Failure is a door, not a wall.** If the payload script errors,
+  the video errors, or muted autoplay is refused, the poster stays
+  up with a play button and (for load failures) the plain note
+  "His welcome wouldn't load — but the floor is open."; ENTER
+  works throughout. Setup is wrapped so a throw anywhere in it
+  hides the overlay and frees the scroll.
+  `prefers-reduced-motion`: no autoplay and no payload download —
+  the poster still, a play button (which starts the greeting WITH
+  sound, with native controls), and ENTER; the fade and the ENTER
+  pulse are disabled in CSS.
+- **One payload, two doors (`web/app.js`).** The hero panel's
+  inline script injection became a shared promise-cached loader,
+  `ensureFounderVideo()` (resets on failure so a later tap can
+  retry); `playFounderVideo()` keeps its exact old behaviour on
+  top of it. Whichever door asks first injects `founder-video.js`;
+  the other reuses `window.MCC_FOUNDER_VIDEO` — no second copy is
+  shipped or downloaded. The hero's "A WORD FROM THE FOUNDER"
+  panel is otherwise untouched.
+- **Fit gate.** The frame is `width: min(100%, 19rem, 40svh)` at
+  the video's 4:5 (so at most 50svh tall), centred in a card
+  capped at 26rem; the overlay itself scrolls as a last resort.
+  Stack arithmetic from the shipped numbers fits every gate
+  viewport with room to spare (worst case 360×568: ~517px of
+  stack in a 568px viewport).
+- **Untouched:** the landing under the intro, every feature,
+  values privacy, the "The Founder" display override, and
+  `MCC_MARKET_OPEN` (still `false`; config.js not in this push).
+- **Verified (2026-12-12):** `node --check` passes on app.js. The
+  flow was exercised in a jsdom fixture harness against the REAL
+  index.html, the real founder.js payloads and the real app.js
+  region: 58/58 checks — first visit shows the intro and sets the
+  flag, poster is the portrait, muted autoplay from the shared
+  payload, ended-state makes ENTER the hero, dismiss pauses and
+  fades out, no replay in the same visit, payload injected exactly
+  once across intro + hero panel, TAP FOR SOUND unmutes and
+  restarts, payload-error path fails soft with ENTER working,
+  reduced-motion path never autoplays or downloads, recovery
+  landings skip, fresh sessions replay, plus the static wiring
+  checks and the fit arithmetic above. The pre-push diff against
+  remote head `65c0ec4a` showed exactly this change set (pure
+  additions in index.html/styles.css; in app.js only the loader
+  refactor, the Escape line, and additions). Code push commit
+  `b4754831`; after the deploy, the served index.html / app.js /
+  styles.css (and the untouched config.js) match local byte for
+  byte by SHA-256 and the homepage returns 200. Caveat, same as
+  prior changes: no live in-browser tap-through from this agent
+  context — the checks above are fixture- and arithmetic-based,
+  with the live byte-match confirming what actually shipped.
