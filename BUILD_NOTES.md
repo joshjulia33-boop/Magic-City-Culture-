@@ -1786,3 +1786,56 @@ only, no database step.
   GALLERY / MARKET / TRADE / MY SHELF / RADAR / SHOP, and the
   served `app.js` still carries the profile view, the
   `?collector=` deep link, Friends/Follow and the Shop.
+
+## Update — Friends & Following combined into one panel (2026-12-11)
+
+At the founder's request, the two separate My Shelf panels become
+one. Front-end only, no database step.
+
+- **One panel**: `friendsPanelHtml()` and `followingPanelHtml()` are
+  replaced by a single `friendsFollowingPanelHtml()` — one
+  `.values-panel` headed "FRIENDS & FOLLOWING" holding two labelled
+  groups: the Friends group (`friendsGroupHtml()`) and the Following
+  group (`followingGroupHtml()`), each introduced by a new
+  `.ff-group-title` heading with its count ("Friends — N friends",
+  "Following — N collectors followed"). The My Shelf view calls the
+  one panel where it used to call the two.
+- **Everything inside is unchanged**: incoming requests with
+  ACCEPT / DECLINE, sent requests with CANCEL, the friends list with
+  REMOVE (all still `friendRowHtml` rows), the following list with
+  UNFOLLOW (still `followRowHtml` rows), follower counts, both
+  empty states, and tapping a name still opens that collector's
+  shelf. The "NEW FROM PEOPLE YOU FOLLOW" feed still rides directly
+  underneath the panel (`followFeedHtml()`), exactly where it sat
+  under the old Following panel. The two systems still share no
+  state — friendships stay private request/accept rows, follows stay
+  public one-tap rows; only the layout merged. Each group keeps its
+  own "being switched on" note for while its table doesn't exist,
+  so a half-switched-on site now shows one panel with a note in the
+  affected group instead of a whole separate panel. One stale line
+  went with the merge: the Following note no longer says "it's
+  separate from Friends" (they share a panel now) and points at the
+  feed "right below".
+- **Styles**: one addition, `.ff-group-title` in `web/styles.css`
+  (uppercase group heading between the panel tag and the small
+  `.label` sub-headings, wrapping normally so it can't push the
+  page sideways). No styles were removed — both old panels used the
+  shared `.values-panel` / `.friend-list` / `.friend-item` rules,
+  which the combined panel still uses.
+- **Nothing else changed**: the pre-push diff against the remote
+  head (859570df) showed only the merge in `web/app.js` plus the
+  one new CSS rule. `MCC_MARKET_OPEN` untouched; the My Barcode
+  panel, Shop, shirt requests and Notifications untouched.
+- **Verified**: commit `c701fdf5`. Before the push, the merged
+  renderers were exercised in Node against mock state (the real
+  functions extracted from `app.js`): **33/33** — exactly one
+  values-panel in every state (populated, friends-off, follows-off,
+  both empty), both group headings and counts, every action
+  (friend-accept / friend-remove / follow-toggle / goto-profile)
+  present, the follow feed after the panel showing only followees'
+  books. After the deploy, the served `app.js` / `styles.css` on
+  magic-city-culture.vercel.app match the local files byte for
+  byte, the homepage serves HTTP 200, the served code carries the
+  combined panel and both groups with zero references to the old
+  panel functions, and the served `config.js` still serves
+  `MCC_MARKET_OPEN = false`.
