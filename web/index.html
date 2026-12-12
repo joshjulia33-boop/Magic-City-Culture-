@@ -20,14 +20,19 @@
   <body>
     <!-- THE PRE-SHOW (2026-12-12): The Founder's welcome video as the
          site's entry experience — a comic's opening panel, a theme
-         park ride pre-show. app.js (initIntro) unhides it on a fresh
-         visit only (a sessionStorage flag keeps it to once per
-         visit), autoplays it muted with a TAP FOR SOUND door, and
-         ENTER THE FLOOR dismisses it into the normal landing. It
-         ships hidden and inert: if scripts fail it never blocks the
+         park ride pre-show. POSTER-FIRST (Joshua's design call): the
+         intro opens on The Founder's portrait with a big play
+         button — no autoplay at all. The visitor's first tap on
+         ▶ HEAR THE FOUNDER'S WELCOME starts the greeting WITH full
+         sound, the way a pre-show starts when the doors close.
+         app.js (initIntro) unhides it on a fresh visit only (a
+         sessionStorage flag keeps it to once per visit), and ENTER
+         THE FLOOR dismisses it into the normal landing. It ships
+         hidden and inert: if scripts fail it never blocks the
          floor, and if the video fails the ENTER button still works.
          The video payload is the SAME founder-video.js the hero
-         panel below loads — shared, never a second copy. -->
+         panel below loads — shared, never a second copy, and not
+         downloaded until the tap. -->
     <div class="intro" id="site-intro" hidden role="dialog" aria-modal="true" aria-labelledby="intro-title">
       <button type="button" class="intro-close" data-action="intro-enter" aria-label="Skip the welcome and enter the floor">✕</button>
       <div class="intro-card">
@@ -36,15 +41,14 @@
         <h2 class="intro-title" id="intro-title">BEFORE YOU ENTER THE FLOOR…</h2>
         <p class="intro-sub">The host of the Hub has a word for you.</p>
         <div class="intro-frame">
-          <video id="intro-video" class="intro-video" data-intro-video muted playsinline preload="none" aria-label="The Founder's welcome — a 20-second greeting from the host of the Hub"></video>
-          <button type="button" class="intro-play" data-action="intro-play" hidden aria-label="Play The Founder's welcome video">
+          <video id="intro-video" class="intro-video" data-intro-video playsinline preload="none" aria-label="The Founder's welcome — a 20-second greeting from the host of the Hub"></video>
+          <button type="button" class="intro-play" data-action="intro-play" aria-label="Play The Founder's welcome video, with sound">
             <span class="founder-play-icon" aria-hidden="true">▶</span>
-            <span class="founder-play-label">PLAY HIS WELCOME</span>
+            <span class="founder-play-label">HEAR THE FOUNDER'S WELCOME</span>
           </button>
         </div>
         <p class="intro-note" data-intro-note hidden>His welcome wouldn't load — but the floor is open.</p>
         <div class="intro-actions">
-          <button type="button" class="intro-sound" data-action="intro-sound">🔊 TAP FOR SOUND</button>
           <button type="button" class="btn-marquee intro-enter" data-action="intro-enter">ENTER THE FLOOR ↓</button>
         </div>
         <div class="hero-bulbs" aria-hidden="true"></div>

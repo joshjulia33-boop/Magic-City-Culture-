@@ -6268,14 +6268,19 @@ function playFounderVideo() {
    The Founder's welcome as the first thing a visitor sees — the
    opening panel of the comic, a theme park ride pre-show
    (index.html #site-intro). Rules of the room:
+   - POSTER-FIRST (Joshua's design call, 2026-12-12, replacing the
+     muted-autoplay version shipped earlier the same day): the
+     pre-show opens on The Founder's portrait with the big
+     ▶ HEAR THE FOUNDER'S WELCOME button. NO autoplay at all, and
+     the payload isn't even downloaded until the tap — that first
+     tap is a sound-allowed gesture, so the greeting starts WITH
+     full sound, the way a pre-show starts when the doors close.
+     Reduced-motion visitors get exactly the same screen; there is
+     no motion until anyone asks for it.
    - Once per visit: a sessionStorage flag is set the moment the
      pre-show opens, so moving around the app or refreshing within
      the visit never replays it; a fresh visit (new session) gets
      it again, members included. No permanent opt-out, no settings.
-   - Browsers refuse autoplay with sound, so the greeting autoplays
-     MUTED; 🔊 TAP FOR SOUND restarts it from the top with sound.
-     If even muted autoplay is refused, the poster stays up with a
-     play button (the same door reduced-motion visitors get).
    - ENTER THE FLOOR is on screen from the first second and the ✕
      sits in the corner — nobody is trapped. When the greeting
      ends, ENTER pulses as the screen's hero.
@@ -6309,45 +6314,24 @@ function initIntro() {
     if (!v) return;
     markIntroSeen();
     introActive = true;
+    // Poster-first: the portrait fills the frame and the play
+    // button (static markup, already visible) is the only door to
+    // motion. Nothing loads and nothing plays until the tap.
     if (window.MCC_FOUNDER_PORTRAIT) v.poster = window.MCC_FOUNDER_PORTRAIT;
     overlay.hidden = false;
     document.body.classList.add("intro-open");
     const enterBtn = overlay.querySelector(".intro-enter");
-    const soundBtn = overlay.querySelector(".intro-sound");
     const playBtn = overlay.querySelector(".intro-play");
     const note = overlay.querySelector("[data-intro-note]");
-    try { if (enterBtn) enterBtn.focus({ preventScroll: true }); } catch { /* focus is a nicety, never a blocker */ }
+    try { if (playBtn) playBtn.focus({ preventScroll: true }); } catch { /* focus is a nicety, never a blocker */ }
 
-    const showPlayFallback = () => {
-      if (playBtn) playBtn.hidden = false;
-      if (soundBtn) soundBtn.hidden = true;
-    };
-    const failSoft = () => {
-      showPlayFallback();
-      if (note) note.hidden = false;
-    };
-    v.addEventListener("error", () => { if (introActive) failSoft(); });
+    v.addEventListener("error", () => { if (introActive && note) note.hidden = false; });
     v.addEventListener("ended", () => {
       overlay.classList.add("intro-ended");
-      if (soundBtn) soundBtn.hidden = true;
       const sub = overlay.querySelector(".intro-sub");
       if (sub) sub.textContent = "The floor is yours, collector.";
       if (enterBtn) enterBtn.classList.add("intro-enter-hero");
     });
-
-    if (introReducedMotion()) {
-      // No motion uninvited: the poster still, a play button, and
-      // the door. Tapping play starts the greeting WITH sound.
-      showPlayFallback();
-      return;
-    }
-    ensureFounderVideo().then(() => {
-      if (!introActive) return;
-      if (window.MCC_FOUNDER_VIDEO && !v.getAttribute("src")) v.src = window.MCC_FOUNDER_VIDEO;
-      v.muted = true;
-      const p = v.play();
-      if (p && p.catch) p.catch(showPlayFallback);
-    }).catch(() => { if (introActive) failSoft(); });
   } catch {
     // The pre-show must never stand between a visitor and the floor.
     introActive = false;
@@ -6370,35 +6354,16 @@ function dismissIntro() {
   }, introReducedMotion() ? 40 : 380);
 }
 
-/* 🔊 TAP FOR SOUND: the deliberate gesture that lets the greeting
-   restart from the top WITH sound. */
-function introSoundOn() {
-  const overlay = document.getElementById("site-intro");
-  const v = document.getElementById("intro-video");
-  if (!overlay || !v) return;
-  const soundBtn = overlay.querySelector(".intro-sound");
-  if (soundBtn) soundBtn.hidden = true;
-  ensureFounderVideo().then(() => {
-    if (window.MCC_FOUNDER_VIDEO && !v.getAttribute("src")) v.src = window.MCC_FOUNDER_VIDEO;
-    v.muted = false;
-    try { v.currentTime = 0; } catch { /* a stream that refuses the seek still plays */ }
-    const p = v.play();
-    if (p && p.catch) p.catch(() => {});
-  }).catch(() => {
-    const note = overlay.querySelector("[data-intro-note]");
-    if (note) note.hidden = false;
-  });
-}
-
-/* The play door (reduced motion, or autoplay refused): a tap is a
-   sound-allowed gesture, so the greeting starts WITH sound and
-   gains its native controls. */
+/* The one door to motion: ▶ HEAR THE FOUNDER'S WELCOME. The tap
+   is a sound-allowed gesture, so the greeting — loaded on this
+   tap, never before — starts WITH full sound and gains its
+   native controls. A failed load leaves the portrait, the note,
+   and ENTER exactly where they were. */
 function introPlay() {
   const overlay = document.getElementById("site-intro");
   const v = document.getElementById("intro-video");
   if (!overlay || !v) return;
   const playBtn = overlay.querySelector(".intro-play");
-  const soundBtn = overlay.querySelector(".intro-sound");
   ensureFounderVideo().then(() => {
     if (window.MCC_FOUNDER_VIDEO && !v.getAttribute("src")) v.src = window.MCC_FOUNDER_VIDEO;
     v.muted = false;
@@ -6406,7 +6371,6 @@ function introPlay() {
     const p = v.play();
     if (p && p.catch) p.catch(() => {});
     if (playBtn) playBtn.hidden = true;
-    if (soundBtn) soundBtn.hidden = true;
   }).catch(() => {
     const note = overlay.querySelector("[data-intro-note]");
     if (note) note.hidden = false;
@@ -6428,7 +6392,6 @@ document.addEventListener("click", (e) => {
     case "enter-floor": scrollToSel("#floor-map"); break;
     case "play-founder-video": playFounderVideo(); break;
     case "intro-enter": dismissIntro(); break;
-    case "intro-sound": introSoundOn(); break;
     case "intro-play": introPlay(); break;
     case "floor-nav": floorNav(el.dataset.target); break;
     case "goto-page": closeModal(); setView({ kind: el.dataset.page }); break;
