@@ -2378,3 +2378,104 @@ to have.
   / `config.js` matched the live served files byte for byte;
   `web/styles.css` was the only diff. Code push: commit
   `da1f1fc0` (`web/styles.css`).
+
+## Update — THE KEY VAULT (2026-12-12)
+
+Joshua's direction: mirror the FUNCTION of Key Collector Comics
+(key-issue database, categories, search, keys-in-your-collection,
+want list) with 100% original data, wording and design in the
+site's comic-con style — "function as clean as theirs" — with the
+KEY NOTES (what's in the issue) as the centrepiece. Legal/data
+discipline, held throughout: facts only (issue, year, publisher,
+first appearances and issue contents are public facts); every
+description and note written in this site's own words; no Key
+Collector text, layout, branding or data, and no scraping of
+keycollector.com (its pages were never fetched); NO prices
+anywhere — no Low/Mid/High bands, no invented values (the book
+detail's existing estimator flow is untouched); covers only when
+verifiably the exact issue — a spot check of MyComicShop search
+showed it conflates the 1962 and 2004 Amazing Fantasy #15, so
+every entry ships `coverUrl: null` and wears the site's styled
+placeholder tile, exactly like a member book with no photo yet.
+
+- **Data (`web/keys.js`, new)**: `window.MCC_KEYS`, the same
+  static-file pattern as heat.js / upcoming.js. **50 entries** —
+  Golden 8, Silver 15, Bronze 11, Modern 16 (era derived from the
+  year in app.js: ≤1955 / ≤1969 / ≤1984 / later). Types: 39 First
+  Appearances, 4 Major Events, 3 Origins, 2 Iconic Covers, 2 First
+  Solo Titles. Each entry: id, title, issue, year, publisher,
+  type, characters, a one-line `desc` in our words, and
+  **`keyNotes` — 1–3 short factual notes about what's IN the
+  issue** (first appearances, introductions, origins told, major
+  events), also our words. Validated programmatically: all fields
+  present, notes 1–3 per entry, ids unique, all coverUrls null.
+- **The vault view (`view.kind === "vault"`)**: search box
+  (title + character + issue), category chips — All Keys / First
+  Appearances / Origins / Iconic Covers / First Solo Titles /
+  Major Events / Golden / Silver / Bronze / Modern — and a tidy
+  `.grid` of key cards (placeholder tile, title, year + era, type
+  chip in its own colour, and "🗝️ YOU OWN THIS KEY" for members
+  whose shelf matches). The header is a hanging-sign
+  `.heat-title` ("🗝️ THE KEY VAULT") with a gold-edged entry
+  section (`.vault-entry`) on the Exhibit Hall under the Wall of
+  Grails. **No ninth nav tab**: reached from a new ninth floor-map
+  card (THE KEY VAULT → `setView({kind:"vault"})`) and the Exhibit
+  Hall entry sign; a "← BACK TO THE EXHIBIT HALL" button returns.
+- **Key detail (`renderKeyModal`)**: the site's book-detail modal
+  shape — tile, Publisher / Year / Era / Key type / Featuring
+  facts, our description, the key-notes panel, and the member
+  state: visitors get the join pitch; a signed-in user without a
+  profile gets the create-profile path; a member who owns a match
+  gets a gold "🗝️ YOU OWN THIS KEY" banner + VIEW MY COPY (opens
+  their own book's detail); a member already hunting it sees
+  "Already on your Want List"; otherwise a **WANT IT** button.
+- **WANT IT reuses the Want List exactly**: it inserts a normal
+  `comics` row with `status: "wishlist"` (same row Add a Book
+  makes), so the My Badge Want List panel, its member-match notes
+  and the want-list Notifications all pick it up with no new
+  plumbing and no database step. Guards: already-owned and
+  already-wanted keys say so instead of double-filing.
+- **KEY NOTES beyond the vault (Joshua's added requirement)**:
+  `keyNotesSectionHtml()` rides `renderDetailModal` at the TOP of
+  the detail meta — any book (gallery, shelf, listing) whose
+  normalised title + issue matches a vault entry shows the
+  gold-framed **"🗝️ WHAT'S IN THIS BOOK"** panel: KEY ISSUE
+  badge, key-type chip, year + era, the entry's notes, and a
+  "SEE IT IN THE KEY VAULT →" button. Matching books also wear a
+  small white-on-ink **🗝️ KEY badge** on every card via
+  `badgesHtml` (gallery, shelves, profiles, market picks).
+  Matching reuses the Want List's own normalisers
+  (`wantTitleKey` / `wantIssueKey`); ownership checks run only
+  against the signed-in member's own `myComics`, for their own
+  eyes — the public badge reveals only the public fact that the
+  book is a key issue, never a value. Known ambiguity, accepted:
+  title + issue can't tell apart same-title/same-issue reboots
+  (both X-Men #1s are themselves vault keys; a 2011 Batman #1
+  would badge as the 1940 key) — books carry no year field to
+  disambiguate with.
+- **Untouched**: every other view/feature, tab labels and order,
+  `MCC_MARKET_OPEN` still `false`, values privacy. Files changed:
+  `web/keys.js` (new), `web/index.html` (one script tag),
+  `web/app.js`, `web/styles.css` (one appended vault section +
+  the floor-map comment's card count), this file.
+- **Verified locally (2026-12-12)**: `node --check` passes on
+  app.js and keys.js. Headless Chrome gate against a stubbed
+  backend (visitor + member fixtures: a member who owns New
+  Mutants #98, wants Incredible Hulk #181, and browses Fernando's
+  NM98, the founder's ASM #300 grail and a non-key Capes #13) at
+  360 / 375 / 390 / 414 / 430px — **visitor 151/151, member
+  148/148 checks**: vault opens from the floor map with all 50
+  keys, search "Wolverine" narrows to exactly 2, the Golden Age
+  chip to exactly 8, key modals show 3 notes and no price bands,
+  the member's owned/wanted/want-it flows all land (want files,
+  notice shows, modal flips to "Already on your Want List"),
+  gallery + book-detail surfaces show the KEY badge and the
+  WHAT'S IN THIS BOOK panel (3 notes) while the non-key book
+  shows neither — and at every width: no document overflow, no
+  element spill, no clipped text in vault/nav/card components.
+  Screenshots at 390px (vault view, vault detail, book detail)
+  read visually: the hanging-sign title, chips, tiles and the
+  gold key-notes panel all sit inside their boxes. (One harness
+  false positive was identified and excluded: the site's sr-only
+  search labels sit at left:-9999px by design, the gallery's own
+  included.)
