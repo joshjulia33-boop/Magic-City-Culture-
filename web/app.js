@@ -525,7 +525,7 @@ async function loadBookSocial() {
 // Follows load with the public data too (counts are public — see
 // ../supabase/add-follows.sql) and never break it: until that SQL
 // runs, the follows table doesn't exist and the follow buttons,
-// counts and the Following panel simply stay out of the way.
+// counts and the Following group simply stay out of the way.
 async function loadFollows() {
   const { data, error } = await sb.from("follows").select("*").limit(5000);
   if (error) { followsReady = false; allFollows = []; }
@@ -1747,19 +1747,23 @@ function friendRowHtml(f, otherId, actionsHtml) {
     <span class="row-actions" style="margin-top:0">${actionsHtml}</span>
   </div>`;
 }
-function friendsPanelHtml(p) {
+// Friends and Following live in ONE combined My Shelf panel (see
+// friendsFollowingPanelHtml below): two labelled groups in a single
+// values-panel — the Friends group here, the Following group further
+// down (followingGroupHtml). The two systems still share no state:
+// friendships are private request/accept rows, follows are public
+// one-tap rows. Each group keeps its own "being switched on" note
+// for while its table doesn't exist yet.
+function friendsGroupHtml(p) {
   if (!friendsReady) {
-    return `<div class="values-panel">
-      <p class="vp-tag">FRIENDS</p>
-      <p class="vp-note" style="margin-top:.4rem">Friends are being switched on — check back shortly.</p>
-    </div>`;
+    return `<p class="ff-group-title" style="margin-top:.7rem">Friends</p>
+    <p class="vp-note" style="margin-top:.4rem">Friends are being switched on — check back shortly.</p>`;
   }
   const incoming = myFriendships.filter((f) => f.status === "pending" && f.addressee_id === p.id);
   const outgoing = myFriendships.filter((f) => f.status === "pending" && f.requester_id === p.id);
   const friends = myFriendships.filter((f) => f.status === "accepted");
   const otherIdOf = (f) => (f.requester_id === p.id ? f.addressee_id : f.requester_id);
-  return `<div class="values-panel">
-    <p class="vp-tag">FRIENDS — ${friends.length} FRIEND${friends.length === 1 ? "" : "S"}</p>
+  return `<p class="ff-group-title" style="margin-top:.7rem">Friends — ${friends.length} friend${friends.length === 1 ? "" : "s"}</p>
     <p class="vp-note" style="margin-top:.4rem">Add fellow collectors as friends from their profile page. Only you and each friend can see that you're friends — there's no public friend list.</p>
     ${incoming.length ? `<p class="label" style="margin-top:.9rem">Requests for you</p>
       <div class="friend-list">${incoming.map((f) => friendRowHtml(f, otherIdOf(f),
@@ -1770,8 +1774,18 @@ function friendsPanelHtml(p) {
     ${friends.length ? `<p class="label" style="margin-top:.9rem">Your friends</p>
       <div class="friend-list">${friends.map((f) => friendRowHtml(f, otherIdOf(f),
         `<span class="friend-state ok">FRIENDS ✓</span><button type="button" class="btn btn-ghost btn-sm" data-action="friend-remove" data-id="${f.id}">REMOVE</button>`)).join("")}</div>`
-      : `<p class="vp-note" style="margin-top:.6rem">No friends yet — tap ADD FRIEND on any collector to send your first request.</p>`}
-  </div>`;
+      : `<p class="vp-note" style="margin-top:.6rem">No friends yet — tap ADD FRIEND on any collector to send your first request.</p>`}`;
+}
+// The one combined My Shelf panel: the Friends group and the
+// Following group under a single heading, with the follow feed
+// (newest books from people you follow) riding underneath it.
+function friendsFollowingPanelHtml(p) {
+  return `<div class="values-panel">
+    <p class="vp-tag">FRIENDS &amp; FOLLOWING</p>
+    ${friendsGroupHtml(p)}
+    ${followingGroupHtml(p)}
+  </div>
+  ${followFeedHtml(p)}`;
 }
 async function sendFriendRequest(collectorId) {
   if (!user) { openAuth("join"); return; }
@@ -1905,33 +1919,39 @@ function followRowHtml(otherId) {
     <span class="row-actions" style="margin-top:0"><span class="friend-state ok">FOLLOWING ✓</span><button type="button" class="btn btn-ghost btn-sm" data-action="follow-toggle" data-id="${o.id}">UNFOLLOW</button></span>
   </div>`;
 }
-// The My Shelf panel: who you follow (with unfollow), your follower
-// count, and — underneath — the newest books from the people you
-// follow, rendered as the site's standard book cards. The gallery
-// rows are already newest-first, so the feed is a filtered slice.
-function followingPanelHtml(p) {
+// The Following group of the combined Friends & Following panel:
+// who you follow (with unfollow) and your follower count. The feed
+// of newest books from the people you follow rides underneath the
+// panel (followFeedHtml) — rendered as the site's standard book
+// cards; the gallery rows are already newest-first, so the feed is
+// a filtered slice.
+function followingGroupHtml(p) {
   if (!followsReady) {
-    return `<div class="values-panel">
-      <p class="vp-tag">FOLLOWING</p>
-      <p class="vp-note" style="margin-top:.4rem">Following is being switched on — check back shortly.</p>
-    </div>`;
+    return `<p class="ff-group-title" style="margin-top:1.1rem">Following</p>
+    <p class="vp-note" style="margin-top:.4rem">Following is being switched on — check back shortly.</p>`;
   }
-  const following = allFollows
+  const following = myFollowing(p);
+  const followers = followerCountFor(p.id);
+  return `<p class="ff-group-title" style="margin-top:1.1rem">Following — ${followCountLabel(following.length, "collector")} followed</p>
+    <p class="vp-note" style="margin-top:.4rem">${followCountLabel(followers, "collector")} follow${followers === 1 ? "s" : ""} you. Following is one tap — no request, no waiting — tap FOLLOW on any collector and their newest books show up right below.</p>
+    ${following.length ? `<div class="friend-list">${following.map((f) => followRowHtml(f.followee_id)).join("")}</div>`
+      : `<p class="vp-note" style="margin-top:.6rem">You don't follow anyone yet — tap FOLLOW on any collector to see their newest books here.</p>`}`;
+}
+function myFollowing(p) {
+  return allFollows
     .filter((f) => f.follower_id === p.id)
     .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-  const followers = followerCountFor(p.id);
+}
+function followFeedHtml(p) {
+  if (!followsReady) return "";
+  const following = myFollowing(p);
+  if (!following.length) return "";
   const followeeIds = new Set(following.map((f) => f.followee_id));
   const fresh = gallery.filter((c) => followeeIds.has(c.collector_id)).slice(0, 12);
-  return `<div class="values-panel">
-    <p class="vp-tag">FOLLOWING — ${followCountLabel(following.length, "COLLECTOR").toUpperCase()} FOLLOWED</p>
-    <p class="vp-note" style="margin-top:.4rem">${followCountLabel(followers, "collector")} follow${followers === 1 ? "s" : ""} you. Following is one tap — no request, no waiting — and it's separate from Friends: tap FOLLOW on any collector and their newest books show up right here.</p>
-    ${following.length ? `<div class="friend-list">${following.map((f) => followRowHtml(f.followee_id)).join("")}</div>`
-      : `<p class="vp-note" style="margin-top:.6rem">You don't follow anyone yet — tap FOLLOW on any collector to see their newest books here.</p>`}
-  </div>
-  ${following.length ? `<section class="follow-feed">
+  return `<section class="follow-feed">
     <h3 class="follow-feed-title">NEW FROM PEOPLE YOU FOLLOW</h3>
     ${fresh.length ? `<div class="grid">${fresh.map(galleryCardHtml).join("")}</div>` : `<p class="empty">No new books from the people you follow yet — their latest adds will land here.</p>`}
-  </section>` : ""}`;
+  </section>`;
 }
 
 /* ---------------- message bubble styles ----------------
@@ -2751,8 +2771,7 @@ function viewShelfHtml() {
     ${wantListPanelHtml()}
     ${myStatsPanelHtml()}
     ${MARKET_OPEN ? payoutsPanelHtml(p) : ""}
-    ${friendsPanelHtml(p)}
-    ${followingPanelHtml(p)}
+    ${friendsFollowingPanelHtml(p)}
     ${invitePanelHtml(p)}
     ${barcodePanelHtml(p)}
     ${myComics.length ? `

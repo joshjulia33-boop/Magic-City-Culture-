@@ -396,6 +396,17 @@ h2.view-title { font-family: var(--font-display); font-size: 24px; margin: 0; }
   background: none; border: none; padding: 0; text-decoration: underline dotted; text-underline-offset: 2px; }
 .friend-item .fr-handle { font-size: 12px; font-weight: 700; color: var(--dim); }
 
+/* friends & following: group headings inside the one combined
+   My Shelf panel (FRIENDS & FOLLOWING) — louder than the panel's
+   small .label sub-headings, quieter than the panel's own tag.
+   The heading text wraps normally, so it cannot push the page
+   sideways at phone widths. */
+.ff-group-title {
+  font-size: 12px; font-weight: 800; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--text); margin: 0;
+  overflow-wrap: break-word;
+}
+
 /* follow a collector: the shelf feed of newest books from followed
    members. It reuses the standard book-card grid, so it inherits the
    grid's own phone fit — the title wraps normally and nothing here
