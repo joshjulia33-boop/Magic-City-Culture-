@@ -1582,6 +1582,12 @@ h3.sub-title, .comments-title, .follow-feed-title {
   border: 1.5px solid var(--blue); border-radius: 9999px;
   background: rgba(0, 212, 255, 0.08); padding: 0.15rem 0.55rem;
 }
+/* The Founder's mystery line — one quiet line under his Artist Alley
+   table sign on his public shelf, and nowhere else (2026-12-12). */
+.founder-mystery {
+  margin: 0.5rem 0 0; font-size: 12px; font-style: italic;
+  letter-spacing: 0.14em; color: #b9b3e8;
+}
 .stat-chips span { border: 2px solid var(--border); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
 .founder-tag { border: 1.5px solid var(--ink); }
 .milestone-badge { box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.4); }

@@ -251,6 +251,34 @@ let busy = false;
 
 const profileById = (id) => profiles.find((p) => p.id === id) || null;
 
+/* ---------------- the founder's public name ----------------
+   Joshua's call (2026-12-12): the founder is the mystery of the
+   site — wherever his display name would show, to anyone, it reads
+   "The Founder" instead. This is a DISPLAY-layer override only,
+   keyed on the is_founder flag that already rides collector
+   profiles and book rows (collector_is_founder): stored profile
+   data is never rewritten, his @handle and his ?collector= links
+   keep working exactly as before, and every surface that renders a
+   name through these helpers — the Exhibit Hall, shelves, comments,
+   messages, notifications, Admin and his own My Badge included —
+   agrees. Other members' names are untouched. */
+const FOUNDER_NAME = "The Founder";
+function shownName(p) {
+  if (!p) return null;
+  return p.is_founder ? FOUNDER_NAME : p.display_name;
+}
+function shownOwnerName(c) {
+  if (!c) return null;
+  if (c.collector_is_founder) return FOUNDER_NAME;
+  const p = c.collector_id ? profileById(c.collector_id) : null;
+  return p && p.is_founder ? FOUNDER_NAME : c.collector_name;
+}
+function shownSellerName(l) {
+  if (!l) return null;
+  const p = l.seller_id ? profileById(l.seller_id) : null;
+  return p ? shownName(p) : l.seller_name;
+}
+
 /* ---------------- milestone badges ----------------
    Earned-only badges computed from a member's PUBLIC counts — the
    same gallery-derived counts the collector cards and profiles
@@ -314,7 +342,7 @@ function collectorFromUrl() {
 
 /* ---------------- shared fragments ---------------- */
 function avatarHtml(p, size = "md") {
-  const initial = (p.display_name || "?").trim()[0]?.toUpperCase() || "?";
+  const initial = (shownName(p) || "?").trim()[0]?.toUpperCase() || "?";
   // A member with a profile photo (see ../supabase/add-avatar.sql)
   // shows it in place of the initial — the photo covers the circle,
   // and if it ever fails to load it removes itself and the initial
@@ -427,10 +455,10 @@ async function toggleLike(comicId) {
 }
 function galleryCardHtml(c) {
   return `<article class="card">
-    <button type="button" class="cover-btn" data-action="open-detail" data-id="${c.id}" aria-label="View ${esc(c.title)} ${esc(c.issue)} from ${esc(c.collector_name)}'s shelf">${coverHtml(c)}</button>
+    <button type="button" class="cover-btn" data-action="open-detail" data-id="${c.id}" aria-label="View ${esc(c.title)} ${esc(c.issue)} from ${esc(shownOwnerName(c))}'s shelf">${coverHtml(c)}</button>
     <div class="card-body">
       <p class="title">${esc(c.title)} ${esc(c.issue)}</p>
-      <button type="button" class="owner-link" data-action="goto-profile" data-id="${c.collector_id}">${esc(c.collector_name)}</button>
+      <button type="button" class="owner-link" data-action="goto-profile" data-id="${c.collector_id}">${esc(shownOwnerName(c))}</button>
       ${c.current_value_cents != null ? `<p class="worth">Worth ${esc(money(c.current_value_cents))}</p>` : ""}
       ${MARKET_OPEN && c.status === "for_sale" && c.asking_price_cents != null ? `<p class="forsale">FOR SALE — ${esc(money(c.asking_price_cents))}</p>` : ""}
       ${c.status === "sold" ? `<p class="sold-tag">SOLD</p>` : ""}
@@ -820,6 +848,7 @@ function filteredGallery() {
       (c.variant || "").toLowerCase().includes(q) ||
       (c.publisher || "").toLowerCase().includes(q) ||
       (c.collector_name || "").toLowerCase().includes(q) ||
+      (shownOwnerName(c) || "").toLowerCase().includes(q) ||
       (c.collector_handle || "").toLowerCase().includes(q)
     );
   });
@@ -834,10 +863,10 @@ function featuredMemberCardHtml(p) {
   const books = gallery.filter((c) => c.collector_id === p.id);
   const signed = books.filter((c) => c.is_signed).length;
   return `<article class="collector-card">
-    <button type="button" class="collector-main" data-action="goto-profile" data-id="${p.id}" aria-label="View ${esc(p.display_name)}'s shelf">
+    <button type="button" class="collector-main" data-action="goto-profile" data-id="${p.id}" aria-label="View ${esc(shownName(p))}'s shelf">
       ${avatarHtml(p, "lg")}
       <span>
-        <span class="cname">${esc(p.display_name)} ${p.is_founder ? '<span class="founder-tag">FOUNDER</span>' : ""}</span>
+        <span class="cname">${esc(shownName(p))}</span>
         <span class="chandle" style="display:block">@${esc(p.handle)}${p.city ? ` • ${esc(p.city)}` : ""}</span>
         ${p.bio ? `<span class="cbio" style="display:block">${esc(p.bio)}</span>` : ""}
         <span class="cmeta" style="display:block">${books.length} books • ${signed} signed${followsReady ? ` • ${followCountLabel(followerCountFor(p.id), "follower")}` : ""} • Joined ${esc(joinedLabel(p.created_at))}</span>
@@ -853,7 +882,7 @@ function featuredStripHtml() {
   const members = profiles.filter((p) => p.is_featured);
   if (!books.length && !members.length) return "";
   return `<section class="featured-strip" id="sec-featured">
-    <h2 class="heat-title">⭐ FOUNDER'S PICKS</h2>
+    <h2 class="heat-title">⭐ THE FOUNDER'S PICKS</h2>
     ${books.length ? `<div class="grid">${books.map(galleryCardHtml).join("")}</div>` : ""}
     ${members.length ? `<div class="collector-list">${members.map(featuredMemberCardHtml).join("")}</div>` : ""}
   </section>`;
@@ -916,7 +945,7 @@ function grailOfWeekHtml() {
   const owner = profileById(pick.collector_id);
   return `<section class="grail-week">
     <h2 class="heat-title">🏆 GRAIL OF THE WEEK</h2>
-    <p class="view-sub">One member's grail in the spotlight — a new one takes over every week.${owner ? ` This week it's <strong>${esc(owner.display_name)}</strong>'s grail.` : ""}</p>
+    <p class="view-sub">One member's grail in the spotlight — a new one takes over every week.${owner ? ` This week it's <strong>${esc(shownName(owner))}</strong>'s grail.` : ""}</p>
     <div class="grid grail-week-grid">${galleryCardHtml(pick)}</div>
   </section>`;
 }
@@ -1141,9 +1170,9 @@ function mainStageHtml() {
   const grail = grailOfWeekPick();
   if (grail) {
     const owner = profileById(grail.collector_id);
-    cards.push(`<button type="button" class="stage-card" data-action="open-detail" data-id="${grail.id}" aria-label="Grail of the Week: ${esc(grail.title)} ${esc(grail.issue)}${owner ? `, ${esc(owner.display_name)}'s grail` : ""}">
+    cards.push(`<button type="button" class="stage-card" data-action="open-detail" data-id="${grail.id}" aria-label="Grail of the Week: ${esc(grail.title)} ${esc(grail.issue)}${owner ? `, ${esc(shownName(owner))}'s grail` : ""}">
       <span class="stage-tag gold">🏆 GRAIL OF THE WEEK</span>
-      <span class="stage-main">${stageThumbHtml(grail.cover_url, grail.title, grail.issue)}<span class="stage-text"><span class="stage-name">${esc(grail.title)} ${esc(grail.issue)}</span><span class="stage-sub">${owner ? `${esc(owner.display_name)}'s grail — in the spotlight all week` : "One member's grail — in the spotlight all week"}</span></span></span>
+      <span class="stage-main">${stageThumbHtml(grail.cover_url, grail.title, grail.issue)}<span class="stage-text"><span class="stage-name">${esc(grail.title)} ${esc(grail.issue)}</span><span class="stage-sub">${owner ? `${esc(shownName(owner))}'s grail — in the spotlight all week` : "One member's grail — in the spotlight all week"}</span></span></span>
     </button>`);
   }
   const hot = heatItems()[0];
@@ -1321,7 +1350,7 @@ function viewGalleryHtml() {
     gridHtml = [...byCollector.entries()].map(([cid, books]) => {
       const p = profileById(cid);
       const head = p ? `<div class="group-head">${avatarHtml(p)}
-          <div><span class="gname">${esc(p.display_name)}</span> ${p.is_founder ? '<span class="founder-tag">FOUNDER</span>' : ""}
+          <div><span class="gname">${esc(shownName(p))}</span>
           <div class="gmeta">@${esc(p.handle)} • ${books.length} book${books.length === 1 ? "" : "s"}</div></div>
           <button type="button" class="btn btn-ghost btn-sm" data-action="goto-profile" data-id="${cid}">VIEW SHELF</button>
         </div>` : "";
@@ -1379,14 +1408,14 @@ function orderCardHtml(o, mine) {
   } else if (!buying && o.status === "received") {
     action = `<button type="button" class="btn btn-pink btn-sm" data-action="complete-order" data-id="${o.id}">MARK COMPLETE</button>`;
   } else if (buying && o.status === "paid") {
-    action = `<span class="o-meta">Paid — waiting for ${esc(other ? other.display_name : "the seller")} to ship or hand off.</span>`;
+    action = `<span class="o-meta">Paid — waiting for ${esc(other ? shownName(other) : "the seller")} to ship or hand off.</span>`;
   } else if (buying && o.status === "placed") {
-    action = `<span class="o-meta">Order placed — arrange payment with ${esc(other ? other.display_name : "the seller")}.</span>`;
+    action = `<span class="o-meta">Order placed — arrange payment with ${esc(other ? shownName(other) : "the seller")}.</span>`;
   }
   return `<div class="order-card">
     <div class="o-main">
       <p class="o-title">${esc(title)}</p>
-      <p class="o-meta">${buying ? "Seller" : "Buyer"}: ${esc(other ? other.display_name : "—")} • ${esc(money(o.price_cents))} • Ordered ${esc(orderDateLabel(o.created_at))}
+      <p class="o-meta">${buying ? "Seller" : "Buyer"}: ${esc(other ? shownName(other) : "—")} • ${esc(money(o.price_cents))} • Ordered ${esc(orderDateLabel(o.created_at))}
       ${paidByCard ? ` • Paid by card` : ""}
       ${!buying && o.platform_fee_cents > 0 ? ` • Site fee (5%): ${esc(money(o.platform_fee_cents))}` : ""}
       ${o.status === "completed" && o.completed_at ? ` • Completed ${esc(orderDateLabel(o.completed_at))}` : ""}</p>
@@ -1413,7 +1442,7 @@ function viewMarketHtml() {
       ${listingPhotoStripHtml(l)}
       <div class="card-body">
         <p class="title">${esc(l.title)} ${esc(l.issue)}</p>
-        <button type="button" class="owner-link" data-action="goto-profile" data-id="${l.seller_id}">${esc(l.seller_name)}</button>
+        <button type="button" class="owner-link" data-action="goto-profile" data-id="${l.seller_id}">${esc(shownSellerName(l))}</button>
         <p class="forsale">${esc(money(l.asking_price_cents))}</p>
         ${pays ? `<p class="pay-line">Accepts: ${esc(pays)}</p>` : ""}
         ${likeButtonHtml({ ...l, id: l.comic_id })}
@@ -1493,7 +1522,7 @@ function tradeBuilderHtml() {
     const from = orig ? profileById(orig.from_collector_id) : null;
     h += `<div class="values-panel" style="margin-top:1rem">
       <p class="vp-tag">YOUR COUNTER-OFFER</p>
-      <p class="vp-note" style="margin-top:.4rem">You're answering ${esc(from ? from.display_name : "their")} offer. Your side starts with the books they asked for, their side with the books they offered — add or remove books, add cash, then send it back.</p>
+      <p class="vp-note" style="margin-top:.4rem">You're answering ${esc(from ? shownName(from) : "their")} offer. Your side starts with the books they asked for, their side with the books they offered — add or remove books, add cash, then send it back.</p>
       <button type="button" class="btn btn-ghost btn-sm" data-action="cancel-counter">CANCEL COUNTER</button>
     </div>`;
   } else {
@@ -1503,11 +1532,11 @@ function tradeBuilderHtml() {
       h += `<p class="empty" style="padding:1.5rem 0">No books are open to trades right now. When a member ticks "Open to trades" on one of their listings, it shows up here.</p>`;
     } else {
       h += `<div class="target-grid">${targets.map((l) => `
-        <button type="button" class="target-card" data-action="trade-target" data-id="${l.comic_id}" aria-pressed="${tradeTargetId === l.comic_id}" aria-label="Build a deal for ${esc(l.title)} ${esc(l.issue)} from ${esc(l.seller_name)}">
+        <button type="button" class="target-card" data-action="trade-target" data-id="${l.comic_id}" aria-pressed="${tradeTargetId === l.comic_id}" aria-label="Build a deal for ${esc(l.title)} ${esc(l.issue)} from ${esc(shownSellerName(l))}">
           ${coverHtml({ ...l, id: l.comic_id, status: "for_sale" })}
           <span class="tc-body">
             <span class="tc-title">${esc(l.title)} ${esc(l.issue)}</span>
-            <span class="tc-meta" style="display:block">${esc(l.seller_name)}</span>
+            <span class="tc-meta" style="display:block">${esc(shownSellerName(l))}</span>
             <span class="tc-price" style="display:block">${esc(money(l.asking_price_cents))}</span>
           </span>
         </button>`).join("")}</div>`;
@@ -1520,7 +1549,7 @@ function tradeBuilderHtml() {
   const theirBooks = gallery.filter((c) => c.collector_id === ownerId && c.status !== "sold");
   const myBooks = myComics.filter((c) => c.status !== "sold");
   h += `<div class="sell-trade" style="margin-top:1.25rem">
-    <span class="label">Your deal for ${esc(target ? `${target.title} ${target.issue}` : "that book")} — with ${esc(owner ? owner.display_name : "the owner")}</span>
+    <span class="label">Your deal for ${esc(target ? `${target.title} ${target.issue}` : "that book")} — with ${esc(owner ? shownName(owner) : "the owner")}</span>
     <p class="label" style="margin-top:.9rem">Their books — tick everything you want</p>
     <div class="pick-list">
       ${theirBooks.map((c) => pickRowHtml(c, "want", c.id === tradeTargetId ? "THE ONE YOU PICKED" : "")).join("") || `<p class="os-none">None of their books are available.</p>`}
@@ -1560,27 +1589,27 @@ function offerCardHtml(o) {
   if (o.status === "accepted") {
     const owner = o.target ? profileById(o.target.collector_id) : null;
     const label = o.target ? paymentLabel(o.target) : "";
-    settle = `<p class="of-meta" style="margin-top:.6rem">Deal on! Settle the books between yourselves${owner ? ` — ${esc(owner.display_name)} accepts: ${label ? esc(label) : "arrange it with them"}` : ""}.</p>`;
+    settle = `<p class="of-meta" style="margin-top:.6rem">Deal on! Settle the books between yourselves${owner ? ` — ${esc(shownName(owner))} accepts: ${label ? esc(label) : "arrange it with them"}` : ""}.</p>`;
     if (o.cash_cents > 0) {
       const cashState = o.cash_status || "pending";
       const otherPayouts = other?.payouts_enabled === true;
       if (cashState === "paid") {
         settle += `<p class="of-meta" style="margin-top:.35rem">Cash top-up of ${esc(money(o.cash_cents))}: <strong>paid by card ✓</strong></p>`;
       } else if (sentByMe) {
-        settle += `<p class="of-meta" style="margin-top:.35rem">Cash top-up you owe: <strong>${esc(money(o.cash_cents))}</strong>${paymentsOn && !otherPayouts ? ` — ${esc(other ? other.display_name : "the other member")} hasn't set up card payouts yet, so settle this cash with them directly.` : ""}</p>`;
+        settle += `<p class="of-meta" style="margin-top:.35rem">Cash top-up you owe: <strong>${esc(money(o.cash_cents))}</strong>${paymentsOn && !otherPayouts ? ` — ${esc(other ? shownName(other) : "the other member")} hasn't set up card payouts yet, so settle this cash with them directly.` : ""}</p>`;
         if (paymentsOn && otherPayouts) {
           settle += `<div class="row-actions"><button type="button" class="btn btn-pink btn-sm" data-action="pay-trade-cash" data-id="${o.id}">PAY ${esc(money(o.cash_cents))} BY CARD</button></div>`;
         }
       } else {
-        settle += `<p class="of-meta" style="margin-top:.35rem">Cash top-up owed to you: <strong>${esc(money(o.cash_cents))}</strong> — ${paymentsOn && myProfile?.stripe_payouts_enabled ? `${esc(other ? other.display_name : "They")} can pay it by card right here.` : `settle it between yourselves.`}</p>`;
+        settle += `<p class="of-meta" style="margin-top:.35rem">Cash top-up owed to you: <strong>${esc(money(o.cash_cents))}</strong> — ${paymentsOn && myProfile?.stripe_payouts_enabled ? `${esc(other ? shownName(other) : "They")} can pay it by card right here.` : `settle it between yourselves.`}</p>`;
       }
     }
   }
   return `<div class="offer-card">
     <div class="of-head">
       <div style="flex:1;min-width:12rem">
-        <p class="of-title" style="font-weight:800;margin:0">${sentByMe ? `Your offer for ${esc(targetTitle)}` : `${esc(other ? other.display_name : "A member")} wants ${esc(targetTitle)}`}</p>
-        <p class="of-meta">${sentByMe ? `To ${esc(other ? other.display_name : "—")}` : `From ${esc(other ? other.display_name : "—")}`} • ${esc(orderDateLabel(o.created_at))}${o.parent_offer_id ? " • Counter-offer" : ""}</p>
+        <p class="of-title" style="font-weight:800;margin:0">${sentByMe ? `Your offer for ${esc(targetTitle)}` : `${esc(other ? shownName(other) : "A member")} wants ${esc(targetTitle)}`}</p>
+        <p class="of-meta">${sentByMe ? `To ${esc(other ? shownName(other) : "—")}` : `From ${esc(other ? shownName(other) : "—")}`} • ${esc(orderDateLabel(o.created_at))}${o.parent_offer_id ? " • Counter-offer" : ""}</p>
         ${o.message ? `<p class="of-meta" style="color:#c9c5ef">“${esc(o.message)}”</p>` : ""}
       </div>
       <span class="order-status ${o.status}">${o.status.toUpperCase()}</span>
@@ -1657,7 +1686,7 @@ function viewShopHtml() {
   }
   return `<section class="block">
     <h2 class="view-title neon-text">THE DEALERS ROOM</h2>
-    <p class="view-sub">Official Magic City Culture merch — tees and caps at the founder's own tables. Prices are pulled live from the shop; tap a product to open its page there and check out.</p>
+    <p class="view-sub">Official Magic City Culture merch — tees and caps at The Founder's own tables. Prices are pulled live from the shop; tap a product to open its page there and check out.</p>
     ${body}
     ${shirtRequestPanelHtml()}
   </section>`;
@@ -1861,7 +1890,7 @@ async function sendOffer() {
     }
     const other = profileById(ownerId);
     resetTradeBuilder();
-    setNotice(`Offer sent to ${other ? other.display_name : "the book's owner"} — they'll find it in their Trade tab.`);
+    setNotice(`Offer sent to ${other ? shownName(other) : "the book's owner"} — they'll find it in their Trade tab.`);
     await refreshAll();
     setView({ kind: "trade" });
   } catch (ex) {
@@ -1928,7 +1957,7 @@ function friendRowHtml(f, otherId, actionsHtml) {
   return `<div class="friend-item">
     ${avatarHtml(o)}
     <span class="fr-main">
-      <button type="button" class="owner-link" data-action="goto-profile" data-id="${o.id}">${esc(o.display_name)}</button>
+      <button type="button" class="owner-link" data-action="goto-profile" data-id="${o.id}">${esc(shownName(o))}</button>
       <span class="fr-handle">@${esc(o.handle)}</span>
     </span>
     <span class="row-actions" style="margin-top:0">${actionsHtml}</span>
@@ -1986,7 +2015,7 @@ async function sendFriendRequest(collectorId) {
     });
     if (error) throw error;
     const other = profileById(collectorId);
-    setNotice(`Friend request sent to ${other ? other.display_name : "that collector"} — they'll see it on their shelf.`);
+    setNotice(`Friend request sent to ${other ? shownName(other) : "that collector"} — they'll see it on their shelf.`);
     await refreshAll();
     render();
   } catch (ex) {
@@ -2015,7 +2044,7 @@ async function removeFriendship(friendshipId) {
   const f = myFriendships.find((x) => x.id === friendshipId);
   if (!f) return;
   const other = profileById(f.requester_id === myProfile.id ? f.addressee_id : f.requester_id);
-  const name = other ? other.display_name : "that collector";
+  const name = other ? shownName(other) : "that collector";
   busy = true;
   try {
     const { error } = await sb.from("friendships").delete().eq("id", friendshipId);
@@ -2079,13 +2108,13 @@ async function toggleFollow(collectorId) {
       if (error) throw error;
       allFollows = allFollows.filter((f) => !(f.follower_id === myProfile.id && f.followee_id === collectorId));
       const other = profileById(collectorId);
-      setNotice(`You unfollowed ${other ? other.display_name : "that collector"}.`);
+      setNotice(`You unfollowed ${other ? shownName(other) : "that collector"}.`);
     } else {
       const { error } = await sb.from("follows").insert({ follower_id: myProfile.id, followee_id: collectorId });
       if (error) throw error;
       allFollows.push({ follower_id: myProfile.id, followee_id: collectorId, created_at: new Date().toISOString() });
       const other = profileById(collectorId);
-      setNotice(`You're now following ${other ? other.display_name : "that collector"} — their newest books will show on your shelf.`);
+      setNotice(`You're now following ${other ? shownName(other) : "that collector"} — their newest books will show on your shelf.`);
     }
     render();
   } catch (ex) {
@@ -2100,7 +2129,7 @@ function followRowHtml(otherId) {
   return `<div class="friend-item">
     ${avatarHtml(o)}
     <span class="fr-main">
-      <button type="button" class="owner-link" data-action="goto-profile" data-id="${o.id}">${esc(o.display_name)}</button>
+      <button type="button" class="owner-link" data-action="goto-profile" data-id="${o.id}">${esc(shownName(o))}</button>
       <span class="fr-handle">@${esc(o.handle)}</span>
     </span>
     <span class="row-actions" style="margin-top:0"><span class="friend-state ok">FOLLOWING ✓</span><button type="button" class="btn btn-ghost btn-sm" data-action="follow-toggle" data-id="${o.id}">UNFOLLOW</button></span>
@@ -2273,7 +2302,7 @@ function viewMessagesHtml() {
       <div class="shelf-head" style="margin-bottom:.5rem">
         ${avatarHtml(other, "lg")}
         <div class="grow">
-          <h2>${esc(other.display_name.toUpperCase())}</h2>
+          <h2>${esc(shownName(other).toUpperCase())}</h2>
           <p class="handle-line">@${esc(other.handle)}${other.city ? ` • ${esc(other.city)}` : ""}</p>
         </div>
         <div class="row-actions" style="margin-top:0">
@@ -2281,14 +2310,14 @@ function viewMessagesHtml() {
         </div>
       </div>
       <div class="msg-thread">
-        ${msgs.length ? msgs.map((m) => msgBubbleHtml(m, m.sender_id === myProfile.id, other)).join("") : `<p class="empty">No messages yet — say hi to ${esc(other.display_name)}.</p>`}
+        ${msgs.length ? msgs.map((m) => msgBubbleHtml(m, m.sender_id === myProfile.id, other)).join("") : `<p class="empty">No messages yet — say hi to ${esc(shownName(other))}.</p>`}
       </div>
       <form id="msg-send-form" class="msg-send">
-        <label class="sr-only" for="msg-input" style="position:absolute;left:-9999px">Message ${esc(other.display_name)}</label>
-        <input id="msg-input" class="input" type="text" autocomplete="off" maxlength="2000" placeholder="Message ${esc(other.display_name)}…" value="${esc(msgDraft)}" />
+        <label class="sr-only" for="msg-input" style="position:absolute;left:-9999px">Message ${esc(shownName(other))}</label>
+        <input id="msg-input" class="input" type="text" autocomplete="off" maxlength="2000" placeholder="Message ${esc(shownName(other))}…" value="${esc(msgDraft)}" />
         <button type="submit" class="btn btn-pink">SEND</button>
       </form>
-      <p class="form-note">Private — only you and ${esc(other.display_name)} can read this chat.</p>
+      <p class="form-note">Private — only you and ${esc(shownName(other))} can read this chat.</p>
     </section>`;
   }
   const convs = conversationsOf();
@@ -2303,7 +2332,7 @@ function viewMessagesHtml() {
       ${picker.length ? picker.map((p) => `<div class="friend-item">
         ${avatarHtml(p)}
         <span class="fr-main">
-          <button type="button" class="owner-link" data-action="goto-profile" data-id="${p.id}">${esc(p.display_name)}</button>
+          <button type="button" class="owner-link" data-action="goto-profile" data-id="${p.id}">${esc(shownName(p))}</button>
           <span class="fr-handle">@${esc(p.handle)}</span>
         </span>
         <span class="row-actions" style="margin-top:0"><button type="button" class="btn btn-pink btn-sm" data-action="msg-open" data-id="${p.id}">MESSAGE</button></span>
@@ -2314,10 +2343,10 @@ function viewMessagesHtml() {
         const o = profileById(c.otherId);
         if (!o) return "";
         const mine = c.last.sender_id === myProfile.id;
-        return `<button type="button" class="msg-row" data-action="msg-open" data-id="${o.id}" aria-label="Chat with ${esc(o.display_name)}">
+        return `<button type="button" class="msg-row" data-action="msg-open" data-id="${o.id}" aria-label="Chat with ${esc(shownName(o))}">
           ${avatarHtml(o)}
           <span class="msg-main">
-            <span class="msg-name">${esc(o.display_name)} <span class="msg-handle">@${esc(o.handle)}</span></span>
+            <span class="msg-name">${esc(shownName(o))} <span class="msg-handle">@${esc(o.handle)}</span></span>
             <span class="msg-preview">${mine ? "You: " : ""}${esc(c.last.body)}</span>
           </span>
           <span class="msg-side">
@@ -2421,9 +2450,10 @@ function viewProfileHtml(collectorId) {
     <div class="shelf-head">
       ${avatarHtml(p, "lg")}
       <div class="grow">
-        <h2>${esc(p.display_name.toUpperCase())} ${p.is_founder ? '<span class="founder-tag">FOUNDER</span>' : ""}</h2>
+        <h2>${esc(shownName(p).toUpperCase())}</h2>
         <p class="handle-line">@${esc(p.handle)}${p.city ? ` • ${esc(p.city)}` : ""} • Joined ${esc(joinedLabel(p.created_at))}</p>
-        <p class="table-line">🎨 ARTIST ALLEY — THIS COLLECTOR'S TABLE</p>
+        <p class="table-line">🎨 ARTIST ALLEY — ${p.is_founder ? "THE FOUNDER'S TABLE" : "THIS COLLECTOR'S TABLE"}</p>
+        ${p.is_founder ? `<p class="founder-mystery">The Founder sees all.</p>` : ""}
         ${p.bio ? `<p style="margin:.4rem 0 0;font-size:14px;color:#c9c5ef">${esc(p.bio)}</p>` : ""}
       </div>
     </div>
@@ -2577,7 +2607,7 @@ function notificationEvents() {
     const c = myComics.find((x) => x.id === id);
     return c ? `${c.title} ${c.issue}`.trim() : "your book";
   };
-  const nameOf = (p) => (p ? p.display_name : "A member");
+  const nameOf = (p) => (p ? shownName(p) : "A member");
   if (likesReady) {
     for (const l of bookLikes) {
       if (!myIds.has(l.comic_id) || l.collector_id === myProfile.id) continue;
@@ -2687,7 +2717,7 @@ function notificationWantEvents() {
       const who = profileById(match.collector_id);
       ev.push({
         at: match.created_at, who,
-        text: `${who ? who.display_name : "A member"} has ${`${match.title} ${match.issue}`.trim()} — it's on your want list`,
+        text: `${who ? shownName(who) : "A member"} has ${`${match.title} ${match.issue}`.trim()} — it's on your want list`,
       });
     }
   }
@@ -2704,7 +2734,7 @@ function wantListPanelHtml() {
   }
   const rows = wants.map((w) => {
     const matches = wantMatchesFor(w);
-    const owners = [...new Set(matches.map((m) => profileById(m.collector_id)?.display_name).filter(Boolean))];
+    const owners = [...new Set(matches.map((m) => shownName(profileById(m.collector_id))).filter(Boolean))];
     const matchLine = matches.length
       ? `<span class="want-match hit">✓ A member has this — ${esc(owners.slice(0, 2).join(", "))}${owners.length > 2 ? ` and ${owners.length - 2} more` : ""}</span>`
       : `<span class="want-match">Not on a member's shelf yet</span>`;
@@ -3405,7 +3435,7 @@ function viewShelfHtml() {
     <div class="shelf-head">
       ${avatarHtml(p, "lg")}
       <div class="grow">
-        <h2>MY BADGE — ${esc(p.display_name.toUpperCase())}</h2>
+        <h2>MY BADGE — ${esc(shownName(p).toUpperCase())}</h2>
         <p class="handle-line">@${esc(p.handle)}${p.city ? ` • ${esc(p.city)}` : ""}</p>
       </div>
       <div class="row-actions" style="margin-top:0">
@@ -3476,18 +3506,18 @@ function adminReportRowHtml(r) {
   if (r.target_type === "book") {
     const b = gallery.find((c) => c.id === r.target_id);
     targetHtml = b
-      ? `Book: <strong>${esc(b.title)} ${esc(b.issue)}</strong> — on ${esc(b.collector_name)}'s shelf`
+      ? `Book: <strong>${esc(b.title)} ${esc(b.issue)}</strong> — on ${esc(shownOwnerName(b))}'s shelf`
       : `Book: a book that is no longer on the shelves`;
   } else {
     const m = profileById(r.target_id);
     targetHtml = m
-      ? `Member: <strong>${esc(m.display_name)}</strong> (@${esc(m.handle)})`
+      ? `Member: <strong>${esc(shownName(m))}</strong> (@${esc(m.handle)})`
       : `Member: a member who is no longer here`;
   }
   return `<div class="report-row">
     <p class="report-target">${targetHtml}</p>
     ${r.reason ? `<p class="report-reason">“${esc(r.reason)}”</p>` : `<p class="report-reason">(no reason given)</p>`}
-    <p class="admin-meta">Reported by ${reporter ? `${esc(reporter.display_name)} (@${esc(reporter.handle)})` : "a member"} • ${esc(prettyDate(r.created_at))}</p>
+    <p class="admin-meta">Reported by ${reporter ? `${esc(shownName(reporter))} (@${esc(reporter.handle)})` : "a member"} • ${esc(prettyDate(r.created_at))}</p>
     <div class="row-actions">
       <button type="button" class="btn btn-blue btn-sm" data-action="report-resolve" data-id="${r.id}">MARK RESOLVED</button>
       <button type="button" class="btn btn-ghost btn-sm" data-action="report-dismiss" data-id="${r.id}">DISMISS</button>
@@ -3515,6 +3545,7 @@ function viewAdminHtml() {
     .filter((c) => !q || (c.title || "").toLowerCase().includes(q)
       || (c.issue || "").toLowerCase().includes(q)
       || (c.collector_name || "").toLowerCase().includes(q)
+      || (shownOwnerName(c) || "").toLowerCase().includes(q)
       || (c.collector_handle || "").toLowerCase().includes(q))
     .slice(0, 8);
   const pickMembers = profiles.filter((p) => !p.is_featured);
@@ -3562,7 +3593,7 @@ function viewAdminHtml() {
           ? contactMessages.map((m) => {
               const p = m.collector_id ? profileById(m.collector_id) : null;
               return `<div class="report-row">
-                <p class="report-target"><strong>${esc(m.name)}</strong> — ${esc(m.email)}${p ? ` • Member: ${esc(p.display_name)} (@${esc(p.handle)})` : ""}</p>
+                <p class="report-target"><strong>${esc(m.name)}</strong> — ${esc(m.email)}${p ? ` • Member: ${esc(shownName(p))} (@${esc(p.handle)})` : ""}</p>
                 <p class="report-reason">“${esc(m.message)}”</p>
                 <p class="admin-meta">${esc(orderDateLabel(m.created_at))}</p>
               </div>`;
@@ -3574,10 +3605,10 @@ function viewAdminHtml() {
     ${featuredBooks.length || featuredMembers.length ? `
       ${featuredBooks.map((c) => adminRowHtml(pickThumbHtml(c),
         `${esc(c.title)} ${esc(c.issue)}`,
-        `Book • ${esc(c.collector_name)}`,
+        `Book • ${esc(shownOwnerName(c))}`,
         `<button type="button" class="btn btn-ghost btn-sm" data-action="admin-unfeature-book" data-id="${c.id}">UNFEATURE</button>`)).join("")}
       ${featuredMembers.map((p) => adminRowHtml(avatarHtml(p),
-        `${esc(p.display_name)}`,
+        `${esc(shownName(p))}`,
         `Member • @${esc(p.handle)}`,
         `<button type="button" class="btn btn-ghost btn-sm" data-action="admin-unfeature-member" data-id="${p.id}">UNFEATURE</button>`)).join("")}`
       : `<p class="empty" style="padding:1.5rem 0">Nothing featured yet — pick a book or a member below and it goes on the front page for everyone.</p>`}
@@ -3590,21 +3621,21 @@ function viewAdminHtml() {
     ${pickBooks.length
       ? pickBooks.map((c) => adminRowHtml(pickThumbHtml(c),
           `${esc(c.title)} ${esc(c.issue)}`,
-          `${esc(c.collector_name)} • ${esc(prettyDate(c.created_at))}`,
+          `${esc(shownOwnerName(c))} • ${esc(prettyDate(c.created_at))}`,
           `<button type="button" class="btn btn-pink btn-sm" data-action="admin-feature-book" data-id="${c.id}">FEATURE</button>`)).join("")
       : `<p class="empty" style="padding:1rem 0">No unfeatured books match that search.</p>`}
 
     <h3 class="sub-title">FEATURE A MEMBER</h3>
     ${pickMembers.length
       ? pickMembers.map((p) => adminRowHtml(avatarHtml(p),
-          `${esc(p.display_name)}`,
+          `${esc(shownName(p))}`,
           `@${esc(p.handle)} • ${(counts.get(p.id) || { books: 0 }).books} books`,
           `<button type="button" class="btn btn-pink btn-sm" data-action="admin-feature-member" data-id="${p.id}">FEATURE</button>`)).join("")
       : `<p class="empty" style="padding:1rem 0">Every member is featured already.</p>`}
 
     <h3 class="sub-title">NEW JOINS</h3>
     ${latestJoins.map((p) => adminRowHtml(avatarHtml(p),
-      `${esc(p.display_name)}`,
+      `${esc(shownName(p))}`,
       `@${esc(p.handle)} • Joined ${esc(prettyDate(p.created_at))} • ${(counts.get(p.id) || { books: 0 }).books} books`,
       `<button type="button" class="btn btn-ghost btn-sm" data-action="goto-profile" data-id="${p.id}">VIEW</button>`)).join("")}
 
@@ -3612,7 +3643,7 @@ function viewAdminHtml() {
     ${latestBooks.length
       ? latestBooks.map((c) => adminRowHtml(pickThumbHtml(c),
           `${esc(c.title)} ${esc(c.issue)}`,
-          `${esc(c.collector_name)} (@${esc(c.collector_handle)}) • ${esc(prettyDate(c.created_at))}`,
+          `${esc(shownOwnerName(c))} (@${esc(c.collector_handle)}) • ${esc(prettyDate(c.created_at))}`,
           `<button type="button" class="btn btn-ghost btn-sm" data-action="open-detail" data-id="${c.id}">VIEW</button>`)).join("")
       : `<p class="empty" style="padding:1rem 0">No books yet.</p>`}
 
@@ -3727,7 +3758,7 @@ function openReportModal(targetType, targetId, label) {
   if (!user || !myProfile) { openAuth("join"); return; }
   openModal(`
     ${modalHead("REPORT")}
-    <p class="form-note">Tell the founder what's wrong with ${esc(label)}. Only the founder sees reports.</p>
+    <p class="form-note">Tell The Founder what's wrong with ${esc(label)}. Only The Founder sees reports.</p>
     <form id="report-form">
       <div class="field"><label class="label" for="report-reason">Reason</label>
         <textarea class="input" id="report-reason" rows="3" maxlength="500" placeholder="What's the problem?"></textarea></div>
@@ -3747,7 +3778,7 @@ function openReportModal(targetType, targetId, label) {
       setNotice("Reporting isn't switched on yet — sorry about that.");
       return;
     }
-    setNotice("Reported — the founder will see it.");
+    setNotice("Reported — The Founder will see it.");
   });
 }
 
@@ -3783,11 +3814,11 @@ function viewPrivacyHtml() {
         <li><strong>Your profile</strong> — display name, handle, city, bio, and a profile photo if you add one.</li>
         <li><strong>Your shelf</strong> — the books you add, their photos, grades, signatures and notes.</li>
         <li><strong>Your values</strong> — what you paid and what a book is worth, if you enter them. These live in a private part of the database that only your account can open.</li>
-        <li><strong>Community activity</strong> — comments, likes, follows, friend requests, direct messages, want-list picks, polls, barcode shirt requests, and reports you send the founder.</li>
-        <li><strong>Contact messages</strong> — if you write through the Contact page, your name, email and message go to the founder.</li>
+        <li><strong>Community activity</strong> — comments, likes, follows, friend requests, direct messages, want-list picks, polls, barcode shirt requests, and reports you send The Founder.</li>
+        <li><strong>Contact messages</strong> — if you write through the Contact page, your name, email and message go to The Founder.</li>
       </ul>
       <h3>WHAT'S PUBLIC, WHAT'S PRIVATE</h3>
-      <p>Your profile, your shelf, and your books' cover photos are public — that's the point of a shared gallery. Your values are private unless you turn on sharing in your profile, and even then only a book's current value shows; what you paid never shows. Direct messages are private to the two people in the conversation — not even the founder can read a chat he isn't part of.</p>
+      <p>Your profile, your shelf, and your books' cover photos are public — that's the point of a shared gallery. Your values are private unless you turn on sharing in your profile, and even then only a book's current value shows; what you paid never shows. Direct messages are private to the two people in the conversation — not even The Founder can read a chat he isn't part of.</p>
       <h3>WHERE IT LIVES</h3>
       <p>Accounts, shelves and messages live in the site's database (Supabase), and photos live in its photo storage. The site itself is hosted on Vercel. Merch is different: when you buy a shirt or cap, that order happens in the Magic City Culture Shopify shop, under Shopify's own privacy policy.</p>
       <h3>COOKIES</h3>
@@ -3795,7 +3826,7 @@ function viewPrivacyHtml() {
       <h3>EMAIL</h3>
       <p>Your email is used for account mail only: confirming your address and resetting your password. There's no marketing list and no newsletter unless we announce one here first.</p>
       <h3>DELETING YOUR ACCOUNT</h3>
-      <p>Want out? Send a message through the <button type="button" class="text-link" data-action="goto-page" data-page="contact">Contact page</button> and the founder will delete your account, your profile and your shelf. Deleting is permanent — your books come off the gallery with you.</p>
+      <p>Want out? Send a message through the <button type="button" class="text-link" data-action="goto-page" data-page="contact">Contact page</button> and The Founder will delete your account, your profile and your shelf. Deleting is permanent — your books come off the gallery with you.</p>
       <h3>CHANGES</h3>
       <p>If this policy ever changes in a real way, the new version goes up on this page with a new date at the top.</p>
     </div>
@@ -3814,7 +3845,7 @@ function viewTermsHtml() {
       <h3>THE HOUSE RULES</h3>
       <p>Be decent to other collectors. No harassment, no hate, no spam, no scams, no pretending to be someone else. The friendly version lives on the <button type="button" class="text-link" data-action="goto-page" data-page="guidelines">Community Guidelines</button> page — these terms are the enforceable version of the same rules.</p>
       <h3>THE FOUNDER'S CALL</h3>
-      <p>The founder runs this community. He can remove any post, book or account that breaks these terms or the guidelines, and his call is final. Members can flag anything with the Report buttons — he sees every report.</p>
+      <p>The Founder runs this community. The Founder can remove any post, book or account that breaks these terms or the guidelines, and The Founder's call is final. Members can flag anything with the Report buttons — The Founder sees every report.</p>
       <h3>BUYING AND SELLING</h3>
       <p>Buying and selling between members is <strong>paused right now</strong>. When it reopens, deals are between the members making them — you arrange payment and handoff with the other collector unless a listing offers card payment, which runs through Stripe. The site never holds your money.</p>
       <h3>VALUES AND PRICES</h3>
@@ -3830,7 +3861,7 @@ function viewTermsHtml() {
 function viewGuidelinesHtml() {
   return `<section class="block">
     <h2 class="view-title neon-text">COMMUNITY GUIDELINES</h2>
-    <p class="view-sub">How we treat each other in the Hub. Short, friendly, and the same rules for everybody — founder included.</p>
+    <p class="view-sub">How we treat each other in the Hub. Short, friendly, and the same rules for everybody — The Founder included.</p>
     <div class="prose">
       <h3>EVERY COLLECTOR BELONGS HERE</h3>
       <p>First book or five-thousandth, raw or slabbed, dollar bin or grail wall — if you collect, you're one of us. Every collector. One community.</p>
@@ -3845,9 +3876,9 @@ function viewGuidelinesHtml() {
       <h3>TRADING ETIQUETTE</h3>
       <p>When trading opens: describe honestly, agree clearly, follow through, and keep talking until the books land. Your word is your reputation here — and the whole community can see it.</p>
       <h3>SEE SOMETHING? SAY SOMETHING</h3>
-      <p>Use the Report button on a book or a member, or write through the <button type="button" class="text-link" data-action="goto-page" data-page="contact">Contact page</button>. The founder reads every report himself.</p>
+      <p>Use the Report button on a book or a member, or write through the <button type="button" class="text-link" data-action="goto-page" data-page="contact">Contact page</button>. The Founder reads every report.</p>
       <h3>THE FINAL SAY</h3>
-      <p>The founder has the final say on what stays in the community. These guidelines are the friendly version of the <button type="button" class="text-link" data-action="goto-page" data-page="terms">Terms of Service</button>.</p>
+      <p>The Founder has the final say on what stays in the community. These guidelines are the friendly version of the <button type="button" class="text-link" data-action="goto-page" data-page="terms">Terms of Service</button>.</p>
     </div>
     ${pageLinksHtml("guidelines")}
   </section>`;
@@ -3869,7 +3900,7 @@ function viewContactHtml() {
     inner = `<form id="contact-form" class="values-panel" style="display:block">
       <p class="vp-tag">WRITE TO THE FOUNDER</p>
       ${myProfile
-        ? `<p class="vp-note" style="margin-top:.4rem">You're signed in as ${esc(myProfile.display_name)} (@${esc(myProfile.handle)}) — your message will carry your name so the founder knows who's writing.</p>`
+        ? `<p class="vp-note" style="margin-top:.4rem">You're signed in as ${esc(shownName(myProfile))} (@${esc(myProfile.handle)}) — your message will carry your name so The Founder knows who's writing.</p>`
         : `<p class="vp-note" style="margin-top:.4rem">No account needed — just your name, your email (so he can write back), and your message.</p>`}
       <div class="field" style="margin-top:.8rem"><label class="label" for="contact-name">Your name</label>
         <input class="input" id="contact-name" required maxlength="120" autocomplete="name" value="${esc(myProfile?.display_name || "")}" /></div>
@@ -3883,7 +3914,7 @@ function viewContactHtml() {
   }
   return `<section class="block">
     <h2 class="view-title neon-text">CONTACT</h2>
-    <p class="view-sub">Questions, trouble signing in, a problem with a member, or a request to delete your account — send it here. The founder reads every message himself.</p>
+    <p class="view-sub">Questions, trouble signing in, a problem with a member, or a request to delete your account — send it here. The Founder reads every message.</p>
     ${inner}
     ${pageLinksHtml("contact")}
   </section>`;
@@ -3897,7 +3928,7 @@ async function onContactSubmit(e) {
   const err = $("#contact-error");
   err.textContent = "";
   if (!name || !email || !message) {
-    err.textContent = "Fill in your name, your email and your message — the founder needs all three.";
+    err.textContent = "Fill in your name, your email and your message — The Founder needs all three.";
     return;
   }
   busy = true;
@@ -3907,9 +3938,9 @@ async function onContactSubmit(e) {
       name, email, message,
     });
     if (error) throw error;
-    contactMsg = "Message sent — the founder reads every one himself. If you asked a question, watch the email you gave for his reply.";
+    contactMsg = "Message sent — The Founder reads every one. If you asked a question, watch the email you gave for the reply.";
     if (myProfile?.is_founder) await loadContactMessages();
-    setNotice("Message sent to the founder.");
+    setNotice("Message sent to The Founder.");
   } catch (ex) {
     if (/contact_messages|PGRST205|404|does not exist/i.test(ex?.message || "")) {
       // The table isn't there yet — degrade to the switching-on note,
@@ -4185,7 +4216,7 @@ function commentsSectionHtml(c) {
     return `<div class="comment-row">
       ${a ? avatarHtml(a, "sm") : `<span class="avatar sm" style="background:#55517e" aria-hidden="true">?</span>`}
       <div class="comment-main">
-        <p class="comment-meta">${a ? `<button type="button" class="owner-link" data-action="goto-profile" data-id="${a.id}">${esc(a.display_name)}</button> <span class="comment-handle">@${esc(a.handle)}</span>` : `<span class="comment-handle">A collector</span>`} <span class="comment-when">${esc(msgWhen(cm.created_at))}</span></p>
+        <p class="comment-meta">${a ? `<button type="button" class="owner-link" data-action="goto-profile" data-id="${a.id}">${esc(shownName(a))}</button> <span class="comment-handle">@${esc(a.handle)}</span>` : `<span class="comment-handle">A collector</span>`} <span class="comment-when">${esc(msgWhen(cm.created_at))}</span></p>
         <p class="comment-body">${esc(cm.body)}</p>
       </div>
       ${canDelete ? `<button type="button" class="btn btn-ghost btn-sm comment-del" data-action="delete-comment" data-id="${cm.id}" aria-label="Delete this comment">DELETE</button>` : ""}
@@ -4334,7 +4365,7 @@ function renderDetailModal(c) {
         <p><span class="k">Certificate of Authenticity</span>${c.has_coa ? "Yes" : "No"}</p>
         <p><span class="k">Remark</span>${c.has_remark ? "Yes" : "No"}</p>
         ${coverTypesOf(c).length ? `<p><span class="k">Cover</span>${esc(coverTypesOf(c).join(", "))}</p>` : ""}
-        <p><span class="k">Collector</span><button type="button" class="owner-link" data-action="goto-profile" data-id="${c.collector_id}">${esc(c.collector_name)}</button></p>
+        <p><span class="k">Collector</span><button type="button" class="owner-link" data-action="goto-profile" data-id="${c.collector_id}">${esc(shownOwnerName(c))}</button></p>
         ${likesReady ? `<div class="like-row">${likeButtonHtml(c)}<span class="like-note">${likeCountFor(c.id) === 1 ? "1 collector likes this book" : `${likeCountFor(c.id)} collectors like this book`}</span></div>` : ""}
         ${c.current_value_cents != null ? `<p><span class="k">Current value (shared by the collector)</span>${esc(money(c.current_value_cents))}</p>` : ""}
         ${MARKET_OPEN && c.status === "for_sale" && c.asking_price_cents != null ? `<p><span class="k">Asking price</span><strong style="color:var(--accent)">${esc(money(c.asking_price_cents))}</strong></p>` : ""}
@@ -4454,7 +4485,7 @@ function openProfileForm() {
     ${modalHead(p ? "EDIT YOUR PROFILE" : "CREATE YOUR COLLECTOR PROFILE")}
     <form id="profile-form">
       <div class="field"><label class="label" for="pf-name">Display name</label>
-        <input class="input" id="pf-name" required maxlength="60" value="${esc(p?.display_name || "")}" placeholder="e.g. Joshua" /></div>
+        <input class="input" id="pf-name" required maxlength="60" value="${esc(p?.display_name || "")}" placeholder="e.g. ComicFan305" /></div>
       ${p ? "" : `<div class="field"><label class="label" for="pf-handle">Handle (your @name, lowercase)</label>
         <input class="input" id="pf-handle" required maxlength="30" pattern="[a-z0-9_]+" title="Lowercase letters, numbers and underscores only" placeholder="e.g. joshua" /></div>`}
       <div class="field"><label class="label" for="pf-city">City</label>
@@ -5415,8 +5446,8 @@ function confirmBuy(comicId) {
   if (paymentsOn && !listing.sellerPayouts) {
     openModal(`
       ${modalHead("CARD PAYMENTS NOT READY")}
-      <p style="font-size:15px"><strong>${esc(listing.title)} ${esc(listing.issue)}</strong> — ${esc(money(listing.asking_price_cents))} from ${esc(listing.seller_name)}.</p>
-      <p class="form-note">${esc(listing.seller_name)} hasn't set up card payouts yet, so this book can't be checked out by card. You can still arrange payment and handoff with them directly — their accepted payment methods are on the listing.</p>
+      <p style="font-size:15px"><strong>${esc(listing.title)} ${esc(listing.issue)}</strong> — ${esc(money(listing.asking_price_cents))} from ${esc(shownSellerName(listing))}.</p>
+      <p class="form-note">${esc(shownSellerName(listing))} hasn't set up card payouts yet, so this book can't be checked out by card. You can still arrange payment and handoff with them directly — their accepted payment methods are on the listing.</p>
       <div class="row-actions">
         <button type="button" class="btn btn-ghost" data-action="close-modal">OK</button>
       </div>`);
@@ -5425,7 +5456,7 @@ function confirmBuy(comicId) {
   if (paymentsOn && listing.sellerPayouts) {
     openModal(`
       ${modalHead("BUY THIS BOOK?")}
-      <p style="font-size:15px"><strong>${esc(listing.title)} ${esc(listing.issue)}</strong> from ${esc(listing.seller_name)} — <strong style="color:var(--accent)">${esc(money(listing.asking_price_cents))}</strong>.</p>
+      <p style="font-size:15px"><strong>${esc(listing.title)} ${esc(listing.issue)}</strong> from ${esc(shownSellerName(listing))} — <strong style="color:var(--accent)">${esc(money(listing.asking_price_cents))}</strong>.</p>
       <p class="form-note">You'll pay by card on Stripe's secure checkout. The book is marked sold and your order appears here the moment the payment lands — then you and the seller arrange handoff or shipping.</p>
       <p class="form-error" id="buy-error"></p>
       <div class="row-actions">
@@ -5445,7 +5476,7 @@ function confirmBuy(comicId) {
   }
   openModal(`
     ${modalHead("PLACE THIS ORDER?")}
-    <p style="font-size:15px"><strong>${esc(listing.title)} ${esc(listing.issue)}</strong> from ${esc(listing.seller_name)} — <strong style="color:var(--accent)">${esc(money(listing.asking_price_cents))}</strong>.</p>
+    <p style="font-size:15px"><strong>${esc(listing.title)} ${esc(listing.issue)}</strong> from ${esc(shownSellerName(listing))} — <strong style="color:var(--accent)">${esc(money(listing.asking_price_cents))}</strong>.</p>
     <p class="form-note">Placing the order marks the book sold here. No payment is taken in the app — you and the seller arrange payment and handoff between yourselves.</p>
     <p class="form-error" id="buy-error"></p>
     <div class="row-actions">
@@ -5464,7 +5495,7 @@ function confirmBuy(comicId) {
       });
       if (error) throw error;
       closeModal();
-      setNotice(`Order placed for ${listing.title} ${listing.issue} — ${money(listing.asking_price_cents)}. ${listing.seller_name} will see it under their selling orders; arrange payment and handoff with them directly.`);
+      setNotice(`Order placed for ${listing.title} ${listing.issue} — ${money(listing.asking_price_cents)}. ${shownSellerName(listing)} will see it under their selling orders; arrange payment and handoff with them directly.`);
       await refreshAll();
       setView({ kind: "market" });
     } catch (ex) {
