@@ -2664,3 +2664,58 @@ asks for walkthroughs slowly and simply — no help toggles).
   line and ★ hits on his cards; the floor-map Autograph Alley card
   still routes to the view. A 390px screenshot was read visually —
   clean announcements list, Florida Supercon first at ~4.3 mi.
+
+## Content refresh — Heat, Up & Coming, On This Day, Signings, Free Reads (2026-12-12)
+
+One-time refresh at Joshua's direction ("update all aspects — the hot
+list, the up and coming, the on this day, all of it"). Data files
+only; no app code changed; `MCC_MARKET_OPEN` untouched (still
+`false`). The scheduled refresh job stays disabled — this was a
+manual run.
+
+- **Heat Monitor (`web/heat.js`)** — full rebuild from the CovrPrice
+  Top 10 for the week ending Sunday, Dec 6, 2026 (via Bleeding Cool,
+  Dec 9). New #1: Thought Bubble Anthology 2019 (first prototype
+  Chainkata appearance). Also new: Creature Corps #1 recalled booster
+  bundle, Star Wars: Legacy #1, Secret Wars #10 and #6 (Doomsday
+  hype), Black Panther #3 (first Tosin Oduye), Nova #1 (1976).
+  Returning: Fireborn #1, Lost Fantasy #5, Absolute Batman #17.
+  Covers 9/10 — every cover downloaded and viewed before use; the
+  recalled Creature Corps bundle's own pack art could not be
+  verified, so its coverUrl is an honest null (the regular #1 cover
+  is a different edition and was NOT substituted). Traps avoided: a
+  MyComicShop "Secret Wars #10" scan that was actually the modern
+  $4.99 facsimile, a Star Wars: Legacy 3rd-printing back cover, and
+  Penguin Random House's "Cover Coming Soon" placeholder, which is
+  what the old Absolute Batman #17 PRH URL now returns — replaced
+  with a verified retailer scan of the Dragotta cover.
+- **Hot Up & Coming (`web/upcoming.js`)** — Black Cat #17 and The
+  Princess Murders #1 came off (both released Dec 9). Added: Avengers
+  #2 (Dec 16 — Zdarsky/Checchetto; the preview has Spider-Man
+  confessing his forgotten Mephisto deal) at #2, and Absolute Black
+  Canary #1 one-shot (Jan 20, 2027 — first Absolute Wildcat) at #8.
+  Chainkata #2 stays #1. Covers 9/10: all kept PRH/Image/Third Eye
+  URLs re-downloaded and confirmed live real covers (PRH serves its
+  placeholder image for wrong UPCs — the UPCs in this file are the
+  correct ones and return the real art; Black Cat #18's PRH cover
+  was viewed and is the exact standard cover). Absolute Black
+  Canary's final cover art is not served anywhere verifiable yet —
+  honest null.
+- **On This Day (`web/onthisday.js`)** — two verified additions:
+  12-12 The Batman Who Laughs #1 (on sale Dec 12, 2018, per DC.com's
+  official issue page) and 12-26 Amazing Spider-Man #700 (released
+  Dec 26, 2012 — Peter Parker's death / Superior Spider-Man begins;
+  Wikipedia + Marvel's own press release). Dataset now 39 entries.
+- **Signings (`web/signings.js`)** — freshness pass. CORRECTION:
+  Florida Supercon's 2027 comic guest list is NOT announced (the
+  official guest page says so, checked today) — the Dan Mora
+  announcement on file was for the 2026 show, which has already
+  happened. The entry now lists no artists and says the list is to
+  come; the 2027 dates (Jul 9–11, Miami Beach CC) were re-confirmed.
+  Supercon and MegaCon Orlando 2027 dates both re-verified against
+  official sites. Added two CGC Signature Series mail-ins with
+  Dec 31, 2026 deadlines: Jim Steranko and Adam Hughes. No events
+  had passed (Sanford Greene's shop signing is today, Dec 12).
+- **Free Reads (`web/library.js`)** — all 37 Internet Archive read
+  URLs re-checked Dec 12, 2026: every one returns HTTP 200. No
+  changes needed; file untouched.
