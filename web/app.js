@@ -236,7 +236,7 @@ let heatPaused = false;          // heat monitor: pause auto-cycle on hover/touc
 let upcIndex = 0;                // hot up & coming: slide currently showing
 let upcTimer = null;             // hot up & coming: auto-cycle interval (cleared every render)
 let upcPaused = false;           // hot up & coming: pause auto-cycle on hover/touch
-let view = { kind: "gallery" };  // gallery | market | trade | profile | shelf | radar | shop | admin (founder only) | messages (signed-in)
+let view = { kind: "gallery" };  // gallery | market | trade | profile | shelf | radar | shop | admin (founder only) | messages (signed-in) | privacy | terms | guidelines | contact
 let gallerySearch = "";
 let galleryFilter = "all";       // all | covers | signed | graded | for_sale
 let galleryGroup = false;
@@ -534,6 +534,7 @@ async function loadMine() {
   myReports = []; adminReady = true;
   myMessages = []; messagesReady = true;
   myShirtRequests = []; allShirtRequests = []; shirtRequestsReady = true;
+  contactMessages = []; contactReady = true;
   if (!myProfile) return;
   const [c, o] = await Promise.all([
     sb.from("comics").select("*").eq("collector_id", myProfile.id).order("created_at", { ascending: false }).limit(1000),
@@ -566,6 +567,7 @@ async function loadMine() {
   await loadMyMessages();
   await loadMyBookComments();
   await loadMyShirtRequests();
+  await loadContactMessages();
 }
 // Comments on MY books, newest first — loaded only for the
 // Notifications panel (feature 7); the per-book threads still load
@@ -692,6 +694,28 @@ async function loadMyShirtRequests() {
       .order("created_at", { ascending: false }).limit(100);
     if (!allErr) allShirtRequests = all || [];
   }
+}
+// Contact messages load separately and never break anything else:
+// until supabase/add-contact-messages.sql runs, the table doesn't
+// exist and the Contact page says messages are being switched on.
+// SELECT is founder-only in the database, so a member's call here is
+// just an existence probe (it can only ever return an error or an
+// empty set — never anyone's message); the founder's call fills his
+// ADMIN inbox. Visitors can't probe at all: their send attempt is
+// what learns, and the submit handler degrades the same way.
+async function loadContactMessages() {
+  contactMessages = [];
+  if (!myProfile) return;
+  if (!myProfile.is_founder) {
+    const { error } = await sb.from("contact_messages").select("id").limit(1);
+    if (error) contactReady = false;
+    return;
+  }
+  const { data, error } = await sb.from("contact_messages")
+    .select("*")
+    .order("created_at", { ascending: false }).limit(100);
+  if (error) { contactReady = false; return; }
+  contactMessages = data || [];
 }
 async function refreshAll() {
   await loadPublic();
@@ -1390,6 +1414,10 @@ let myShirtRequests = [];        // my barcode-shirt requests (add-shirt-request
 let allShirtRequests = [];       // founder only: every member's requests, for the ADMIN page
 let shirtRequestsReady = true;   // false until the shirt_requests table exists
 let shirtRequestMsg = "";        // confirmation line shown in the shop panel after a submit
+let contactMessages = [];        // founder only: Contact page messages (add-contact-messages.sql)
+let contactReady = true;         // false until the contact_messages table exists
+let contactMsg = "";             // confirmation line shown on the Contact view after a send
+let recoveryPending = false;     // a password-reset landing is waiting to show the set-password form
 function shopPriceLabel(p) {
   const prices = (p.variants || []).filter((v) => v.available)
     .map((v) => Number(v.price)).filter((n) => Number.isFinite(n));
@@ -2820,6 +2848,20 @@ function viewAdminHtml() {
           : `<p class="empty" style="padding:1.5rem 0">No barcode shirt requests yet.</p>`)
       : `<p class="empty" style="padding:1.5rem 0">Barcode shirt requests are being switched on — check back shortly.</p>`}
 
+    <h3 class="sub-title">CONTACT MESSAGES</h3>
+    ${contactReady
+      ? (contactMessages.length
+          ? contactMessages.map((m) => {
+              const p = m.collector_id ? profileById(m.collector_id) : null;
+              return `<div class="report-row">
+                <p class="report-target"><strong>${esc(m.name)}</strong> — ${esc(m.email)}${p ? ` • Member: ${esc(p.display_name)} (@${esc(p.handle)})` : ""}</p>
+                <p class="report-reason">“${esc(m.message)}”</p>
+                <p class="admin-meta">${esc(orderDateLabel(m.created_at))}</p>
+              </div>`;
+            }).join("")
+          : `<p class="empty" style="padding:1.5rem 0">No contact messages yet.</p>`)
+      : `<p class="empty" style="padding:1.5rem 0">Contact messages are being switched on — check back shortly.</p>`}
+
     <h3 class="sub-title">FEATURED ON THE FRONT PAGE</h3>
     ${featuredBooks.length || featuredMembers.length ? `
       ${featuredBooks.map((c) => adminRowHtml(pickThumbHtml(c),
@@ -3001,6 +3043,280 @@ function openReportModal(targetType, targetId, label) {
   });
 }
 
+/* ---------------- site pages: privacy, terms, guidelines, contact -----
+   The grown-up paperwork, written plain and true to how the site
+   actually works, in the site's own voice. All four are ordinary
+   views linked from the footer; Privacy and Terms are also linked
+   from the join flow (joining = agreeing). The Contact page is a
+   real form: it writes to the contact_messages table and the
+   founder reads the messages on his ADMIN page. Until
+   add-contact-messages.sql runs, the page says messages are being
+   switched on — the same graceful pattern as every other table. */
+function pageLinksHtml(except) {
+  const links = [
+    ["privacy", "PRIVACY POLICY"],
+    ["terms", "TERMS OF SERVICE"],
+    ["guidelines", "COMMUNITY GUIDELINES"],
+    ["contact", "CONTACT"],
+  ].filter(([k]) => k !== except);
+  return `<div class="row-actions" style="margin-top:1.5rem">${links.map(([k, label]) =>
+    `<button type="button" class="btn btn-ghost btn-sm" data-action="goto-page" data-page="${k}">${label}</button>`).join("")}</div>`;
+}
+function viewPrivacyHtml() {
+  return `<section class="block">
+    <h2 class="view-title neon-text">PRIVACY POLICY</h2>
+    <p class="view-sub">What The Collector's Hub keeps, why, and what it never does with it. Plain words, no fine print tricks. Last updated December 11, 2026.</p>
+    <div class="prose">
+      <h3>THE SHORT VERSION</h3>
+      <p>We keep what the site needs to work: your email, your profile, and your collection. What you paid for a book and what it's worth are <strong>private by default</strong> — nobody sees them unless you choose to share. We never sell your personal information. Ever.</p>
+      <h3>WHAT WE COLLECT</h3>
+      <ul>
+        <li><strong>Your account email</strong> — so you can sign in, confirm your account, and reset your password.</li>
+        <li><strong>Your profile</strong> — display name, handle, city, bio, and a profile photo if you add one.</li>
+        <li><strong>Your shelf</strong> — the books you add, their photos, grades, signatures and notes.</li>
+        <li><strong>Your values</strong> — what you paid and what a book is worth, if you enter them. These live in a private part of the database that only your account can open.</li>
+        <li><strong>Community activity</strong> — comments, likes, follows, friend requests, direct messages, want-list picks, polls, barcode shirt requests, and reports you send the founder.</li>
+        <li><strong>Contact messages</strong> — if you write through the Contact page, your name, email and message go to the founder.</li>
+      </ul>
+      <h3>WHAT'S PUBLIC, WHAT'S PRIVATE</h3>
+      <p>Your profile, your shelf, and your books' cover photos are public — that's the point of a shared gallery. Your values are private unless you turn on sharing in your profile, and even then only a book's current value shows; what you paid never shows. Direct messages are private to the two people in the conversation — not even the founder can read a chat he isn't part of.</p>
+      <h3>WHERE IT LIVES</h3>
+      <p>Accounts, shelves and messages live in the site's database (Supabase), and photos live in its photo storage. The site itself is hosted on Vercel. Merch is different: when you buy a shirt or cap, that order happens in the Magic City Culture Shopify shop, under Shopify's own privacy policy.</p>
+      <h3>COOKIES</h3>
+      <p>The site uses only the sign-in cookie — the one that keeps you logged in between visits. There are no advertising cookies and no trackers following you around the internet.</p>
+      <h3>EMAIL</h3>
+      <p>Your email is used for account mail only: confirming your address and resetting your password. There's no marketing list and no newsletter unless we announce one here first.</p>
+      <h3>DELETING YOUR ACCOUNT</h3>
+      <p>Want out? Send a message through the <button type="button" class="text-link" data-action="goto-page" data-page="contact">Contact page</button> and the founder will delete your account, your profile and your shelf. Deleting is permanent — your books come off the gallery with you.</p>
+      <h3>CHANGES</h3>
+      <p>If this policy ever changes in a real way, the new version goes up on this page with a new date at the top.</p>
+    </div>
+    ${pageLinksHtml("privacy")}
+  </section>`;
+}
+function viewTermsHtml() {
+  return `<section class="block">
+    <h2 class="view-title neon-text">TERMS OF SERVICE</h2>
+    <p class="view-sub">The deal between you and The Collector's Hub. Joining the site means you agree to these. Last updated December 11, 2026.</p>
+    <div class="prose">
+      <h3>YOUR STUFF IS YOURS</h3>
+      <p>The books, photos and words you post are yours. By posting them here you give the site permission to show them on the site — your shelf, the gallery, your profile — for as long as they're posted. That's the only permission you give.</p>
+      <h3>POST ONLY WHAT'S YOURS</h3>
+      <p>Shelve your own books and your own photos. Don't post someone else's photos or collection as if they were yours.</p>
+      <h3>THE HOUSE RULES</h3>
+      <p>Be decent to other collectors. No harassment, no hate, no spam, no scams, no pretending to be someone else. The friendly version lives on the <button type="button" class="text-link" data-action="goto-page" data-page="guidelines">Community Guidelines</button> page — these terms are the enforceable version of the same rules.</p>
+      <h3>THE FOUNDER'S CALL</h3>
+      <p>The founder runs this community. He can remove any post, book or account that breaks these terms or the guidelines, and his call is final. Members can flag anything with the Report buttons — he sees every report.</p>
+      <h3>BUYING AND SELLING</h3>
+      <p>Buying and selling between members is <strong>paused right now</strong>. When it reopens, deals are between the members making them — you arrange payment and handoff with the other collector unless a listing offers card payment, which runs through Stripe. The site never holds your money.</p>
+      <h3>VALUES AND PRICES</h3>
+      <p>Values, estimates and market lists on this site are community information, offered for the love of the hobby. They're not a promise of what any book will sell for, and they're not financial advice.</p>
+      <h3>THE SITE AS IT IS</h3>
+      <p>The Collector's Hub is provided as-is. Features can change, move or retire as the community grows. We'll always keep the big changes visible right here.</p>
+      <h3>QUESTIONS</h3>
+      <p>Anything unclear? Ask through the <button type="button" class="text-link" data-action="goto-page" data-page="contact">Contact page</button>.</p>
+    </div>
+    ${pageLinksHtml("terms")}
+  </section>`;
+}
+function viewGuidelinesHtml() {
+  return `<section class="block">
+    <h2 class="view-title neon-text">COMMUNITY GUIDELINES</h2>
+    <p class="view-sub">How we treat each other in the Hub. Short, friendly, and the same rules for everybody — founder included.</p>
+    <div class="prose">
+      <h3>EVERY COLLECTOR BELONGS HERE</h3>
+      <p>First book or five-thousandth, raw or slabbed, dollar bin or grail wall — if you collect, you're one of us. Every collector. One community.</p>
+      <h3>BE REAL</h3>
+      <p>Post your own books and your own photos. Describe your books honestly — grade, signatures, defects and all. The community runs on trust.</p>
+      <h3>BE DECENT</h3>
+      <p>Comments and messages are for talking comics. No harassment, no hate, no threats, no tearing down somebody else's collection. Disagree about a grade all day — keep it about the book, never the person.</p>
+      <h3>NO SCAMS, NO SPAM</h3>
+      <p>No fake listings, no bait, no phishing, no flooding threads or inboxes with junk. If it would get you side-eyed at a comic shop counter, don't do it here.</p>
+      <h3>RESPECT PRIVACY</h3>
+      <p>What a book cost and what it's worth are private unless the owner shares them. Don't post another member's values, messages or personal information anywhere.</p>
+      <h3>TRADING ETIQUETTE</h3>
+      <p>When trading opens: describe honestly, agree clearly, follow through, and keep talking until the books land. Your word is your reputation here — and the whole community can see it.</p>
+      <h3>SEE SOMETHING? SAY SOMETHING</h3>
+      <p>Use the Report button on a book or a member, or write through the <button type="button" class="text-link" data-action="goto-page" data-page="contact">Contact page</button>. The founder reads every report himself.</p>
+      <h3>THE FINAL SAY</h3>
+      <p>The founder has the final say on what stays in the community. These guidelines are the friendly version of the <button type="button" class="text-link" data-action="goto-page" data-page="terms">Terms of Service</button>.</p>
+    </div>
+    ${pageLinksHtml("guidelines")}
+  </section>`;
+}
+function viewContactHtml() {
+  let inner;
+  if (!contactReady) {
+    inner = `<div class="values-panel">
+      <p class="vp-tag">CONTACT</p>
+      <p class="vp-note" style="margin-top:.4rem">Contact messages are being switched on — check back shortly. Everything else on the site works as normal.</p>
+    </div>`;
+  } else if (contactMsg) {
+    inner = `<div class="values-panel">
+      <p class="vp-tag">MESSAGE SENT</p>
+      <p class="vp-note" style="margin-top:.4rem"><strong>${esc(contactMsg)}</strong></p>
+      <div class="row-actions"><button type="button" class="btn btn-ghost btn-sm" data-action="contact-again">SEND ANOTHER MESSAGE</button></div>
+    </div>`;
+  } else {
+    inner = `<form id="contact-form" class="values-panel" style="display:block">
+      <p class="vp-tag">WRITE TO THE FOUNDER</p>
+      ${myProfile
+        ? `<p class="vp-note" style="margin-top:.4rem">You're signed in as ${esc(myProfile.display_name)} (@${esc(myProfile.handle)}) — your message will carry your name so the founder knows who's writing.</p>`
+        : `<p class="vp-note" style="margin-top:.4rem">No account needed — just your name, your email (so he can write back), and your message.</p>`}
+      <div class="field" style="margin-top:.8rem"><label class="label" for="contact-name">Your name</label>
+        <input class="input" id="contact-name" required maxlength="120" autocomplete="name" value="${esc(myProfile?.display_name || "")}" /></div>
+      <div class="field"><label class="label" for="contact-email">Your email</label>
+        <input class="input" id="contact-email" type="email" required maxlength="200" autocomplete="email" value="${esc(user?.email || "")}" /></div>
+      <div class="field"><label class="label" for="contact-message">Message</label>
+        <textarea class="input" id="contact-message" rows="5" required maxlength="2000" placeholder="What's up?"></textarea></div>
+      <p class="form-error" id="contact-error"></p>
+      <button type="submit" class="btn btn-pink" style="width:100%">SEND MESSAGE</button>
+    </form>`;
+  }
+  return `<section class="block">
+    <h2 class="view-title neon-text">CONTACT</h2>
+    <p class="view-sub">Questions, trouble signing in, a problem with a member, or a request to delete your account — send it here. The founder reads every message himself.</p>
+    ${inner}
+    ${pageLinksHtml("contact")}
+  </section>`;
+}
+async function onContactSubmit(e) {
+  e.preventDefault();
+  if (busy) return;
+  const name = $("#contact-name").value.trim();
+  const email = $("#contact-email").value.trim();
+  const message = $("#contact-message").value.trim();
+  const err = $("#contact-error");
+  err.textContent = "";
+  if (!name || !email || !message) {
+    err.textContent = "Fill in your name, your email and your message — the founder needs all three.";
+    return;
+  }
+  busy = true;
+  try {
+    const { error } = await sb.from("contact_messages").insert({
+      collector_id: myProfile ? myProfile.id : null,
+      name, email, message,
+    });
+    if (error) throw error;
+    contactMsg = "Message sent — the founder reads every one himself. If you asked a question, watch the email you gave for his reply.";
+    if (myProfile?.is_founder) await loadContactMessages();
+    setNotice("Message sent to the founder.");
+  } catch (ex) {
+    if (/contact_messages|PGRST205|404|does not exist/i.test(ex?.message || "")) {
+      // The table isn't there yet — degrade to the switching-on note,
+      // exactly like the other one-time updates.
+      contactReady = false;
+      contactMsg = "";
+    } else {
+      err.textContent = ex.message || "That didn't send — try again in a moment.";
+      busy = false;
+      return;
+    }
+  }
+  busy = false;
+  render();
+}
+function wireContact() {
+  const form = $("#contact-form");
+  if (form) form.addEventListener("submit", onContactSubmit);
+}
+
+/* ---------------- password reset ----------------
+   "Forgot password?" on the sign-in box sends Supabase's reset email
+   with the redirect pointed back at this page. The email link lands
+   here carrying a recovery session: Supabase fires PASSWORD_RECOVERY
+   (handled in the auth listener at the bottom) and the landing also
+   shows in the URL hash — boot() checks both. Either way the member
+   gets the set-a-new-password form, and saving it signs them in with
+   the new password. NOTE for the dashboard: the redirect only lands
+   if this site's URL is on the Supabase Auth redirect allowlist
+   (Authentication → URL Configuration — the Site URL covers the
+   origin; wildcards cover the rest). */
+function openForgotPassword() {
+  const prefill = $("#auth-email")?.value.trim() || user?.email || "";
+  openModal(`
+    ${modalHead("RESET YOUR PASSWORD")}
+    <p class="form-note">Type the email you joined with and we'll email you a link to set a new password. The link brings you right back here.</p>
+    <form id="forgot-form">
+      <div class="field"><label class="label" for="forgot-email">Email</label>
+        <input class="input" id="forgot-email" type="email" required autocomplete="email" value="${esc(prefill)}" /></div>
+      <p class="form-error" id="forgot-error"></p>
+      <button type="submit" class="btn btn-pink" style="width:100%">EMAIL ME THE RESET LINK</button>
+      <p class="form-note" style="margin-top:.6rem">Never got the email? Check spam — and make sure it's the address you joined with.</p>
+    </form>`);
+  $("#forgot-form").addEventListener("submit", onForgotSubmit);
+}
+async function onForgotSubmit(e) {
+  e.preventDefault();
+  if (busy) return;
+  busy = true;
+  const email = $("#forgot-email").value.trim();
+  const err = $("#forgot-error");
+  err.textContent = "";
+  try {
+    const { error } = await sb.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}${window.location.pathname}`,
+    });
+    if (error) throw error;
+    // Same answer whether or not the address has an account — the
+    // site never confirms who is or isn't a member.
+    openModal(`
+      ${modalHead("CHECK YOUR EMAIL")}
+      <p class="form-note">If ${esc(email)} has an account here, a password-reset link is on its way. Tap it and you'll land back on this site to pick a new password.</p>
+      <p class="form-note">Links don't last long — use it when it arrives. Nothing? Check spam, then try again.</p>
+      <button type="button" class="btn btn-pink" style="width:100%" data-action="close-modal">DONE</button>`);
+  } catch (ex) {
+    err.textContent = ex.message || "That didn't send — try again in a moment.";
+  } finally {
+    busy = false;
+  }
+}
+function openResetPassword() {
+  openModal(`
+    ${modalHead("SET A NEW PASSWORD")}
+    <p class="form-note">You're back — pick a new password and you're signed in with it straight away.</p>
+    <form id="reset-form">
+      <div class="field"><label class="label" for="reset-password">New password</label>
+        <input class="input" id="reset-password" type="password" required autocomplete="new-password" minlength="6" /></div>
+      <div class="field"><label class="label" for="reset-password-2">Type it again</label>
+        <input class="input" id="reset-password-2" type="password" required autocomplete="new-password" minlength="6" /></div>
+      <p class="form-error" id="reset-error"></p>
+      <button type="submit" class="btn btn-pink" style="width:100%">SAVE MY NEW PASSWORD</button>
+    </form>`);
+  $("#reset-form").addEventListener("submit", onResetSubmit);
+}
+async function onResetSubmit(e) {
+  e.preventDefault();
+  if (busy) return;
+  const pw = $("#reset-password").value;
+  const pw2 = $("#reset-password-2").value;
+  const err = $("#reset-error");
+  err.textContent = "";
+  if (pw !== pw2) {
+    err.textContent = "The two passwords don't match — type the same one twice.";
+    return;
+  }
+  busy = true;
+  try {
+    const { error } = await sb.auth.updateUser({ password: pw });
+    if (error) throw error;
+    recoveryPending = false;
+    try { window.history.replaceState({}, "", window.location.pathname); } catch { /* ignore */ }
+    closeModal();
+    setNotice("Password saved — you're signed in with your new password.");
+    const { data: sess } = await sb.auth.getSession();
+    user = sess.session?.user || null;
+    await refreshAll();
+    if (user && !myProfile) openProfileForm();
+    else render();
+  } catch (ex) {
+    err.textContent = ex.message || "That didn't save — try again.";
+  } finally {
+    busy = false;
+  }
+}
+
 /* ---------------- render ---------------- */
 function render() {
   renderHeader();
@@ -3014,6 +3330,10 @@ function render() {
     else if (view.kind === "radar") app.innerHTML = viewRadarHtml();
     else if (view.kind === "shop") app.innerHTML = viewShopHtml();
     else if (view.kind === "messages") app.innerHTML = viewMessagesHtml();
+    else if (view.kind === "privacy") app.innerHTML = viewPrivacyHtml();
+    else if (view.kind === "terms") app.innerHTML = viewTermsHtml();
+    else if (view.kind === "guidelines") app.innerHTML = viewGuidelinesHtml();
+    else if (view.kind === "contact") app.innerHTML = viewContactHtml();
     else if (view.kind === "admin") app.innerHTML = (myProfile && myProfile.is_founder) ? viewAdminHtml() : viewGalleryHtml();
   } catch (e) {
     app.innerHTML = `<p class="empty">Something went sideways rendering this view.</p>`;
@@ -3086,6 +3406,7 @@ function render() {
   wireUpcoming();
   wireMessages();
   wireShop();
+  wireContact();
   drawCollectionQr();
 }
 function setView(v) { view = v; render(); window.scrollTo({ top: 0 }); }
@@ -3320,11 +3641,13 @@ function openAuth(mode = "join") {
         <input class="input" id="auth-email" type="email" required autocomplete="email" /></div>
       <div class="field"><label class="label" for="auth-password">Password</label>
         <input class="input" id="auth-password" type="password" required autocomplete="${mode === "join" ? "new-password" : "current-password"}" minlength="6" /></div>
+      ${mode === "signin" ? `<p class="form-note" style="margin:.1rem 0 .4rem"><button type="button" class="text-link" data-action="forgot-password">Forgot password?</button> — we'll email you a link to set a new one.</p>` : ""}
       <p class="form-error" id="auth-error"></p>
       <button type="submit" class="btn btn-pink" style="width:100%">${mode === "join" ? "CREATE MY ACCOUNT" : "SIGN IN"}</button>
       <p class="form-note" style="margin-top:.6rem">${mode === "join"
         ? "After your account, you'll pick the name and handle for your shelf. Your collection values are private by default — always."
         : "Welcome back to the city."}</p>
+      ${mode === "join" ? `<p class="form-note">Joining means you agree to the <button type="button" class="text-link" data-action="goto-page" data-page="terms">Terms of Service</button>, and your info is handled under the <button type="button" class="text-link" data-action="goto-page" data-page="privacy">Privacy Policy</button>.</p>` : ""}
     </form>`);
   $("#auth-form").addEventListener("submit", onAuthSubmit);
 }
@@ -3437,6 +3760,7 @@ function openProfileForm() {
         </div>
         <button type="button" class="btn btn-ghost btn-sm" id="pf-msg-reset">RESET TO SITE DEFAULTS</button>
       </section>` : ""}
+      ${p ? "" : `<p class="form-note">Starting your shelf means you agree to the <button type="button" class="text-link" data-action="goto-page" data-page="terms">Terms of Service</button> and the <button type="button" class="text-link" data-action="goto-page" data-page="privacy">Privacy Policy</button>.</p>`}
       <p class="form-error" id="pf-error"></p>
       <button type="submit" class="btn btn-pink" style="width:100%">${p ? "SAVE PROFILE" : "START MY SHELF"}</button>
     </form>`);
@@ -5001,6 +5325,9 @@ document.addEventListener("click", (e) => {
     case "dismiss-notice": setNotice(""); break;
     case "close-modal": closeModal(); break;
     case "goto-shelf": setView({ kind: "shelf" }); break;
+    case "goto-page": closeModal(); setView({ kind: el.dataset.page }); break;
+    case "forgot-password": openForgotPassword(); break;
+    case "contact-again": contactMsg = ""; render(); break;
     case "shop-retry": shopState = { status: "idle", products: [] }; render(); break;
     case "goto-profile": closeModal(); setView({ kind: "profile", collectorId: id }); break;
     case "open-auth": openAuth(el.dataset.mode || "join"); break;
@@ -5179,6 +5506,24 @@ async function handleReturnParams() {
 }
 
 async function boot() {
+  // A password-reset email lands back here carrying its marker in
+  // the URL hash (#…&type=recovery). Note it now, before anything can
+  // clear the hash; once the session below is in, the set-a-new-
+  // password form opens (the PASSWORD_RECOVERY auth event is the
+  // second net). An expired or broken link carries an error in the
+  // hash instead — say so plainly and clean the URL so a reload
+  // doesn't replay it.
+  let authLinkError = "";
+  try {
+    const hash = new URLSearchParams((window.location.hash || "").replace(/^#/, ""));
+    if (hash.get("type") === "recovery") recoveryPending = true;
+    if (hash.get("error")) {
+      authLinkError = /otp_expired|access_denied/i.test(`${hash.get("error_code") || ""} ${hash.get("error") || ""}`)
+        ? "That email link has expired — reset links don't last long. Sign in and tap “Forgot password?” for a fresh one."
+        : "That email link didn't work — sign in and tap “Forgot password?” for a fresh one.";
+      window.history.replaceState({}, "", window.location.pathname + window.location.search);
+    }
+  } catch { /* ignore */ }
   try {
     const { data } = await sb.auth.getSession();
     user = data.session?.user || null;
@@ -5201,6 +5546,14 @@ async function boot() {
   const deepCollector = collectorFromUrl();
   if (deepCollector) view = { kind: "profile", collectorId: deepCollector.id };
   render();
+  if (authLinkError) setNotice(authLinkError);
+  if (recoveryPending) {
+    if (user) openResetPassword();
+    else {
+      recoveryPending = false;
+      setNotice("That reset link didn't sign you in — request a fresh one with “Forgot password?” on the sign-in box.");
+    }
+  }
   // Payments switch themselves on when the Stripe functions + keys
   // exist; until then this resolves to "off" and nothing changes.
   loadStripeConfig().then(async (on) => {
@@ -5212,6 +5565,18 @@ async function boot() {
   });
 }
 sb.auth.onAuthStateChange(async (_event, session) => {
+  // A password-reset link signs the member in with a recovery
+  // session: put the set-a-new-password form in front of them over
+  // whatever they're looking at. (boot() catches the same landing
+  // from the URL hash, in case this event fired before the listener
+  // settled — opening the form twice is harmless, it just redraws.)
+  if (_event === "PASSWORD_RECOVERY") {
+    recoveryPending = true;
+    if (session?.user) {
+      user = session.user;
+      openResetPassword();
+    }
+  }
   const nextUser = session?.user || null;
   if ((nextUser?.id || null) !== (user?.id || null)) {
     user = nextUser;

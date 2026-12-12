@@ -1248,6 +1248,49 @@ create policy "shirt_requests: member requests"
 grant select, insert on public.shirt_requests to authenticated;
 
 -- ----------------------------------------------------------------------------
+-- contact_messages — Contact page messages (see add-contact-messages.sql).
+-- One row per message from the site's Contact page: the sender's name
+-- and email as typed, their message, when it arrived, and — for a
+-- signed-in member — their collector id. INSERT is open to visitors
+-- and members (it is a public contact form; a member may only attach
+-- their OWN collector id, and the check constraints reject blank or
+-- oversized fields). SELECT is founder-only: names, emails and
+-- message bodies are private to the founder. No update or delete for
+-- anyone.
+-- ----------------------------------------------------------------------------
+create table if not exists public.contact_messages (
+  id           uuid primary key default gen_random_uuid(),
+  collector_id uuid references public.collectors (id) on delete set null,
+  name         text not null check (char_length(btrim(name)) between 1 and 120),
+  email        text not null check (char_length(btrim(email)) between 3 and 200),
+  message      text not null check (char_length(btrim(message)) between 1 and 2000),
+  created_at   timestamptz not null default now()
+);
+
+create index if not exists contact_messages_created_idx
+  on public.contact_messages (created_at desc);
+
+alter table public.contact_messages enable row level security;
+
+drop policy if exists "contact_messages: anyone sends" on public.contact_messages;
+create policy "contact_messages: anyone sends"
+  on public.contact_messages for insert
+  to anon, authenticated
+  with check (
+    collector_id is null
+    or collector_id = public.current_collector_id()
+  );
+
+drop policy if exists "contact_messages: founder reads" on public.contact_messages;
+create policy "contact_messages: founder reads"
+  on public.contact_messages for select
+  to authenticated
+  using (public.is_founder_collector());
+
+grant insert on public.contact_messages to anon, authenticated;
+grant select on public.contact_messages to authenticated;
+
+-- ----------------------------------------------------------------------------
 -- Public views (curated projections — the only public read paths that touch
 -- collectors and comic_values)
 -- ----------------------------------------------------------------------------

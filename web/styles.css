@@ -604,6 +604,23 @@ h3.sub-title { font-family: var(--font-display); font-size: 17px; margin: 2rem 0
 .market-closed .big { color: var(--accent); }
 footer.site { border-top: 1px solid var(--border); padding: 1.5rem 0 2.5rem; color: var(--dim); font-size: 13px; text-align: center; }
 
+/* footer page links + the plain-language pages (privacy / terms /
+   guidelines / contact) */
+.footer-links { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; margin-bottom: 1rem; }
+.footer-links button {
+  background: var(--surface); border: 2px solid var(--border); border-radius: 9999px;
+  color: var(--text); font-family: var(--font-display); font-size: 11px; padding: 0.5rem 0.85rem;
+}
+.text-link {
+  background: none; border: none; padding: 0; font: inherit; font-weight: 700;
+  color: var(--blue); text-decoration: underline; cursor: pointer;
+}
+.prose { max-width: 40rem; font-size: 15px; line-height: 1.6; color: #e8e6fb; }
+.prose h3 { font-family: var(--font-display); font-size: 15px; margin: 1.5rem 0 0.4rem; color: var(--text); }
+.prose p { margin: 0 0 0.7rem; overflow-wrap: break-word; }
+.prose ul { margin: 0 0 0.7rem; padding-left: 1.25rem; }
+.prose li { margin-bottom: 0.35rem; overflow-wrap: break-word; }
+
 /* ---------- book photos: detail gallery, listing strip, form extras ---------- */
 .photo-gallery { display: grid; gap: 0.6rem; }
 .detail-photo-main {
