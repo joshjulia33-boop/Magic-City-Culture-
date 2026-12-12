@@ -2000,3 +2000,51 @@ be run live by hand (step 3 at the bottom)**.
   the Site URL / redirect allowlist covers
   `https://magic-city-culture.vercel.app` so password-reset emails
   land back on the site.
+
+## Update — Landing hero moved above the section tabs (2026-12-11)
+
+Joshua's call from his phone screenshot: the order on the landing
+page was header → section tabs → hero (big logo, name, tagline). He
+asked for the reverse — logo and name first, tabs below them.
+
+- **What moved** (`web/index.html`, `web/app.js`, `web/styles.css`):
+  the hero is no longer rendered by `viewGalleryHtml()` into `#app`.
+  It now lives in `index.html` as a static `#site-hero` section in
+  its own `.wrap`, between the header and a matching `.wrap` that
+  holds `#main-nav` (the nav moved out of the sticky header; the
+  button markup is byte-identical). Document order is now header →
+  hero → nav → notice slot → main. The hero's logo image uses the
+  existing `data-mcc-logo` fill-in, same as the header badge.
+- **Visibility**: the hero belongs to the Gallery view alone, as
+  before. It starts `hidden` in the HTML and `render()` unhides it
+  only when `view.kind === "gallery"` — after `renderHeader()` has
+  bounced any unvisitable view (admin for non-founders, messages
+  signed out) back to the gallery, so the fallback gallery render
+  keeps its hero. `.hero[hidden] { display: none; }` was added
+  because the flex display would otherwise beat the hidden
+  attribute. Every other view shows header → nav → content, exactly
+  as it did when the hero simply wasn't in that view's markup.
+- **Nothing else changed**: all nav wiring is by `#main-nav` /
+  `.nav-btn` selectors (click handlers, `renderHeader()`'s ADMIN /
+  MESSAGES handling, fitText measuring), so tab switching, active
+  states and label fitting are untouched; the hero's own styles are
+  unchanged. The nav carries its own `padding: 0.6rem 0` now that it
+  no longer sits inside the header. One visible side effect of the
+  move: the sticky header is now just the masthead + brand row —
+  the tabs scroll away with the page instead of sticking.
+  `MCC_MARKET_OPEN` untouched.
+- **Verified**: pre-push, all three files' local blob SHAs matched
+  the remote head (`63fe0653`) exactly, so the change is the only
+  diff. `node --check` passes. A parser pass over the new
+  `index.html` confirms the order header → hero → nav → main, the
+  nav outside the header, the hero starting hidden with a
+  `data-mcc-logo` image, and all seven nav buttons intact.
+  Code push: commit `6392bf5c` (`web/index.html`, `web/app.js`,
+  `web/styles.css`); the pushed blobs match local byte for byte.
+  Live after the deploy: the served `index.html` / `app.js` /
+  `styles.css` on magic-city-culture.vercel.app match the local
+  files byte for byte, the served HTML carries the hero above the
+  nav, and the homepage returns HTTP 200. A fresh in-browser
+  tap-through at phone width was not run (this agent context can't
+  drive the live browser); the hero show/hide rests on the render()
+  check above plus the structural checks.
