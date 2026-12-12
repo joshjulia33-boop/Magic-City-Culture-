@@ -336,6 +336,15 @@ function collectorFromUrl() {
   if (handle) {
     const byHandle = profiles.find((p) => p.handle === handle);
     if (byHandle) return byHandle;
+    // The founder's retired handle (renamed to @thefounder,
+    // 2026-12-12): shirts and links printed with ?collector=joshua
+    // still land on his shelf. This only fires while NO member
+    // actually holds the old handle — a real registration of it
+    // wins the lookup above.
+    if (handle === "joshua") {
+      const founder = profiles.find((p) => p.handle === "thefounder");
+      if (founder) return founder;
+    }
   }
   return profiles.find((p) => p.id === raw.trim()) || null;
 }
@@ -4487,7 +4496,7 @@ function openProfileForm() {
       <div class="field"><label class="label" for="pf-name">Display name</label>
         <input class="input" id="pf-name" required maxlength="60" value="${esc(p?.display_name || "")}" placeholder="e.g. ComicFan305" /></div>
       ${p ? "" : `<div class="field"><label class="label" for="pf-handle">Handle (your @name, lowercase)</label>
-        <input class="input" id="pf-handle" required maxlength="30" pattern="[a-z0-9_]+" title="Lowercase letters, numbers and underscores only" placeholder="e.g. joshua" /></div>`}
+        <input class="input" id="pf-handle" required maxlength="30" pattern="[a-z0-9_]+" title="Lowercase letters, numbers and underscores only" placeholder="e.g. comicfan305" /></div>`}
       <div class="field"><label class="label" for="pf-city">City</label>
         <input class="input" id="pf-city" maxlength="60" value="${esc(p?.city || "")}" placeholder="Miami, FL" /></div>
       <div class="field"><label class="label" for="pf-bio">Bio</label>
