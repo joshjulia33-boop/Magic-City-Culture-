@@ -6223,6 +6223,23 @@ async function addKeyToWantList(keyId) {
    the ~3 MB greeting for visitors who don't ask for it. Once the
    data URI is on the element, the native controls take over. */
 let founderVideoLoading = false;
+let founderVideoScriptPromise = null;
+/* The one loader for the greeting's payload, shared by the hero
+   panel and the entry pre-show: founder-video.js is injected at
+   most once per page, however many doors ask for it. The promise
+   resets on failure so a later tap can retry. */
+function ensureFounderVideo() {
+  if (window.MCC_FOUNDER_VIDEO) return Promise.resolve();
+  if (founderVideoScriptPromise) return founderVideoScriptPromise;
+  founderVideoScriptPromise = new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "./founder-video.js";
+    s.onload = () => resolve();
+    s.onerror = () => { founderVideoScriptPromise = null; reject(new Error("The Founder's welcome failed to load")); };
+    document.head.appendChild(s);
+  });
+  return founderVideoScriptPromise;
+}
 function playFounderVideo() {
   const v = document.getElementById("founder-video");
   if (!v) return;
@@ -6236,15 +6253,164 @@ function playFounderVideo() {
   if (founderVideoLoading) return;
   founderVideoLoading = true;
   if (btn) btn.classList.add("loading");
-  const s = document.createElement("script");
-  s.src = "./founder-video.js";
-  s.onload = () => { founderVideoLoading = false; start(); };
-  s.onerror = () => {
+  ensureFounderVideo().then(() => {
+    founderVideoLoading = false;
+    if (btn) btn.classList.remove("loading");
+    start();
+  }).catch(() => {
     founderVideoLoading = false;
     if (btn) btn.classList.remove("loading");
     setNotice("The Founder's welcome wouldn't load — check your connection and tap again.");
-  };
-  document.head.appendChild(s);
+  });
+}
+
+/* ---------------- The Pre-Show: the entry intro ----------------
+   The Founder's welcome as the first thing a visitor sees — the
+   opening panel of the comic, a theme park ride pre-show
+   (index.html #site-intro). Rules of the room:
+   - Once per visit: a sessionStorage flag is set the moment the
+     pre-show opens, so moving around the app or refreshing within
+     the visit never replays it; a fresh visit (new session) gets
+     it again, members included. No permanent opt-out, no settings.
+   - Browsers refuse autoplay with sound, so the greeting autoplays
+     MUTED; 🔊 TAP FOR SOUND restarts it from the top with sound.
+     If even muted autoplay is refused, the poster stays up with a
+     play button (the same door reduced-motion visitors get).
+   - ENTER THE FLOOR is on screen from the first second and the ✕
+     sits in the corner — nobody is trapped. When the greeting
+     ends, ENTER pulses as the screen's hero.
+   - It can never block the floor: the overlay ships hidden, every
+     failure path (payload error, video error, a throw anywhere in
+     setup) leaves ENTER working, and a password-reset landing
+     skips it entirely so the reset form is never stepped in front
+     of. The payload is the shared founder-video.js — the intro and
+     the hero panel never download a second copy. */
+const INTRO_SEEN_KEY = "mcc_intro_seen";
+let introActive = false;
+
+function introSeen() {
+  try { return window.sessionStorage.getItem(INTRO_SEEN_KEY) === "1"; } catch { return false; }
+}
+function markIntroSeen() {
+  try { window.sessionStorage.setItem(INTRO_SEEN_KEY, "1"); } catch { /* storage refused (private mode): the pre-show may replay on refresh — never an error worth showing */ }
+}
+function introReducedMotion() {
+  try { return typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+  catch { return false; }
+}
+
+function initIntro() {
+  const overlay = document.getElementById("site-intro");
+  if (!overlay) return;
+  try {
+    if ((window.location.hash || "").includes("type=recovery")) return;
+    if (introSeen()) return;
+    const v = document.getElementById("intro-video");
+    if (!v) return;
+    markIntroSeen();
+    introActive = true;
+    if (window.MCC_FOUNDER_PORTRAIT) v.poster = window.MCC_FOUNDER_PORTRAIT;
+    overlay.hidden = false;
+    document.body.classList.add("intro-open");
+    const enterBtn = overlay.querySelector(".intro-enter");
+    const soundBtn = overlay.querySelector(".intro-sound");
+    const playBtn = overlay.querySelector(".intro-play");
+    const note = overlay.querySelector("[data-intro-note]");
+    try { if (enterBtn) enterBtn.focus({ preventScroll: true }); } catch { /* focus is a nicety, never a blocker */ }
+
+    const showPlayFallback = () => {
+      if (playBtn) playBtn.hidden = false;
+      if (soundBtn) soundBtn.hidden = true;
+    };
+    const failSoft = () => {
+      showPlayFallback();
+      if (note) note.hidden = false;
+    };
+    v.addEventListener("error", () => { if (introActive) failSoft(); });
+    v.addEventListener("ended", () => {
+      overlay.classList.add("intro-ended");
+      if (soundBtn) soundBtn.hidden = true;
+      const sub = overlay.querySelector(".intro-sub");
+      if (sub) sub.textContent = "The floor is yours, collector.";
+      if (enterBtn) enterBtn.classList.add("intro-enter-hero");
+    });
+
+    if (introReducedMotion()) {
+      // No motion uninvited: the poster still, a play button, and
+      // the door. Tapping play starts the greeting WITH sound.
+      showPlayFallback();
+      return;
+    }
+    ensureFounderVideo().then(() => {
+      if (!introActive) return;
+      if (window.MCC_FOUNDER_VIDEO && !v.getAttribute("src")) v.src = window.MCC_FOUNDER_VIDEO;
+      v.muted = true;
+      const p = v.play();
+      if (p && p.catch) p.catch(showPlayFallback);
+    }).catch(() => { if (introActive) failSoft(); });
+  } catch {
+    // The pre-show must never stand between a visitor and the floor.
+    introActive = false;
+    overlay.hidden = true;
+    document.body.classList.remove("intro-open");
+  }
+}
+
+function dismissIntro() {
+  const overlay = document.getElementById("site-intro");
+  if (!overlay || overlay.hidden) return;
+  introActive = false;
+  const v = document.getElementById("intro-video");
+  if (v) { try { v.pause(); } catch { /* ignore */ } }
+  overlay.classList.add("intro-leaving");
+  document.body.classList.remove("intro-open");
+  setTimeout(() => {
+    overlay.hidden = true;
+    overlay.classList.remove("intro-leaving");
+  }, introReducedMotion() ? 40 : 380);
+}
+
+/* 🔊 TAP FOR SOUND: the deliberate gesture that lets the greeting
+   restart from the top WITH sound. */
+function introSoundOn() {
+  const overlay = document.getElementById("site-intro");
+  const v = document.getElementById("intro-video");
+  if (!overlay || !v) return;
+  const soundBtn = overlay.querySelector(".intro-sound");
+  if (soundBtn) soundBtn.hidden = true;
+  ensureFounderVideo().then(() => {
+    if (window.MCC_FOUNDER_VIDEO && !v.getAttribute("src")) v.src = window.MCC_FOUNDER_VIDEO;
+    v.muted = false;
+    try { v.currentTime = 0; } catch { /* a stream that refuses the seek still plays */ }
+    const p = v.play();
+    if (p && p.catch) p.catch(() => {});
+  }).catch(() => {
+    const note = overlay.querySelector("[data-intro-note]");
+    if (note) note.hidden = false;
+  });
+}
+
+/* The play door (reduced motion, or autoplay refused): a tap is a
+   sound-allowed gesture, so the greeting starts WITH sound and
+   gains its native controls. */
+function introPlay() {
+  const overlay = document.getElementById("site-intro");
+  const v = document.getElementById("intro-video");
+  if (!overlay || !v) return;
+  const playBtn = overlay.querySelector(".intro-play");
+  const soundBtn = overlay.querySelector(".intro-sound");
+  ensureFounderVideo().then(() => {
+    if (window.MCC_FOUNDER_VIDEO && !v.getAttribute("src")) v.src = window.MCC_FOUNDER_VIDEO;
+    v.muted = false;
+    v.controls = true;
+    const p = v.play();
+    if (p && p.catch) p.catch(() => {});
+    if (playBtn) playBtn.hidden = true;
+    if (soundBtn) soundBtn.hidden = true;
+  }).catch(() => {
+    const note = overlay.querySelector("[data-intro-note]");
+    if (note) note.hidden = false;
+  });
 }
 
 /* ---------------- events & init ---------------- */
@@ -6261,6 +6427,9 @@ document.addEventListener("click", (e) => {
     case "goto-shelf": setView({ kind: "shelf" }); break;
     case "enter-floor": scrollToSel("#floor-map"); break;
     case "play-founder-video": playFounderVideo(); break;
+    case "intro-enter": dismissIntro(); break;
+    case "intro-sound": introSoundOn(); break;
+    case "intro-play": introPlay(); break;
     case "floor-nav": floorNav(el.dataset.target); break;
     case "goto-page": closeModal(); setView({ kind: el.dataset.page }); break;
     case "forgot-password": openForgotPassword(); break;
@@ -6360,7 +6529,7 @@ document.querySelectorAll("#main-nav .nav-btn").forEach((b) => {
     setView({ kind: b.dataset.view });
   });
 });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { if (introActive) dismissIntro(); else closeModal(); } });
 // Cover photos: if an image fails to load for any visitor (bad URL,
 // missing file), swap its card back to the colour tile rendered beneath
 // it rather than leaving a broken-image icon. Capture phase, because
@@ -6534,4 +6703,5 @@ sb.auth.onAuthStateChange(async (_event, session) => {
     render();
   }
 });
+initIntro();
 boot();
