@@ -1367,7 +1367,7 @@ button.stage-card { cursor: pointer; }
 .stage-tag.blue { background: var(--blue); color: #0d0b24; }
 @media (min-width: 760px) { .stage-cards > :nth-child(2) { transform: translateY(-0.45rem); } }
 
-/* THE FLOOR MAP: eight hanging-sign cards under a YOU ARE HERE
+/* THE FLOOR MAP: nine hanging-sign cards under a YOU ARE HERE
    heading. Each plaque hangs from two short cables and tilts a
    degree — pink one way, sunset orange the other — straightening
    under the pointer or the keyboard. Two columns on phones, four
@@ -1684,3 +1684,82 @@ footer.site::before {
   background: var(--surface-alt); border: 2px solid var(--ink);
   box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
 }
+
+/* ---------- THE KEY VAULT (2026-12-12) ----------
+   The vault view, its Exhibit Hall entry sign, the key cards and
+   the key-notes panel that rides both the vault detail and any
+   matching book's detail page. All in the convention language:
+   hard ink edges, hard offset shadows, gold for the vault (the
+   grail gold's deeper cousin), hanging-sign titles via .heat-title.
+   Nothing here animates, and every rule keeps text inside its box
+   at phone widths (minmax(0,1fr) grids come from .grid itself). */
+
+/* The KEY badge on book cards — white on ink, unmistakable next to
+   the coloured badges, and it never carries a price. */
+.badge.key { background: #fff; color: var(--ink); border: 1px solid var(--ink); }
+
+/* The Exhibit Hall entry: the .heat frame in vault gold. */
+.vault-entry { border-color: #f5c542; }
+.vault-entry .row-actions { margin-top: 0.7rem; }
+
+/* The vault view's own title, one size up from a section sign. */
+.vault-title { font-size: 21px; }
+@media (min-width: 640px) { .vault-title { font-size: 26px; } }
+.vault .toolbar { margin-top: 1rem; }
+.vault-note {
+  margin-top: 1.1rem; font-size: 12.5px; line-height: 1.55;
+  color: var(--dim); max-width: 38rem;
+}
+
+/* Key cards: the shared .card frame, with the vault's own meta
+   lines under the title. */
+.key-meta { margin: 0.2rem 0 0; font-size: 12px; font-weight: 700; color: var(--dim); }
+.key-own { margin: 0.35rem 0 0; font-size: 12px; font-weight: 800; color: #f5c542; }
+.key-type {
+  display: inline-block; margin-top: 0.4rem;
+  font-size: 10px; font-weight: 800; letter-spacing: 0.05em;
+  padding: 0.16rem 0.45rem; border-radius: 3px;
+  border: 1.5px solid var(--ink); background: #000; color: #fff;
+  max-width: 100%; overflow-wrap: break-word;
+}
+.key-type.first { background: var(--accent); }
+.key-type.origin { background: var(--blue); color: #000; }
+.key-type.cover { background: #f5c542; color: #000; }
+.key-type.solo { background: #7b2ff7; }
+.key-type.event { background: var(--orange); color: #000; }
+
+/* The key-notes panel — the heart of the feature. A gold-edged
+   frame with a hard shadow; it sits at the TOP of a matching
+   book's detail meta and under the vault detail's own facts. */
+.key-notes {
+  border: 2px solid #f5c542; border-radius: 10px;
+  background: linear-gradient(180deg, rgba(245, 197, 66, 0.10), rgba(245, 197, 66, 0.02) 60%), var(--surface);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
+  padding: 0.7rem 0.8rem 0.8rem; margin: 0 0 0.9rem;
+}
+.key-notes-head {
+  margin: 0; font-family: var(--font-display); font-size: 14.5px;
+  letter-spacing: 0.02em; color: #ffd9a3; line-height: 1.25;
+}
+.key-notes-meta {
+  margin: 0.45rem 0 0; display: flex; flex-wrap: wrap;
+  align-items: center; gap: 0.4rem;
+}
+.key-notes-meta .key-type { margin-top: 0; }
+.key-notes-era { font-size: 12px; font-weight: 700; color: var(--dim); }
+.key-notes ul { margin: 0.55rem 0 0; padding-left: 1.15rem; }
+.key-notes li {
+  font-size: 14px; font-weight: 600; line-height: 1.45;
+  margin: 0.22rem 0; overflow-wrap: break-word;
+}
+.key-notes .btn { margin-top: 0.6rem; }
+
+/* Vault detail: the description line and the ownership banner. */
+.key-desc { font-size: 14.5px; line-height: 1.55; color: #e8e6ff; }
+.key-own-banner {
+  border: 2px solid #f5c542; border-radius: 8px;
+  background: rgba(245, 197, 66, 0.13); color: #ffd9a3;
+  font-family: var(--font-display); font-size: 14px; text-align: center;
+  padding: 0.6rem 0.7rem; margin: 0 0 0.6rem; line-height: 1.3;
+}
+.key-onwant { font-size: 13.5px; font-weight: 700; line-height: 1.5; color: var(--blue); }

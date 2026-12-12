@@ -236,12 +236,15 @@ let heatPaused = false;          // heat monitor: pause auto-cycle on hover/touc
 let upcIndex = 0;                // hot up & coming: slide currently showing
 let upcTimer = null;             // hot up & coming: auto-cycle interval (cleared every render)
 let upcPaused = false;           // hot up & coming: pause auto-cycle on hover/touch
-let view = { kind: "gallery" };  // gallery | market | trade | profile | shelf | radar | shop | admin (founder only) | messages (signed-in) | privacy | terms | guidelines | contact
+let view = { kind: "gallery" };  // gallery | market | trade | profile | shelf | radar | shop | vault | admin (founder only) | messages (signed-in) | privacy | terms | guidelines | contact
 let gallerySearch = "";
 let galleryFilter = "all";       // all | covers | signed | graded | for_sale
 let galleryGroup = false;
 let shelfSearch = "";
 let shelfFilter = "all";         // all | covers | signed | graded | for_sale
+let vaultSearch = "";            // key vault: search text (title / character)
+let vaultFilter = "all";         // key vault: all | first | origin | cover | solo | event | golden | silver | bronze | modern
+let vaultKeyId = null;           // key vault: key whose detail modal is open
 let busy = false;
 
 const profileById = (id) => profiles.find((p) => p.id === id) || null;
@@ -325,6 +328,11 @@ function badgesHtml(c) {
   // The member's one grail (add-grail.sql). is_grail is simply absent
   // until that SQL runs, so the badge stays off every card before then.
   if (c.is_grail) h += `<span class="badge grail">🏆 GRAIL</span>`;
+  // A book that matches a Key Vault entry (same normalised title +
+  // issue) wears the KEY badge on every card — gallery, shelves,
+  // market picks. Being a key issue is a public fact about the book;
+  // the badge never carries any value or price.
+  if (keyMatchFor(c)) h += `<span class="badge key">🗝️ KEY</span>`;
   if (c.is_signed) h += `<span class="badge signed">SIGNED</span>`;
   if (c.has_coa) h += `<span class="badge coa">COA</span>`;
   if (c.has_remark) h += `<span class="badge remark">REMARQUED</span>`;
@@ -1170,7 +1178,7 @@ function mainStageHtml() {
    The Lovable landing prototype's two middle sections, rebuilt in
    the site's own code (2026-12-12). THE FLOOR MAP tops the Exhibit
    Hall floor — directly under the tabs, above the book floor — as
-   eight hanging-sign cards in the prototype's style: cards for the
+   hanging-sign cards in the prototype's style: cards for the
    floor's own sections scroll to them (their sections carry the
    sec-* ids), cards for other views switch views, and MY BADGE
    follows the visitor's state (a member lands on their shelf, a
@@ -1191,6 +1199,7 @@ function floorMapHtml() {
     ["swag", "FREE SWAG TABLE", "Free comics to read."],
     ["shop", "DEALERS ROOM", "Shop shirts and hats."],
     ["badge", "MY BADGE", "Your profile and collection shelf."],
+    ["vault", "THE KEY VAULT", "First appearances and landmark issues."],
   ];
   return `<section class="floor-map" id="floor-map" aria-label="Convention floor map">
     <p class="fm-kicker">YOU ARE HERE ★</p>
@@ -1267,6 +1276,7 @@ function scrollToSel(sel) {
   return true;
 }
 function floorNav(target) {
+  if (target === "vault") { setView({ kind: "vault" }); return; }
   if (target === "radar") { setView({ kind: "radar" }); return; }
   if (target === "shop") { setView({ kind: "shop" }); return; }
   if (target === "badge") {
@@ -1331,6 +1341,7 @@ function viewGalleryHtml() {
   ${badgeStripHtml()}
   ${featuredStripHtml()}
   ${wallOfGrailsHtml()}
+  ${vaultEntryHtml()}
   ${pollPanelHtml()}
   ${heatCarouselHtml()}
   ${upcomingCarouselHtml()}
@@ -3540,6 +3551,7 @@ function render() {
     else if (view.kind === "shelf") app.innerHTML = viewShelfHtml();
     else if (view.kind === "radar") app.innerHTML = viewRadarHtml();
     else if (view.kind === "shop") app.innerHTML = viewShopHtml();
+    else if (view.kind === "vault") app.innerHTML = viewVaultHtml();
     else if (view.kind === "messages") app.innerHTML = viewMessagesHtml();
     else if (view.kind === "privacy") app.innerHTML = viewPrivacyHtml();
     else if (view.kind === "terms") app.innerHTML = viewTermsHtml();
@@ -3574,6 +3586,16 @@ function render() {
   }
   const groupToggle = $("#gallery-group");
   if (groupToggle) groupToggle.addEventListener("change", (e) => { galleryGroup = e.target.checked; render(); });
+  const vaultSearchEl = $("#vault-search");
+  if (vaultSearchEl) {
+    vaultSearchEl.addEventListener("input", (e) => {
+      vaultSearch = e.target.value;
+      const pos = e.target.selectionStart;
+      render();
+      const s2 = $("#vault-search");
+      if (s2) { s2.focus(); s2.setSelectionRange(pos, pos); }
+    });
+  }
   const shelfSearchEl = $("#shelf-search");
   if (shelfSearchEl) {
     shelfSearchEl.addEventListener("input", (e) => {
@@ -3796,6 +3818,7 @@ function renderDetailModal(c) {
     <div class="detail-grid">
       <div>${detailGalleryHtml(c)}</div>
       <div class="detail-meta">
+        ${keyNotesSectionHtml(c)}
         ${c.publisher ? `<p><span class="k">Publisher</span>${esc(c.publisher)}</p>` : ""}
         ${c.variant ? `<p><span class="k">Variant</span>${esc(c.variant)}</p>` : ""}
         ${c.grade ? `<p><span class="k">Grade</span>${esc(c.grade)}</p>` : ""}
@@ -5527,6 +5550,238 @@ function wireUpcoming() {
   }, 4000);
 }
 
+/* ---------------- the key vault ----------------
+   THE KEY VAULT (2026-12-12): the hobby's landmark issues — first
+   appearances, origins, iconic covers, first solo titles and major
+   events — as a clean, searchable vault in the site's con style.
+   The catalogue is a static dataset (web/keys.js, window.MCC_KEYS)
+   compiled from public comics facts, every line written in this
+   site's own words; there are NO prices in it anywhere (it is a
+   knowledge feature, not a price guide), and covers stay the styled
+   placeholder tile until an exact-issue cover is verified — never a
+   wrong cover. The vault is a view of its own, reached from the
+   floor map and the Exhibit Hall entry sign (no ninth nav tab),
+   with a back button to the Exhibit Hall.
+
+   Matching: a book matches a key on the same normalised title +
+   issue the Want List matcher uses (wantTitleKey / wantIssueKey).
+   Matches drive three things, all computed on the visitor's own
+   device from data already loaded: the 🗝️ KEY badge on book cards
+   (badgesHtml), the "WHAT'S IN THIS BOOK" key-notes panel on a
+   book's detail page (renderDetailModal), and — for the signed-in
+   member only, against their OWN shelf — "YOU OWN THIS KEY" and
+   the WANT IT button that files the key on their existing Want
+   List (a wishlist book, exactly like Add a Book with status
+   Wishlist). Ownership is only ever checked against the member's
+   own books for their own eyes; the public surfaces learn nothing
+   but "this book is a key issue", which is a public fact. */
+const KEY_TYPE_LABELS = { first: "First Appearance", origin: "Origin", cover: "Iconic Cover", solo: "First Solo Title", event: "Major Event" };
+const KEY_ERA_LABELS = { golden: "Golden Age", silver: "Silver Age", bronze: "Bronze Age", modern: "Modern Age" };
+function keyItems() {
+  const d = window.MCC_KEYS;
+  return d && Array.isArray(d.items) ? d.items : [];
+}
+function keyEraOf(year) {
+  if (year <= 1955) return "golden";
+  if (year <= 1969) return "silver";
+  if (year <= 1984) return "bronze";
+  return "modern";
+}
+function keyById(id) {
+  return keyItems().find((k) => k.id === id) || null;
+}
+function keyMatchFor(book) {
+  if (!book) return null;
+  const bt = wantTitleKey(book.title);
+  const bi = wantIssueKey(book.issue);
+  if (!bt || !bi) return null;
+  return keyItems().find((k) => wantTitleKey(k.title) === bt && wantIssueKey(k.issue) === bi) || null;
+}
+function myOwnedCopyOf(key) {
+  if (!myProfile || !key) return null;
+  const kt = wantTitleKey(key.title);
+  const ki = wantIssueKey(key.issue);
+  return myComics.find((c) => c.status !== "wishlist" && c.status !== "sold"
+    && wantTitleKey(c.title) === kt && wantIssueKey(c.issue) === ki) || null;
+}
+function myWantOf(key) {
+  if (!key) return null;
+  return myWantList().find((w) => wantBooksMatch(w, key)) || null;
+}
+/* A vault entry dressed as a book so the site's own cover renderer
+   draws its tile (or its verified cover, the day one exists). */
+function keyCoverComic(k, large = false) {
+  const idx = Math.max(0, keyItems().indexOf(k));
+  return {
+    title: k.title, issue: k.issue, publisher: k.publisher, variant: "",
+    cover_url: k.coverUrl || null,
+    cover_color: COVER_COLORS[idx % COVER_COLORS.length],
+  };
+}
+/* The key-notes panel: the heart of the vault. The same framed
+   panel rides the vault's own detail and — via keyNotesSectionHtml
+   — the detail page of ANY book that matches a key, so a member
+   browsing the Exhibit Hall learns what makes the book in front of
+   them matter. Facts only, in our own words; never a price. */
+function keyPanelHtml(k, withVaultLink) {
+  const notes = Array.isArray(k?.keyNotes) ? k.keyNotes.filter(Boolean) : [];
+  if (!k || !notes.length) return "";
+  return `<div class="key-notes">
+    <p class="key-notes-head">🗝️ WHAT'S IN THIS BOOK</p>
+    <p class="key-notes-meta"><span class="badge key">🗝️ KEY ISSUE</span><span class="key-type ${esc(k.type)}">${esc(KEY_TYPE_LABELS[k.type] || k.type)}</span><span class="key-notes-era">${esc(String(k.year))} • ${esc(KEY_ERA_LABELS[keyEraOf(k.year)])}</span></p>
+    <ul>${notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>
+    ${withVaultLink ? `<button type="button" class="btn btn-ghost btn-sm" data-action="open-key" data-key="${esc(k.id)}">SEE IT IN THE KEY VAULT →</button>` : ""}
+  </div>`;
+}
+function keyNotesSectionHtml(c) {
+  const k = keyMatchFor(c);
+  return k ? keyPanelHtml(k, true) : "";
+}
+function filteredKeys() {
+  const q = vaultSearch.trim().toLowerCase();
+  return keyItems().filter((k) => {
+    if (vaultFilter === "first" || vaultFilter === "origin" || vaultFilter === "cover" || vaultFilter === "solo" || vaultFilter === "event") {
+      if (k.type !== vaultFilter) return false;
+    } else if (vaultFilter !== "all") {
+      if (keyEraOf(k.year) !== vaultFilter) return false;
+    }
+    if (!q) return true;
+    return (k.title || "").toLowerCase().includes(q)
+      || (k.characters || "").toLowerCase().includes(q)
+      || (k.issue || "").toLowerCase().includes(q);
+  });
+}
+function vaultCardHtml(k) {
+  const owned = myOwnedCopyOf(k);
+  return `<article class="card key-card">
+    <button type="button" class="cover-btn" data-action="open-key" data-key="${esc(k.id)}" aria-label="Open the vault file on ${esc(k.title)} ${esc(k.issue)}">${coverHtml(keyCoverComic(k))}</button>
+    <div class="card-body">
+      <p class="title">${esc(k.title)} ${esc(k.issue)}</p>
+      <p class="key-meta">${esc(String(k.year))} • ${esc(KEY_ERA_LABELS[keyEraOf(k.year)])}</p>
+      <span class="key-type ${esc(k.type)}">${esc(KEY_TYPE_LABELS[k.type] || k.type)}</span>
+      ${owned ? `<p class="key-own">🗝️ YOU OWN THIS KEY</p>` : ""}
+    </div>
+  </article>`;
+}
+function vaultEntryHtml() {
+  const keys = keyItems();
+  if (!keys.length) return "";
+  const mine = myProfile ? keys.filter((k) => myOwnedCopyOf(k)).length : 0;
+  return `<section class="heat vault-entry">
+    <h2 class="heat-title">🗝️ THE KEY VAULT</h2>
+    <p class="view-sub">${keys.length} landmark issues — first appearances, origins and iconic covers — catalogued in the vault.${myProfile
+      ? ` Books that match a key wear a 🗝️ KEY badge, and ${mine} of the vault's keys ${mine === 1 ? "is" : "are"} already on your shelf.`
+      : " Join the Hub to see which keys are already on your shelf — and hunt the rest."}</p>
+    <div class="row-actions"><button type="button" class="btn btn-pink" data-action="goto-vault">ENTER THE VAULT →</button></div>
+  </section>`;
+}
+function viewVaultHtml() {
+  const keys = keyItems();
+  const filtered = filteredKeys();
+  const chips = [
+    ["all", `All Keys (${keys.length})`],
+    ["first", "First Appearances"],
+    ["origin", "Origins"],
+    ["cover", "Iconic Covers"],
+    ["solo", "First Solo Titles"],
+    ["event", "Major Events"],
+    ["golden", "Golden Age"],
+    ["silver", "Silver Age"],
+    ["bronze", "Bronze Age"],
+    ["modern", "Modern Age"],
+  ];
+  return `<section class="block vault">
+    <button type="button" class="btn btn-ghost btn-sm" data-action="vault-back">← BACK TO THE EXHIBIT HALL</button>
+    <h2 class="heat-title vault-title">🗝️ THE KEY VAULT</h2>
+    <p class="view-sub">The hobby's crown jewels — the first appearances, origins and landmark issues every collector should know. Open a key to read what's inside it, check which keys are already on your shelf, and file the rest on your Want List.</p>
+    <div class="toolbar">
+      <label class="sr-only" for="vault-search" style="position:absolute;left:-9999px">Search the Key Vault</label>
+      <input id="vault-search" class="input grow" type="search" placeholder="Search titles or characters — try “Wolverine”…" value="${esc(vaultSearch)}" />
+    </div>
+    <div class="filter-row" role="group" aria-label="Filter the vault">
+      ${chips.map(([k2, label]) => `<button type="button" class="chip" data-action="vault-filter" data-filter="${k2}" aria-pressed="${vaultFilter === k2}">${esc(label)}</button>`).join("")}
+    </div>
+    ${filtered.length
+      ? `<div class="grid">${filtered.map(vaultCardHtml).join("")}</div>`
+      : `<p class="empty">No keys match that search. Try another hero, or clear the filters.</p>`}
+    <p class="vault-note">Key facts are public record — first appearances, origins and landmark issues, compiled from publisher and comics-history sources and written in our own words. Which keys you own is matched on your own device against your own shelf; nothing about your collection is shared, and the vault never shows prices.</p>
+  </section>`;
+}
+function openKeyDetail(keyId) {
+  const k = keyById(keyId);
+  if (!k) return;
+  vaultKeyId = keyId;
+  renderKeyModal(k);
+}
+function renderKeyModal(k) {
+  const owned = myOwnedCopyOf(k);
+  const want = myProfile ? myWantOf(k) : null;
+  let actionHtml;
+  if (!user) {
+    actionHtml = `<p class="form-note">Join the Hub to track which keys sit on your own shelf — and to hunt the rest on your Want List.</p>
+      <div class="row-actions"><button type="button" class="btn btn-pink" data-action="open-auth" data-mode="join">GRAB YOUR BADGE — JOIN FREE</button></div>`;
+  } else if (!myProfile) {
+    actionHtml = `<p class="form-note">Create your collector profile to track your keys and build your Want List.</p>
+      <div class="row-actions"><button type="button" class="btn btn-pink" data-action="create-profile">CREATE PROFILE</button></div>`;
+  } else if (owned) {
+    actionHtml = `<div class="key-own-banner">🗝️ YOU OWN THIS KEY</div>
+      <div class="row-actions"><button type="button" class="btn btn-pink" data-action="open-detail" data-id="${owned.id}">VIEW MY COPY →</button></div>`;
+  } else if (want) {
+    actionHtml = `<p class="key-onwant">🎯 Already on your Want List — the hunt is on. When another member shelves a copy, it shows up in your Want List panel and your Notifications.</p>`;
+  } else {
+    actionHtml = `<div class="row-actions"><button type="button" class="btn btn-pink" data-action="key-want" data-key="${esc(k.id)}">🎯 WANT IT — ADD TO MY WANT LIST</button></div>`;
+  }
+  openModal(`
+    ${modalHead(`${k.title} ${k.issue}`)}
+    <div class="detail-grid">
+      <div>${coverHtml(keyCoverComic(k, true), true)}</div>
+      <div class="detail-meta">
+        <p><span class="k">Publisher</span>${esc(k.publisher)}</p>
+        <p><span class="k">Year</span>${esc(String(k.year))}</p>
+        <p><span class="k">Era</span>${esc(KEY_ERA_LABELS[keyEraOf(k.year)])}</p>
+        <p><span class="k">Key type</span>${esc(KEY_TYPE_LABELS[k.type] || k.type)}</p>
+        <p><span class="k">Featuring</span>${esc(k.characters)}</p>
+        <p class="key-desc">${esc(k.desc)}</p>
+        ${actionHtml}
+      </div>
+    </div>
+    ${keyPanelHtml(k, false)}`, true);
+}
+/* WANT IT files the key on the member's existing Want List — the
+   same wishlist book Add a Book makes (status "wishlist"), so the
+   Want List panel, its member-match notes and the want-list
+   Notifications all pick it up with no new plumbing. */
+async function addKeyToWantList(keyId) {
+  const k = keyById(keyId);
+  if (!k || busy) return;
+  if (!user) { openAuth("join"); return; }
+  if (!myProfile) { openProfileForm(); return; }
+  if (myOwnedCopyOf(k)) { setNotice("You already own this key — check your shelf."); return; }
+  if (myWantOf(k)) { setNotice("That key is already on your Want List."); return; }
+  busy = true;
+  try {
+    const payload = {
+      title: k.title, issue: k.issue, publisher: k.publisher,
+      variant: "", grade: "", is_signed: false,
+      status: "wishlist", asking_price_cents: null,
+      cover_color: pickTileColor(),
+    };
+    const { data, error } = await sb.from("comics").insert({ ...payload, collector_id: myProfile.id }).select("id").single();
+    if (error) throw error;
+    myComics.unshift({
+      ...payload, id: data.id, collector_id: myProfile.id,
+      cover_url: null, created_at: new Date().toISOString(),
+    });
+    setNotice(`🎯 ${k.title} ${k.issue} is on your Want List — track the hunt from your badge (My Shelf).`);
+    render();
+    if (vaultKeyId === keyId) renderKeyModal(k);
+  } catch (ex) {
+    setNotice(ex.message || "That didn't save — try again.");
+  } finally {
+    busy = false;
+  }
+}
+
 /* ---------------- events & init ---------------- */
 document.addEventListener("click", (e) => {
   const backdrop = e.target.closest?.("[data-action-backdrop]");
@@ -5618,6 +5873,11 @@ document.addEventListener("click", (e) => {
     case "notifications-seen": markNotificationsSeen(); break;
     case "copy-collection-link": copyCollectionLink(); break;
     case "goto-shop": setView({ kind: "shop" }); break;
+    case "goto-vault": closeModal(); setView({ kind: "vault" }); break;
+    case "vault-back": setView({ kind: "gallery" }); break;
+    case "vault-filter": vaultFilter = el.dataset.filter; render(); break;
+    case "open-key": openKeyDetail(el.dataset.key); break;
+    case "key-want": addKeyToWantList(el.dataset.key); break;
     case "shirt-request-submit": submitShirtRequest(); break;
     case "add-book": openComicForm(null); break;
     case "edit-book": openComicForm(id); break;
