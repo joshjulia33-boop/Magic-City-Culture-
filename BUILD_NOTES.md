@@ -2189,3 +2189,99 @@ landing's order and the signage styling changed.
   this agent context's browsers can't reach the live site; the
   behaviour rests on the identical files' local headless runs
   above, the same standard as the previous changes.
+
+## Update — Lovable prototype ported into the real landing (2026-12-12)
+
+Joshua picked the route himself: "Rebuild the real site's landing
+to match it" — the Lovable landing prototype (miami-comic-collector-
+hub.lovable.app, project 57e50bd7-b76d-498d-95b5-431ea2bb20d6) was
+studied (its `src/routes/index.tsx` + `src/styles.css`) and its
+design re-implemented in the site's own vanilla code and palette.
+No React/Tailwind was imported and nothing about routing, views or
+data changed.
+
+- **Marquee hero** (`web/index.html`, `web/styles.css`): the hero is
+  now the prototype's entrance marquee — a hard-edged frame (ink
+  border, hard shadow, pink glow, sunset-to-pink wash) with rows of
+  blinking marquee bulbs top and bottom (pure CSS, off under
+  prefers-reduced-motion), an orange starburst ("MIAMI!") in the
+  top-right corner, and the tagline on the prototype's tilted white
+  chip (its blue half darkened for contrast on white). The flex
+  layout moved to a new `.hero-inner` wrapper so the bulb rows span
+  the frame. Inside: the energy line "🎪 The comic convention that
+  never closes." and a hard-shadow ENTER THE FLOOR button
+  (`data-action="enter-floor"`) that scrolls to the floor map. The
+  hero still shows on the Gallery view alone, above the Main Stage
+  and the tabs — the approved order is unchanged.
+- **Main Stage cards, prototype styling** (`web/styles.css`,
+  appended overrides): hard ink borders, hard pink offset shadows,
+  the announcement tag as a bordered chip overlapping the card's top
+  edge (gold / orange / blue per announcement), and the middle card
+  riding 0.45rem higher on wide screens. The cards' markup, pick
+  logic and click behaviour are untouched.
+- **THE FLOOR MAP** (`web/app.js`: `floorMapHtml()`, `floorNav()`,
+  new `floor-nav` / `enter-floor` click cases): the first section
+  of the Exhibit Hall floor, directly under the tabs and above the
+  book floor — "YOU ARE HERE ★ / THE FLOOR MAP" over eight
+  hanging-sign cards in the prototype's style (two CSS cables,
+  plaques tilted ±1.2°, alternating pink and sunset orange,
+  straightening on hover/focus; two columns on phones, four on wide
+  screens). Wiring: EXHIBIT HALL scrolls to Fresh on the Floor,
+  ARTIST ALLEY to Founder's Picks, PANEL ROOM to the poll,
+  EXCLUSIVES BOARD to the heat carousel, FREE SWAG TABLE to Free
+  Reads (those sections gained the anchor ids `sec-fresh`,
+  `sec-featured`, `sec-panel`, `sec-exclusives`, `sec-swag`, plus a
+  6rem scroll-margin so titles clear the sticky masthead);
+  AUTOGRAPH ALLEY switches to the Radar view and DEALERS ROOM to
+  the Shop view; MY BADGE follows the visitor's state — a member
+  lands on their shelf, a signed-in user without a profile gets the
+  profile form, a visitor gets the join box. A target section that
+  isn't on the floor (no active poll, nothing featured) falls back
+  gracefully — Artist Alley then opens a featured/founder shelf.
+- **YOUR BADGE strip** (`web/app.js`: `badgeStripHtml()`): under
+  the floor map, the prototype's tilted all-access badge card — a
+  drawn sample barcode (the real QR still lives on the member's
+  shelf in the My Collection Barcode panel) — beside the pitch.
+  Members see their own @handle on the badge with SEE MY BADGE /
+  GET IT ON A SHIRT buttons; a signed-in user without a profile
+  gets the create-profile version; visitors get @YOUR_NAME and
+  GRAB YOUR BADGE — JOIN FREE / SIGN IN.
+- **Nothing else changed**: tab labels and order, every view and
+  feature (Shop feed, My Barcode, shirt requests, Friends &
+  Following, DMs, Admin incl. the contact inbox, footer pages,
+  forgot password), values privacy, and `MCC_MARKET_OPEN` (still
+  `false` in `web/config.js`).
+- **Verified locally (2026-12-12)**: `node --check` passes.
+  Headless Chrome against a copy of the front end with the Supabase
+  backend stubbed — functional run 49/49 (visitor + member): the
+  landing order hero → Main Stage → tabs → floor map measured on
+  the page; all three stage cards; ENTER THE FLOOR and every
+  floor-map card exercised (section scrolls land on their targets,
+  Radar/Shop switch views, the badge card opens the shelf for a
+  member and the join box for a visitor); no page errors.
+  **Mobile-fit release gate (Joshua's standing rule)**: a dedicated
+  audit at 360 / 375 / 390 / 414 / 430px, visitor and member, at
+  rest and scrolled — 92/92 checks: no document or body horizontal
+  overflow; no ported element (hero pieces, stage cards and chips,
+  plaques, badge card, nav buttons, masthead) spilling off-screen;
+  no text spilling out of or clipped inside its box; no unintended
+  overlaps (burst vs logo/headline, tag chips vs card text or the
+  neighbouring card, rotated plaques vs each other, badge card vs
+  its text, tagline chip vs headline/lede, nav buttons pairwise);
+  hit-tests confirm no tap target is covered; a floor-map jump
+  leaves the section title clear of the sticky masthead. Screenshots
+  at 360px (hero, stage, floor map, badge strip) were also read
+  visually — everything sits inside its box. Nothing needed fixing.
+- **Deployed (2026-12-12)**: pre-push, the local files' only diff
+  against the live served files (deployed head `263d1b8b`) was this
+  change. Code push: commit `6fcbd6ee` (`web/index.html`,
+  `web/app.js`, `web/styles.css`); the pushed blobs match local
+  byte for byte. Live after the deploy: the served three files on
+  magic-city-culture.vercel.app match local byte for byte, every
+  new piece (marquee hero, bulbs, starburst, floor map, badge
+  strip, section anchors) is present in the served files, the
+  homepage returns HTTP 200, and `MCC_MARKET_OPEN` is still `false`
+  in the served `config.js`. A live in-browser tap-through was not
+  run — this agent context's browsers can't reach the live site;
+  the behaviour rests on the identical files' local headless runs
+  above, the same standard as the previous changes.
