@@ -1839,3 +1839,60 @@ one. Front-end only, no database step.
   combined panel and both groups with zero references to the old
   panel functions, and the served `config.js` still serves
   `MCC_MARKET_OPEN = false`.
+
+## Update — Referral / invite link removed (2026-12-11)
+
+At the founder's request, the whole referral feature comes out.
+Front-end only, no database step (the `referred_by` column and the
+`public_profiles` field simply go unread; `supabase/referrals.sql`
+stays in the repo as history).
+
+- **Invite panel gone**: `invitePanelHtml()` and its call in the My
+  Shelf view are removed — no "INVITE A COLLECTOR" panel, no
+  referral-link field with COPY LINK, no SEND REFERRAL EMAIL form,
+  and no "message for your friend's Muse" box. The My Collection
+  Barcode panel that sat right after it is untouched and still
+  renders in the same place.
+- **Referral plumbing gone** (`web/app.js`): the whole referrals
+  block — `captureReferral()` (the `?ref=` capture + `mcc_ref`
+  localStorage key), `resolveReferrer()` and its `refreshAll()`
+  call, `referralLinkFor()`, `referralCountFor()` — plus
+  `claudeInviteText()`, `copyReferralLink()`, `copyTextFromField()`
+  (which existed only for the invite message), the `#invite-form`
+  mailto wiring, the `copy-ref-link` / `copy-ref-claude` action
+  cases, and the `captureReferral()` call in `boot()`.
+- **Sign-up is referral-free**: the join modal and the
+  create-profile form no longer show an "Invited by @…" note, and
+  profile creation inserts the plain payload — the `referred_by`
+  field, its not-installed retry, and the post-signup referral
+  cleanup are all gone. Normal account creation and sign-in are
+  otherwise byte-identical.
+- **Profiles**: the public profile page no longer shows an
+  "Invited by @…" line (`p.referred_by` is no longer read).
+- **Styles** (`web/styles.css`): the dead ask-your-Muse rules go
+  with it — `.claude-panel`, `.claude-panel .cp-tag`, and
+  `textarea.copy-text` (verified: in the pre-change file their only
+  consumer was the invite panel's textarea, or nothing).
+- **Nothing else changed**: the pre-push diff against the remote
+  head (2bd97f8e) showed only these removals plus two comment lines
+  reworded where the barcode comment mentioned the referral link,
+  and `let` → `const` on the profile insert now that the retry
+  reassignment is gone. `MCC_MARKET_OPEN` untouched; Friends &
+  Following, Shop, shirt requests, Notifications and the barcode
+  panel untouched.
+- **Deployed and verified live (2026-12-11)**: local checks —
+  `node --check` passes; a case-insensitive sweep of the edited
+  files for referr/invite/referred_by finds zero hits; the edited
+  `app.js` behaves identically to the pre-change file under a Node
+  load harness (both stop only at the unstubbed Supabase client).
+  Code push: commit `b48a5e32` (`web/app.js`, `web/styles.css`);
+  the GitHub copies match the local files byte for byte (blob SHAs
+  identical). Live after the deploy: the homepage serves, the
+  served `app.js` carries zero referral/invite references and no
+  "INVITE A COLLECTOR" panel, the served `styles.css` has no
+  `.claude-panel` / `copy-text` rules, the My Shelf view still
+  renders its panels (Friends & Following, then the My Collection
+  Barcode panel — no invite panel between them), sign-up and
+  profile creation are intact with the plain insert payload (no
+  `referred_by`), and the served `config.js` still serves
+  `MCC_MARKET_OPEN = false`.
