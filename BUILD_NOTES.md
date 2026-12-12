@@ -2048,3 +2048,48 @@ asked for the reverse — logo and name first, tabs below them.
   tap-through at phone width was not run (this agent context can't
   drive the live browser); the hero show/hide rests on the render()
   check above plus the structural checks.
+
+## Update — Header banner row removed; account controls moved to the footer (2026-12-11)
+
+Joshua's call from his phone screenshot: the banner strip directly
+under the "MAGIC CITY CULTURE" masthead — small logo thumbnail,
+"PRESENTS / THE COLLECTOR'S HUB", his round avatar and the SIGN OUT
+button — duplicated the hero right below it. The whole row is gone;
+the sticky header is now the masthead alone.
+
+- **What changed** (`web/index.html`, `web/app.js`, `web/styles.css`):
+  the `.header-row` block (logo badge, `.brand`, `#header-actions`)
+  is removed from the markup, and `renderHeader()` now fills a new
+  `#footer-actions` slot in the footer, right under the
+  Privacy/Terms/Guidelines/Contact links. Members get SIGN OUT
+  there — always reachable at the foot of every page. The controls
+  that shared the old row ride along so no path is lost: CREATE
+  PROFILE for a signed-in user with no profile yet, and JOIN for
+  signed-out visitors (every view also keeps its own sign-in/join
+  buttons, untouched). The avatar chip is gone with the row; the
+  MY SHELF tab is the way to your shelf, as before.
+- **Sign-out itself is untouched**: the footer button carries the
+  same `data-action="sign-out"` and runs the same delegated handler
+  (`sb.auth.signOut()` → notice → refresh → gallery). Dead styles
+  went with the row (`.header-row`, `.logo-badge`, `.brand`,
+  `.header-actions`, `.me-chip` and its phone media query), and
+  `fitBranding()` no longer measures the removed brand labels — it
+  still fits the masthead and the tab labels. `MCC_MARKET_OPEN`
+  untouched.
+- **Verified**: pre-push, all three files' remote blob SHAs at the
+  branch head (`fb728964`) matched their last sync base (`6392bf5c`)
+  exactly, so the change is the only diff. `node --check` passes;
+  zero `header-row` / `header-actions` / `me-chip` / `logo-badge` /
+  brand-label references remain in the three files; a parser pass
+  over the new `index.html` confirms the order header (masthead
+  only) → hero → nav → main → footer, with `#footer-actions` inside
+  the footer. Code push: commit `aa1bcf88` (`web/index.html`,
+  `web/app.js`, `web/styles.css`); the pushed blobs match local
+  byte for byte. Live after the deploy: the served `index.html` /
+  `app.js` / `styles.css` on magic-city-culture.vercel.app match
+  the local files byte for byte, the served markup carries no
+  banner row and does carry the footer slot, and the homepage
+  returns HTTP 200. A fresh signed-in tap-through of the footer
+  SIGN OUT button was not run (this agent context can't drive the
+  live browser); the sign-out rests on the unchanged delegated
+  action handler plus the render checks above.
