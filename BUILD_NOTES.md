@@ -3044,3 +3044,56 @@ opens as a pre-show before the floor.
   prior changes: no live in-browser tap-through from this agent
   context — the checks above are fixture- and arithmetic-based,
   with the live byte-match confirming what actually shipped.
+
+## The Pre-Show goes poster-first (2026-12-12, later)
+
+Joshua's design change, approved the same evening the muted-
+autoplay version above shipped (code `b4754831`): one tap, full
+voice — "like a ride pre-show about to start." The autoplay
+version was live only briefly; this entry and the one above are
+both kept so the record shows the change, not just the result.
+
+- **What changed.** The intro no longer autoplays anything. It
+  opens on The Founder's portrait filling the framed panel (the
+  video's poster, set from `founder.js` as before) with the big
+  play overlay visible from the first frame:
+  **▶ HEAR THE FOUNDER'S WELCOME**. That first tap is a
+  sound-allowed gesture, so the greeting starts **with full
+  sound** and gains its native controls — no muted pass, no
+  restart, no 🔊 TAP FOR SOUND button (the button, its `intro-
+  sound` action, the `introSoundOn()` function and its CSS are
+  all removed, along with the `muted` attribute on the intro
+  `<video>`). The payload is not even downloaded until the tap:
+  `initIntro()` now only sets the poster, unhides the overlay and
+  wires the ended/error listeners — it never calls the loader or
+  `play()` (asserted in the harness against the function body).
+- **What didn't.** Everything else from the entry above stands:
+  ENTER THE FLOOR visible from the first second and pulsing as
+  the hero when the greeting ends (sub-line becomes "The floor
+  is yours, collector."), the corner ✕ and Escape, once per
+  visit via the `mcc_intro_seen` sessionStorage flag (members
+  included, no opt-out), the password-reset landing skip, the
+  shared `ensureFounderVideo()` payload with the hero panel, and
+  the fail-soft paths — a failed load now simply leaves the
+  portrait, the play button, the "wouldn't load" note and ENTER
+  in place. `prefers-reduced-motion` needs no branch anymore:
+  every visitor gets the same still poster and buttons, and
+  there is no motion difference to honour (the CSS still kills
+  the fade and the ENTER pulse under reduced motion).
+- **Verified (2026-12-12):** `node --check` passes on app.js.
+  The jsdom fixture harness was rewritten for the poster-first
+  flow and re-run against the real index.html, founder.js and
+  app.js region: 62/62 checks — poster + play button up front,
+  zero plays and zero downloads on open, the tap plays the shared
+  payload unmuted with controls and hides the button, the tap is
+  what injects founder-video.js (once, shared with the hero
+  panel), the error path fails soft, reduced-motion is the same
+  screen, recovery landings skip, fresh sessions replay, no
+  autoplay remnants anywhere (`intro-sound`/`muted = true` greps
+  are empty), and the same fit arithmetic at 360–430px. The
+  pre-push diff against remote head `7b3dbdcf` showed exactly the
+  poster-first conversion and nothing else. Code push commit
+  `17bdc752`; after the deploy, the served index.html / app.js /
+  styles.css (and the untouched config.js) match local byte for
+  byte by SHA-256 and the homepage returns 200. Same standing
+  caveat: no live in-browser tap-through from this agent context.
