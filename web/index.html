@@ -58,6 +58,28 @@
             </div>
           </div>
         </div>
+        <!-- A WORD FROM THE FOUNDER: the host's own welcome, inside
+             the entrance marquee (2026-12-12). The Founder is the
+             site's masked host — face covered, identity unknown,
+             mysterious, never a villain. The <video> carries no src
+             and preload="none": app.js sets its poster from
+             founder.js (the welcoming portrait) and loads the video
+             itself (founder-video.js) only when a visitor taps the
+             play overlay, so the greeting plays WITH sound on a
+             deliberate tap and the landing never downloads it
+             uninvited. Like the rest of the hero, the panel shows
+             only while the Gallery view renders. -->
+        <div class="founder-panel">
+          <p class="founder-panel-tag">🎙️ A WORD FROM THE FOUNDER</p>
+          <div class="founder-frame">
+            <video id="founder-video" class="founder-video" data-founder-video controls playsinline preload="none" aria-label="The Founder's welcome — a 20-second greeting from the host of the Hub"></video>
+            <button type="button" class="founder-play" data-action="play-founder-video" aria-label="Play The Founder's welcome video">
+              <span class="founder-play-icon" aria-hidden="true">▶</span>
+              <span class="founder-play-label">HEAR HIS WELCOME</span>
+            </button>
+          </div>
+          <p class="founder-panel-note">Twenty seconds, straight from the host himself. Sound on.</p>
+        </div>
         <div class="hero-bulbs" aria-hidden="true"></div>
       </section>
     </div>
@@ -112,6 +134,7 @@
     <script src="./config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script src="./logo.js"></script>
+    <script src="./founder.js"></script>
     <script src="./artists.js"></script>
     <script src="./signings.js"></script>
     <script src="./heat.js"></script>

@@ -1743,3 +1743,105 @@ ol.import-steps li {
   color: var(--blue); line-height: 1.5; overflow-wrap: break-word;
 }
 .btn[disabled] { opacity: 0.55; }
+
+/* ---------- THE FOUNDER ON THE FLOOR (2026-12-12) ----------
+   The host appears in three places, and only three: his welcome
+   video inside the entrance marquee, his pointing pose directing
+   visitors at the floor map, and his welcoming portrait hosting
+   the Key Vault entry (and, small, on his own shelf's header).
+   Everywhere he is the same figure — face covered, identity
+   unknown, a mysterious host, never a villain. All three ride in
+   fixed-aspect boxes, so nothing shifts layout while they load,
+   and every width below was checked against the phone fit gate. */
+
+/* The welcome panel, inside the hero marquee under the hero
+   proper: an announcement-tag chip over a portrait frame. The
+   <video> shows the portrait as its poster; the play overlay is
+   the tap target, and it hides the moment the greeting starts
+   (app.js playFounderVideo loads the video file on that tap). */
+.founder-panel { padding: 0.35rem 1rem 1.05rem; text-align: center; }
+.founder-panel-tag {
+  display: inline-block; margin: 0;
+  font-family: var(--font-display); font-size: 12.5px; letter-spacing: 0.1em;
+  background: var(--accent); color: #fff;
+  border: 2px solid #0d0b24; border-radius: 6px;
+  padding: 0.35rem 0.7rem; transform: rotate(-1.5deg);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
+}
+.founder-frame {
+  position: relative; width: min(100%, 19rem); aspect-ratio: 4 / 5;
+  margin: 0.85rem auto 0; overflow: hidden;
+  background: #0d0b24; border: 3px solid #0d0b24; border-radius: 12px;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.45), 0 0 26px rgba(255, 46, 136, 0.28);
+}
+.founder-video { display: block; width: 100%; height: 100%; object-fit: cover; background: #0d0b24; }
+.founder-play {
+  position: absolute; inset: 0; width: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  gap: 0.55rem; padding: 0 1rem 1.05rem;
+  background: linear-gradient(180deg, transparent 52%, rgba(6, 4, 20, 0.62));
+  border: none; color: #fff; font: inherit; cursor: pointer;
+}
+.founder-play[hidden] { display: none; }
+.founder-play-icon {
+  display: flex; align-items: center; justify-content: center;
+  width: 4rem; height: 4rem; border-radius: 50%;
+  background: var(--accent); border: 3px solid #0d0b24;
+  font-size: 1.55rem; padding-left: 0.3rem;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
+}
+.founder-play.loading .founder-play-icon { animation: hero-bulb-blink 1s steps(2) infinite; }
+@media (prefers-reduced-motion: reduce) { .founder-play.loading .founder-play-icon { animation: none; } }
+.founder-play-label {
+  font-family: var(--font-display); font-size: 13px; letter-spacing: 0.1em;
+  background: #0d0b24; border: 2px solid var(--accent); border-radius: 6px;
+  padding: 0.35rem 0.7rem; overflow-wrap: break-word;
+}
+.founder-panel-note { margin: 0.65rem 0 0; font-size: 12.5px; font-weight: 600; color: var(--dim); }
+
+/* The floor map's host: the pointing pose stands beside the
+   YOU ARE HERE heading, gesturing into the hall (and down at
+   the cards). Figure left, words right, at every width. */
+.fm-host {
+  display: flex; align-items: flex-end; justify-content: center;
+  gap: 0.85rem; text-align: left;
+}
+.fm-host-img {
+  flex: none; width: 6.4rem; aspect-ratio: 4 / 5; object-fit: cover;
+  object-position: 32% 18%;
+  border: 3px solid #0d0b24; border-radius: 10px;
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.55);
+  transform: rotate(-1.5deg); background: #0d0b24;
+}
+@media (min-width: 640px) { .fm-host-img { width: 8.5rem; } }
+.fm-host-text { min-width: 0; padding-bottom: 0.35rem; }
+.fm-host-line {
+  margin: 0.45rem 0 0; font-size: 13.5px; font-weight: 600;
+  line-height: 1.45; color: #c9c5ef; overflow-wrap: break-word;
+}
+
+/* The Key Vault's host: the welcoming portrait stands at the
+   entry's right edge in the vault's gold; the words keep the
+   rest of the frame (the .grow column is min-width:0, so the
+   text wraps inside its share instead of pushing him out). */
+.vault-entry-flex { display: flex; gap: 0.9rem; align-items: flex-start; }
+.vault-entry-flex .grow { flex: 1; min-width: 0; }
+.vault-host-img {
+  flex: none; width: 5.4rem; aspect-ratio: 4 / 5; object-fit: cover;
+  object-position: 50% 15%;
+  border: 2px solid #f5c542; border-radius: 8px;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
+  transform: rotate(1.5deg); background: #0d0b24;
+}
+@media (min-width: 640px) { .vault-host-img { width: 6.6rem; } }
+
+/* His own table: the same portrait, small, at the head of The
+   Founder's shelf — the one place the host sits down. */
+.founder-shelf-img {
+  flex: none; width: 5.6rem; aspect-ratio: 4 / 5; object-fit: cover;
+  object-position: 50% 15%;
+  border: 3px solid var(--ink); border-radius: 10px;
+  box-shadow: 4px 4px 0 var(--accent);
+  transform: rotate(-1.5deg); background: #0d0b24;
+}
+@media (min-width: 640px) { .founder-shelf-img { width: 7rem; } }

@@ -1242,8 +1242,14 @@ function floorMapHtml() {
     ["vault", "THE KEY VAULT", "First appearances and landmark issues."],
   ];
   return `<section class="floor-map" id="floor-map" aria-label="Convention floor map">
-    <p class="fm-kicker">YOU ARE HERE ★</p>
-    <h2 class="fm-title">THE FLOOR MAP</h2>
+    <div class="fm-host">
+      <img class="fm-host-img" src="${window.MCC_FOUNDER_POINTING || ""}" alt="The Founder" loading="lazy" />
+      <div class="fm-host-text">
+        <p class="fm-kicker">YOU ARE HERE ★</p>
+        <h2 class="fm-title">THE FLOOR MAP</h2>
+        <p class="fm-host-line">The Founder points the way — pick a hall, take your time.</p>
+      </div>
+    </div>
     <div class="fm-grid">${cards.map(([target, name, desc], i) => `
       <button type="button" class="fm-card${i % 2 ? " alt" : ""}" data-action="floor-nav" data-target="${target}" aria-label="${esc(name)} — ${esc(desc)}">
         <span class="fm-cable l" aria-hidden="true"></span><span class="fm-cable r" aria-hidden="true"></span>
@@ -2465,6 +2471,7 @@ function viewProfileHtml(collectorId) {
         ${p.is_founder ? `<p class="founder-mystery">The Founder sees all.</p>` : ""}
         ${p.bio ? `<p style="margin:.4rem 0 0;font-size:14px;color:#c9c5ef">${esc(p.bio)}</p>` : ""}
       </div>
+      ${p.is_founder ? `<img class="founder-shelf-img" src="${window.MCC_FOUNDER_PORTRAIT || ""}" alt="The Founder" loading="lazy" />` : ""}
     </div>
     <div class="stat-chips" style="justify-content:flex-start">
       <span>${books.length} books</span><span>${signed} signed</span><span>${remarqued} remarqued</span>
@@ -6089,11 +6096,16 @@ function vaultEntryHtml() {
   if (!keys.length) return "";
   const mine = myProfile ? keys.filter((k) => myOwnedCopyOf(k)).length : 0;
   return `<section class="heat vault-entry">
-    <h2 class="heat-title">🗝️ THE KEY VAULT</h2>
-    <p class="view-sub">${keys.length} landmark issues — first appearances, origins and iconic covers — catalogued in the vault.${myProfile
-      ? ` Books that match a key wear a 🗝️ KEY badge, and ${mine} of the vault's keys ${mine === 1 ? "is" : "are"} already on your shelf.`
-      : " Join the Hub to see which keys are already on your shelf — and hunt the rest."}</p>
-    <div class="row-actions"><button type="button" class="btn btn-pink" data-action="goto-vault">ENTER THE VAULT →</button></div>
+    <div class="vault-entry-flex">
+      <div class="grow">
+        <h2 class="heat-title">🗝️ THE KEY VAULT</h2>
+        <p class="view-sub">${keys.length} landmark issues — first appearances, origins and iconic covers — catalogued in the vault.${myProfile
+          ? ` Books that match a key wear a 🗝️ KEY badge, and ${mine} of the vault's keys ${mine === 1 ? "is" : "are"} already on your shelf.`
+          : " Join the Hub to see which keys are already on your shelf — and hunt the rest."}</p>
+        <div class="row-actions"><button type="button" class="btn btn-pink" data-action="goto-vault">ENTER THE VAULT →</button></div>
+      </div>
+      <img class="vault-host-img" src="${window.MCC_FOUNDER_PORTRAIT || ""}" alt="The Founder" loading="lazy" />
+    </div>
   </section>`;
 }
 function viewVaultHtml() {
@@ -6203,6 +6215,38 @@ async function addKeyToWantList(keyId) {
   }
 }
 
+/* ---------------- The Founder's welcome video ----------------
+   The hero panel's greeting (index.html) ships without a src: the
+   video itself rides in founder-video.js, which is injected only
+   when a visitor taps the play overlay — the tap is the gesture
+   that lets it play WITH sound, and the landing never downloads
+   the ~3 MB greeting for visitors who don't ask for it. Once the
+   data URI is on the element, the native controls take over. */
+let founderVideoLoading = false;
+function playFounderVideo() {
+  const v = document.getElementById("founder-video");
+  if (!v) return;
+  const btn = document.querySelector(".founder-play");
+  const start = () => {
+    if (window.MCC_FOUNDER_VIDEO && !v.getAttribute("src")) v.src = window.MCC_FOUNDER_VIDEO;
+    if (btn) btn.hidden = true;
+    v.play().catch(() => { if (btn) btn.hidden = false; });
+  };
+  if (window.MCC_FOUNDER_VIDEO) { start(); return; }
+  if (founderVideoLoading) return;
+  founderVideoLoading = true;
+  if (btn) btn.classList.add("loading");
+  const s = document.createElement("script");
+  s.src = "./founder-video.js";
+  s.onload = () => { founderVideoLoading = false; start(); };
+  s.onerror = () => {
+    founderVideoLoading = false;
+    if (btn) btn.classList.remove("loading");
+    setNotice("The Founder's welcome wouldn't load — check your connection and tap again.");
+  };
+  document.head.appendChild(s);
+}
+
 /* ---------------- events & init ---------------- */
 document.addEventListener("click", (e) => {
   const backdrop = e.target.closest?.("[data-action-backdrop]");
@@ -6216,6 +6260,7 @@ document.addEventListener("click", (e) => {
     case "close-modal": closeModal(); break;
     case "goto-shelf": setView({ kind: "shelf" }); break;
     case "enter-floor": scrollToSel("#floor-map"); break;
+    case "play-founder-video": playFounderVideo(); break;
     case "floor-nav": floorNav(el.dataset.target); break;
     case "goto-page": closeModal(); setView({ kind: el.dataset.page }); break;
     case "forgot-password": openForgotPassword(); break;
@@ -6343,6 +6388,13 @@ document.addEventListener("error", (e) => {
     const backdrop = $("#site-backdrop");
     if (backdrop) backdrop.style.backgroundImage = `url(${window.MCC_LOGO})`;
     document.querySelectorAll("img[data-mcc-logo]").forEach((img) => { img.src = window.MCC_LOGO; });
+  }
+  // The Founder's welcome wears his portrait until it plays: the
+  // hero <video> is static markup (index.html), so its poster is
+  // set here from founder.js, the same data-URI pattern as the logo.
+  if (window.MCC_FOUNDER_PORTRAIT) {
+    const fv = document.querySelector("video[data-founder-video]");
+    if (fv) fv.poster = window.MCC_FOUNDER_PORTRAIT;
   }
   function fitText(el, maxPx, minPx) {
     if (!el) return;
