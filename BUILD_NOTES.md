@@ -3362,3 +3362,73 @@ no new skin, no feature removed; entrances were relocated only.
   `supabase/add-cover-battles.sql` in the Supabase dashboard
   SQL Editor (project `ekdgbjnztnfrfjrhljpz`). Until then the
   Cover Battle panel stays hidden by design.
+
+## The Founder recast — the mentor (2026-12-13)
+
+Joshua's direction: The Founder changes character. The hooded
+figure is retired; The Founder is now a serene, all-knowing
+MENTOR — a distinguished bald man in a tailored suit who
+understands everyone in his hall (an original character in the
+telepathic-headmaster archetype). He does not hide — he
+understands. Same placements, new man.
+
+- **Portraits (`web/founder.js`).** Both payloads replaced from
+  the new masters, same spec as before (900×1125, WebP q80).
+  `MCC_FOUNDER_PORTRAIT` is the master seated in his observatory
+  above the convention floor (807 KB master → 172,060 bytes) —
+  because the pre-show poster, the hero welcome panel's poster,
+  the Key Vault entrance, his shelf head and the Word From The
+  Founder panel all read this one payload, all five updated in
+  the same move. `MCC_FOUNDER_POINTING` is the same man inside
+  the hall, presenting the exhibits (1,008 KB master → 203,452
+  bytes), still used only at the floor map. The file's header
+  comment was rewritten for the new character.
+- **Video (`web/founder-video.js`).** `MCC_FOUNDER_VIDEO` is
+  welcome video v3 (8.3 MB master): the mentor introduces
+  himself as the man who knows every mind that walks through
+  his door — no hidden-face content anywhere. Re-encoded with
+  the same spec as before (720×900 H.264 + AAC 96k, faststart,
+  20.07 s, 2,981,970 bytes). Frame grabs from the master, the
+  embedded copy and the served copy all show the mentor in his
+  observatory; embedded and served payloads decode
+  byte-identical to the encode (SHA-256 checked).
+- **Copy sweep.** Every reference to the old character was
+  found and rewritten in the new voice:
+  * app.js, the floor map's host line (the only member-facing
+    line tied to the old pose): "The Founder points the way —
+    pick a hall, take your time." → "The Founder presents the
+    floor — pick a hall, take your time."
+  * index.html's hero comment, styles.css's Founder-section and
+    floor-map comments, and founder.js's header: "masked host —
+    face covered, identity unknown" wording replaced with the
+    mentor description.
+  * founder-words.js: the header's voice note now reads
+    "serene and all-knowing, warm — a mentor who understands
+    everyone in his hall." The 7 rotating lines themselves
+    needed no changes — none depended on the hood or the
+    shadow; "I read every shelf. Yes, yours too." and "I know
+    which grail you're hunting. Don't worry — I won't tell."
+    were already mentor-knowing lines. Count and weekly
+    rotation untouched.
+  * Kept exactly as they were, on purpose: the shelf line
+    "The Founder sees all." (it fits the mentor even better),
+    all alt texts ("The Founder"), and the display-name
+    override — Joshua himself is still known on the site only
+    as The Founder; that was never about the character's face.
+  * keys.js mentions of masks/hoods are comic-book facts about
+    Deadpool and Spider-Gwen, not the persona — untouched.
+- **Untouched:** every placement, the pre-show flow, all
+  features, values privacy, and `MCC_MARKET_OPEN` (still
+  `false`; config.js not in this push).
+- **Verified (2026-12-13):** `node --check` passes on
+  founder.js, founder-video.js, founder-words.js and app.js.
+  Pre-push, the served copies of all six files matched local
+  exactly and the remote head matched the sync record
+  (`4d1f7e37`) — no divergence. Code push commit `4b15047c`
+  (web/founder.js, web/founder-video.js, web/app.js,
+  web/index.html, web/styles.css, web/founder-words.js);
+  snapshot sync record entry 51. Post-push: all six served
+  files byte-match local, the served payloads decode to the
+  new encodes, homepage 200, and live config.js still reads
+  `MCC_MARKET_OPEN = false`. Same standing caveat: no live
+  in-browser tap-through from this agent context.
