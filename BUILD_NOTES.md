@@ -3587,3 +3587,86 @@ and the seated bald mentor before him.
   200, and live config.js still reads
   `MCC_MARKET_OPEN = false`. Same standing caveat: no
   live in-browser tap-through from this agent context.
+
+## The Founder, definitive design — the Collector-King (2026-12-13)
+
+Joshua's final word on The Founder's design: not his literal
+face on the site ("kind of narcissistic"), but an original
+character custom-made in his image — the Collector-King, a
+fictional man carrying Joshua's signature look: the long
+wavy silver-streaked hair, the full grey-flecked beard, the
+round glasses, the long dark coat over an ivory waistcoat.
+Members who know Joshua will see him in the character; the
+man on the floor is a character. Same fictional man in both
+portraits. He replaces the own-likeness design of the
+previous entry, which was live only briefly (that swap's
+agent was reported cancelled mid-flight, but its pushes had
+in fact landed — commits `9991e3bc`, `a8021a59` and its
+notes commit `80512dbe`; this swap's pre-push check found
+the remote head at `80512dbe`, confirmed the local files
+matched the served copies of all six checked files
+byte-for-byte, and repaired the snapshot sync record with
+those three entries, 56–58, before pushing).
+
+- **Portraits (`web/founder.js`).** Both payloads replaced
+  from the new masters (WebP q80, 900×1125).
+  `MCC_FOUNDER_PORTRAIT` is the Collector-King in his
+  observatory, "Collector-King of the Miami Convention,"
+  one hand extended in welcome (953 KB master → 221,954
+  bytes) — the pre-show poster, the hero welcome panel's
+  poster, the Key Vault entrance, his shelf head and the
+  Word From The Founder panel all read this one payload, so
+  all five updated in the same move. `MCC_FOUNDER_POINTING`
+  is the same man inside the hall, arms open presenting the
+  exhibits (1.1 MB master → 240,770 bytes), still used only
+  at the floor map; its host line ("The Founder presents
+  the floor — pick a hall, take your time.") stayed
+  accurate and was kept. The file's header comment was
+  rewritten: The Founder is an original character made in
+  the founder's image — resemblance, not likeness.
+- **Video (`web/founder-video.js`).** `MCC_FOUNDER_VIDEO`
+  is the definitive welcome (36 MB master): FIFTY seconds —
+  the Collector-King throughout, in a cool, soft voice with
+  a gentle Spanish accent — names the site ("Magic City
+  Culture, and The Collector's Hub"), says why he built it,
+  tours the floor naming its real areas (the Exhibit Hall,
+  the Key Vault, The Counter, The Wall, Signings, the
+  Dealers Room) and closes on the welcome home. Encoded to
+  the same practical ceiling as before: 640×800 H.264 +
+  AAC 64k, faststart, 50.07 s, 3,361,107 bytes. Frame grabs
+  from the master, the embedded copy and the served copy
+  all show the Collector-King — long silver-streaked hair,
+  grey-flecked beard, round glasses — greeting at the
+  shelves and presenting in the hall; embedded and served
+  payloads decode byte-identical to the encode (SHA-256
+  checked).
+- **Copy sweep.** Persona descriptions now say The Founder
+  is an original character made in the founder's image:
+  founder.js's and founder-video.js's headers (rewritten),
+  founder-words.js's voice note, index.html's hero comment,
+  and styles.css's Founder-section comment. Both video
+  aria-labels in index.html now say "a 50-second welcome
+  and tour of the Hub" (the runtime is unchanged; the
+  dropped tail was "from its founder," which no longer fits
+  a character who is not literally the founder). The stale
+  hero panel note was finally fixed: "Fifty seconds,
+  straight from the host himself. Sound on." Member-facing
+  copy otherwise unchanged: the 7 rotating founder-words
+  lines, "The Founder sees all." on his shelf, all alt
+  texts and the display-name override all stay.
+- **Untouched:** every placement, the pre-show flow
+  (poster-first, tap to play), all features, values
+  privacy, and `MCC_MARKET_OPEN` (still `false`;
+  config.js not in this push).
+- **Verified (2026-12-13):** `node --check` passes on
+  founder.js, founder-video.js and founder-words.js. The
+  push went in two commits, as before: code commit
+  `8d7ef6df` (web/founder.js, web/index.html,
+  web/styles.css, web/founder-words.js), then video commit
+  `fb54a408` (web/founder-video.js); snapshot sync record
+  entries 59–60. Post-push: all six served files (the five
+  above plus config.js) byte-match local, the served
+  payloads decode to the new assets, homepage 200, and live
+  config.js still reads `MCC_MARKET_OPEN = false`. Same
+  standing caveat: no live in-browser tap-through from
+  this agent context.
