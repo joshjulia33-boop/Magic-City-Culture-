@@ -3507,3 +3507,83 @@ new video; nothing about the site's structure changed.
   200, and live config.js still reads
   `MCC_MARKET_OPEN = false`. Same standing caveat: no live
   in-browser tap-through from this agent context.
+
+## The Founder, final design — Joshua himself (2026-12-13)
+
+Joshua settled The Founder's design for good: the face is
+his own. Built from his photo — the long silver-streaked
+hair, the full grey-flecked beard, the glasses — in the
+long dark coat and ivory waistcoat of the showman design.
+The character he plays is unchanged (the hall's ageless
+host, a dramatic showman who has been collecting since
+before the world had a name for it), but the man is now
+the site's real founder; the ageless showman stranger of
+the previous design is retired, like the hooded figure
+and the seated bald mentor before him.
+
+- **Portraits (`web/founder.js`).** Both payloads replaced
+  from the new masters (WebP q80). `MCC_FOUNDER_PORTRAIT`
+  is The Founder in his observatory above the Miami
+  convention at night, one hand extended in welcome
+  (902 KB master → 900×1203, 196,582 bytes) — the pre-show
+  poster, the hero welcome panel's poster, the Key Vault
+  entrance, his shelf head and the Word From The Founder
+  panel all read this one payload, so all five updated in
+  the same move. `MCC_FOUNDER_POINTING` is the same man
+  inside the hall, arms open under THE FOUNDER banner
+  (953 KB master → 900×1203, 233,680 bytes), still used
+  only at the floor map; its host line ("The Founder
+  presents the floor — pick a hall, take your time.")
+  stayed accurate and was kept. The file's header comment
+  was rewritten: The Founder is Joshua himself, in his
+  own likeness.
+- **Video (`web/founder-video.js`).** `MCC_FOUNDER_VIDEO`
+  is the final welcome (37 MB master): FIFTY seconds —
+  Joshua, in his own face throughout, names the site
+  ("Magic City Culture, and The Collector's Hub"), says
+  why he built it, tours the floor naming its real areas
+  (the Exhibit Hall, the Key Vault, The Counter, The Wall,
+  Signings, the Dealers Room) and closes on the welcome
+  home. Encoded to the same practical ceiling as v4:
+  640×866 H.264 + AAC 64k, faststart, 50.07 s, 3,271,725
+  bytes. (The master is 768×1040, so the encode keeps its
+  native frame at 640 wide rather than cropping to
+  640×800.) Frame grabs from the master, the embedded
+  copy and the served copy all show Joshua —
+  silver-streaked hair, grey-flecked beard, glasses —
+  greeting at the shelves and presenting at the Key Vault
+  doors; embedded and served payloads decode
+  byte-identical to the encode (SHA-256 checked).
+- **Copy sweep.** The persona descriptions now say plainly
+  that The Founder is Joshua himself, in his own likeness:
+  founder.js's and founder-video.js's headers (rewritten),
+  founder-words.js's voice note, index.html's hero
+  comment, and styles.css's Founder-section comment. Both
+  video aria-labels in index.html now say "a 50-second
+  welcome and tour of the Hub from its founder" (they said
+  one-minute). Member-facing copy otherwise unchanged:
+  the 7 rotating founder-words lines, "The Founder sees
+  all." on his shelf, all alt texts and the display-name
+  override all stay. One stale line noticed and left as
+  in the last swaps: the hero panel note still reads
+  "Twenty seconds, straight from the host himself."
+  under what is now a 50-second video.
+- **Untouched:** every placement, the pre-show flow
+  (poster-first, tap to play), all features, values
+  privacy, and `MCC_MARKET_OPEN` (still `false`;
+  config.js not in this push).
+- **Verified (2026-12-13):** `node --check` passes on
+  founder.js and founder-video.js. Pre-push, the remote
+  head matched the sync record (`b765d469`) and the
+  remote copies of the three copy-edited files differed
+  from local by exactly these edits — no divergence. The
+  push went in two commits, as with v4: code commit
+  `9991e3bc` (web/founder.js, web/index.html,
+  web/styles.css, web/founder-words.js), then video
+  commit `a8021a59` (web/founder-video.js); snapshot sync
+  record entries 56–57. Post-push: all six served files
+  (the five above plus config.js) byte-match local, the
+  served payloads decode to the new assets, homepage
+  200, and live config.js still reads
+  `MCC_MARKET_OPEN = false`. Same standing caveat: no
+  live in-browser tap-through from this agent context.
