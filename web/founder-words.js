@@ -4,8 +4,9 @@
    a pure function of the ISO week (see founderWordPick in app.js),
    so every visitor in the same week reads the same word, and a
    fresh one steps in when the week turns. Written in his voice:
-   serene and all-knowing, warm — a mentor who understands
-   everyone in his hall. Edit the list freely — keep
+   ageless and all-knowing, warm and dramatic — a showman
+   who has watched every beginning and still loves every
+   arrival, and who understands everyone in his hall. Edit the list freely — keep
    each line to a sentence or two; the panel is small on purpose. */
 window.MCC_FOUNDER_WORDS = [
   "I read every shelf. Yes, yours too.",
