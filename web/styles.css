@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700;800&family=Caveat:wght@500;700&family=Permanent+Marker&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700;800&family=Caveat:wght@500;700&family=EB+Garamond:ital,wght@1,500;1,600&family=Oswald:wght@400;500;600&family=Permanent+Marker&display=swap');
 
 /* Magic City Culture — neon-night brand: deep indigo night sky, neon pink
    primary, electric blue secondary. Ported from the original app's theme. */
@@ -1922,3 +1922,501 @@ body.intro-open { overflow: hidden; }
   transform: rotate(-1.5deg); background: #0d0b24;
 }
 @media (min-width: 640px) { .founder-shelf-img { width: 7rem; } }
+
+/* ================================================================
+   THE FOUNDER'S UNIVERSE — graphic-novel noir reskin (2026-12-12)
+   ================================================================
+   Joshua approved the noir mockup ("Let's do it. Those aesthetic
+   looks cool. Like a real comic.") and the whole site changes its
+   clothes: the convention rollout's chunky hard-shadow plaque
+   system retires, replaced by cinematic graphic-novel noir — wide
+   panels with THIN elegant borders, slim black caption bars with
+   white italic serif narration, a deep charcoal-black ground, hot
+   pink (#FF2E88) used sparingly as neon accent light only, and
+   warm amber/gold as the secondary glow. Section headers become
+   slim numbered bars ("01 — EXHIBIT HALL") in a condensed,
+   letterspaced display face; body copy stays the clean sans it
+   was. Pure presentation, like the rollout before it: no markup
+   (beyond the masthead's issue corner box in index.html), labels,
+   copy, routing, ids, data or behaviour change anywhere — and
+   MCC_MARKET_OPEN is still false. Everything is straight (0°):
+   every tilt the marquee system shipped is set back to none here.
+   Where a component's own colours carried meaning (status pills,
+   book badges, a hot signing's amber edge) they are left alone.
+   ================================================================ */
+
+:root {
+  --bg: #0a0a0b;
+  --surface: #131315;
+  --surface-alt: #1d1d21;
+  --text: #f3eee5;
+  --dim: #aaa294;
+  --dimmer: #6f6a5f;
+  --border: #2e2e33;
+  --accent-soft: #ff7ab0;
+  /* The electric blue retires: every place the old system reached
+     for --blue (links, signed badges, poll fills, date chips) now
+     glows warm amber/gold, the noir secondary. */
+  --blue: #d9a13b;
+  --orange: #e08a1e;
+  --ink: #060607;
+  --gold-line: #8a6d2f;
+  --narr: #cdc5b2;
+  --radius: 5px;
+  --font-display: "Oswald", "Archivo Narrow", "Arial Narrow", sans-serif;
+  --font-narr: "EB Garamond", "Iowan Old Style", Georgia, serif;
+}
+
+/* The ground: near-black with the faintest pink bloom at the top,
+   like neon bleeding into a night sky. The faded logo backdrop
+   drops to a whisper so the panels own the page. */
+body {
+  background-image: radial-gradient(120% 55% at 50% -8%, rgba(255, 46, 136, 0.055), rgba(255, 46, 136, 0) 60%);
+  background-repeat: no-repeat;
+}
+.site-backdrop { opacity: 0.07; }
+
+/* ---------- masthead ----------
+   The sticky header goes quiet: a hairline under a near-black bar.
+   The MAGIC CITY CULTURE bubble letters stay (they are the brand)
+   but are recolored — warm ivory fill, a thin dark stroke, a soft
+   pink under-glow, and the electric-blue drop shadow is gone. The
+   font is pinned here: --font-display now means the condensed
+   face, and the masthead is the one place that must not follow. */
+header.site {
+  background: rgba(9, 9, 10, 0.96);
+  border-bottom: 1px solid #26262b;
+  box-shadow: none;
+}
+.masthead {
+  font-family: "Archivo Black", "Arial Black", system-ui, sans-serif;
+  color: var(--text);
+  -webkit-text-stroke: 1.5px #000;
+  text-shadow: 0 0 24px rgba(255, 46, 136, 0.30), 0 2px 0 rgba(0, 0, 0, 0.6);
+}
+/* The issue corner box (index.html): NO. 01 / 2026 / MIAMI, FL in
+   a thin frame at the masthead's right, exactly where a comic
+   cover keeps its issue box. Wide screens only — on a phone the
+   fitted title needs the whole width, so the box simply isn't
+   there (aria-hidden decoration either way). */
+header.site .wrap { position: relative; }
+.issue-box { display: none; }
+@media (min-width: 1000px) {
+  .issue-box {
+    display: flex; flex-direction: column; align-items: center;
+    position: absolute; right: 1rem; top: 50%; transform: translateY(-50%);
+    border: 1px solid #3a3a41; padding: 0.4rem 0.65rem 0.45rem;
+    font-family: var(--font-display); color: var(--dim);
+    letter-spacing: 0.22em; text-align: center; line-height: 1.25;
+    pointer-events: none;
+  }
+  .issue-box .ib-no { font-size: 9px; }
+  .issue-box .ib-num { font-size: 21px; font-weight: 600; color: var(--text); letter-spacing: 0.08em; line-height: 1.1; }
+  .issue-box .ib-dot { width: 4px; height: 4px; background: var(--accent); transform: rotate(45deg); margin: 0.28rem 0; }
+  .issue-box .ib-line { font-size: 9px; }
+}
+
+/* ---------- nav & controls ----------
+   Slim and straight: hairline borders, no hard shadows, generous
+   targets. The pressed tab is a dark box with a pink neon
+   underline instead of a full pink fill — pink is light now, not
+   paint. */
+.nav-btn {
+  min-height: 48px; display: flex; align-items: center; justify-content: center;
+  border: 1px solid #2e2e33; border-radius: 3px;
+  background: #101013; color: var(--dim);
+  font-size: 12.5px; letter-spacing: 0.14em; box-shadow: none;
+}
+.nav-btn[aria-pressed="true"] {
+  background: #17171b; color: var(--text); border-color: #3f3f46;
+  box-shadow: inset 0 -2px 0 var(--accent); text-shadow: none;
+}
+.btn {
+  min-height: 48px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 3px; border-width: 1px; box-shadow: none;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.14em;
+}
+.btn-pink { background: rgba(255, 46, 136, 0.10); color: var(--accent-soft); border-color: var(--accent); }
+.btn-blue { background: transparent; color: #e7bd63; border-color: var(--blue); }
+.btn-ghost { background: #141417; color: var(--text); border-color: #3a3a41; }
+.btn-danger { background: rgba(255, 46, 136, 0.06); color: #ff9dbd; border-color: #7a2b4a; }
+.chip {
+  min-height: 48px; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid #2e2e33; border-radius: 3px;
+  background: transparent; color: var(--dim); box-shadow: none;
+}
+.chip[aria-pressed="true"] {
+  background: rgba(255, 46, 136, 0.10); color: var(--text);
+  border-color: var(--accent); box-shadow: none;
+}
+.tabs button {
+  min-height: 48px; border: 1px solid #2e2e33; border-radius: 3px;
+  background: transparent; box-shadow: none; letter-spacing: 0.12em;
+}
+.tabs button[aria-pressed="true"] {
+  background: rgba(255, 46, 136, 0.10); color: var(--text);
+  border-color: var(--accent); box-shadow: none;
+}
+.input {
+  border: 1px solid #33333a; border-radius: 4px; background: #0d0d0f;
+}
+.input:focus { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(255, 46, 136, 0.45); }
+#radar-artist { border: 1px solid #33333a; border-radius: 4px; background: #0d0d0f; }
+#radar-artist:focus { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(255, 46, 136, 0.45); }
+.label { font-family: var(--font-display); font-weight: 500; letter-spacing: 0.18em; }
+
+/* ---------- the entrance (hero, stage, floor map, badge) ----------
+   The marquee frame becomes a noir panel: a hairline border, a
+   deep soft shadow, and the blinking bulb rows become a single
+   gold-to-pink hairline — the same line closes the footer and
+   tops the closed-market notice, so the site is ruled like a
+   comic's frames. */
+.hero {
+  border: 1px solid #33333a; border-radius: 6px;
+  background: linear-gradient(180deg, rgba(217, 161, 59, 0.05), rgba(255, 46, 136, 0.03) 55%, rgba(255, 46, 136, 0) 80%), var(--surface);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+.hero-bulbs {
+  height: 1px; margin: 0.85rem 1.2rem;
+  background-image: linear-gradient(90deg, rgba(217, 161, 59, 0), rgba(217, 161, 59, 0.55) 30%, rgba(255, 46, 136, 0.55) 70%, rgba(255, 46, 136, 0));
+  background-size: auto; background-repeat: no-repeat; background-position: center;
+  animation: none;
+}
+.hero-logo {
+  border: 1px solid #3a3a41; border-radius: 4px; background: #0b0b0d;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 24px rgba(255, 46, 136, 0.16);
+}
+.neon-text { text-shadow: 0 0 14px rgba(255, 46, 136, 0.22); }
+.hero h1 { font-weight: 600; letter-spacing: 0.1em; }
+.hero .presents { color: #e7bd63; }
+/* The tagline chip straightens out and becomes a slim black
+   caption bar: ivory italic serif behind a pink tick, the
+   mockup's narration voice. */
+.hero .tagline {
+  transform: none; background: #0c0c0e; color: var(--text);
+  border: 1px solid #33333a; border-left: 2px solid var(--accent); border-radius: 2px;
+  box-shadow: none;
+  font-family: var(--font-narr); font-style: italic; font-weight: 600;
+  letter-spacing: 0.04em; padding: 0.4rem 0.8rem;
+}
+.hero .tagline .blue { color: #e7bd63; }
+.hero .lede { font-family: var(--font-narr); font-style: italic; font-size: 16.5px; color: var(--narr); }
+.hero .hero-energy { color: #e7bd63; letter-spacing: 0.1em; font-weight: 500; }
+.btn-marquee {
+  min-height: 48px;
+  background: #0c0c0e; color: var(--text);
+  border: 1px solid var(--accent); border-radius: 3px;
+  box-shadow: none; letter-spacing: 0.14em; font-weight: 600;
+}
+.btn-marquee:hover { transform: none; background: rgba(255, 46, 136, 0.12); }
+.btn-marquee:active { transform: none; }
+.stat-chips span { border: 1px solid var(--border); box-shadow: none; background: #101013; }
+
+/* The Main Stage: a quiet band. Its sign is letterspaced ivory
+   over a hairline; the cards are thin-bordered panels whose tags
+   are slim dark chips, and the wide-screen middle card sits back
+   in line with its neighbours — the grid is the grid. */
+.main-stage {
+  border: 1px solid #2e2e33; border-radius: 6px;
+  background: linear-gradient(180deg, rgba(255, 46, 136, 0.05), rgba(255, 46, 136, 0) 60%), var(--surface);
+  box-shadow: none;
+}
+.stage-sign {
+  font-weight: 600; letter-spacing: 0.24em; font-size: 17px; color: var(--text);
+  text-shadow: none;
+}
+.stage-sign::before {
+  height: 1px; margin-bottom: 0.7rem;
+  background-image: linear-gradient(90deg, rgba(217, 161, 59, 0), rgba(217, 161, 59, 0.55) 30%, rgba(255, 46, 136, 0.55) 70%, rgba(255, 46, 136, 0));
+  background-size: auto; background-repeat: no-repeat; background-position: center;
+}
+.stage-card {
+  border: 1px solid #2e2e33; border-radius: 6px; background: #0e0e10;
+  box-shadow: none;
+}
+.stage-tag {
+  background: #0b0b0d; border: 1px solid #6b5518; border-radius: 3px;
+  color: #e7bd63; letter-spacing: 0.12em;
+}
+.stage-tag.hot { background: #0b0b0d; color: #f0a13c; border-color: #7a5514; }
+.stage-tag.gold { background: #0b0b0d; color: #e7bd63; border-color: #6b5518; }
+.stage-tag.blue { background: #0b0b0d; color: #e7bd63; border-color: #6b5518; }
+@media (min-width: 760px) { .stage-cards > :nth-child(2) { transform: none; } }
+.stage-thumb { border: 1px solid #33333a; border-radius: 3px; }
+.stage-welcome { border-top: 1px solid var(--border); }
+.stage-welcome p { font-family: var(--font-narr); font-style: italic; font-size: 16px; color: var(--narr); }
+
+/* THE FLOOR MAP: the hanging plaques come down off their cables
+   and stand straight — dark panels, hairline borders, condensed
+   ivory names. Pink survives as the hover edge and on the
+   alternate cards' border tint. */
+.fm-kicker { color: #e7bd63; letter-spacing: 0.3em; }
+.fm-title { font-weight: 600; letter-spacing: 0.1em; text-shadow: none; }
+.fm-cable { display: none; }
+.fm-card { padding-top: 0; }
+.fm-plaque {
+  background: #121214; color: var(--text);
+  border: 1px solid #2e2e33; border-radius: 5px;
+  box-shadow: none; transform: none;
+}
+.fm-card.alt .fm-plaque { background: #121214; color: var(--text); border-color: rgba(255, 46, 136, 0.38); transform: none; }
+.fm-card:hover .fm-plaque, .fm-card:focus-visible .fm-plaque { transform: none; border-color: var(--accent); }
+.fm-name { letter-spacing: 0.12em; font-weight: 500; }
+.fm-desc { color: var(--dim); opacity: 1; }
+.fm-host-img {
+  transform: none; border: 1px solid #3a3a41; border-radius: 5px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45); background: #0b0b0d;
+}
+.fm-host-line { font-family: var(--font-narr); font-style: italic; font-size: 15px; color: var(--narr); }
+
+/* YOUR BADGE: the tilted white card becomes a dark credential —
+   thin border, deep shadow, pink-outlined band, and its barcode
+   bars drawn in ivory so they still read on the dark card. */
+.badge-card {
+  background: #101013; color: var(--text);
+  border: 1px solid #33333a; border-radius: 6px;
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.5); transform: none;
+}
+.badge-card .bc-band {
+  background: transparent; color: var(--accent-soft);
+  border: 1px solid var(--accent); border-radius: 3px; letter-spacing: 0.2em;
+}
+.badge-card .bc-sub { color: var(--dim); }
+.badge-bars span.on { background: #e8e2d4; }
+.badge-card .bc-scan { color: var(--dim); }
+.badge-title { font-weight: 600; letter-spacing: 0.08em; text-shadow: none; }
+.badge-text p { color: var(--narr); }
+
+/* ---------- The Founder, reframed ----------
+   Same three appearances, same art — the frames go noir: thin
+   borders, deep soft shadows, the faintest pink glow. His panel
+   tag straightens into a slim dark chip with a pink edge. */
+.founder-panel-tag {
+  transform: none; background: #0b0b0d; color: var(--accent-soft);
+  border: 1px solid var(--accent); border-radius: 3px; box-shadow: none;
+  letter-spacing: 0.18em; font-weight: 500;
+}
+.founder-frame {
+  border: 1px solid #3a3a41; border-radius: 6px; background: #0b0b0d;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5), 0 0 22px rgba(255, 46, 136, 0.14);
+}
+.founder-video { background: #0b0b0d; }
+.founder-play-icon {
+  background: rgba(10, 10, 11, 0.72); border: 1px solid var(--accent);
+  box-shadow: none; color: #fff;
+}
+.founder-play-label {
+  background: rgba(10, 10, 11, 0.85); border: 1px solid #3a3a41; border-radius: 3px;
+  letter-spacing: 0.16em; font-weight: 500;
+}
+.founder-panel-note { font-family: var(--font-narr); font-style: italic; font-size: 14px; color: var(--narr); }
+.vault-host-img {
+  transform: none; border: 1px solid var(--gold-line); border-radius: 5px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45); background: #0b0b0d;
+}
+.founder-shelf-img {
+  transform: none; border: 1px solid #3a3a41; border-radius: 5px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45); background: #0b0b0d;
+}
+
+/* The Pre-Show keeps its drama but trades the marquee frame for
+   the noir panel: hairline border, deep shadow, letterspaced
+   title with no drop shadow. */
+.intro-card {
+  background: linear-gradient(180deg, rgba(217, 161, 59, 0.04), rgba(255, 46, 136, 0.02) 55%, rgba(255, 46, 136, 0) 80%), #101013;
+  border: 1px solid #33333a; border-radius: 8px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
+}
+.intro-kicker { color: #e7bd63; }
+.intro-title { font-weight: 600; letter-spacing: 0.1em; text-shadow: none; }
+.intro-sub { font-family: var(--font-narr); font-style: italic; font-size: 15px; color: var(--narr); }
+.intro-frame {
+  border: 1px solid #3a3a41; border-radius: 6px; background: #0b0b0d;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5), 0 0 22px rgba(255, 46, 136, 0.14);
+}
+.intro-video { background: #0b0b0d; }
+.intro-close { border: 1px solid #3a3a41; background: rgba(10, 10, 11, 0.85); }
+@keyframes intro-enter-pulse {
+  50% { transform: translateY(-3px) scale(1.04); box-shadow: 0 0 22px rgba(255, 46, 136, 0.5); }
+}
+
+/* ---------- numbered section bars ----------
+   The mockup's chapter heads: a slim bar — a pink index number,
+   the plain name in condensed letterspaced capitals, and a
+   hairline under it. The numbers are pure CSS counters scoped to
+   #app, so every view renumbers itself from 01 in DOM order (the
+   Exhibit Hall runs Founder's Picks 01 → Fresh on the Floor 08;
+   Admin reads like a ledger, 01–10) with no markup or copy
+   changes. The hanging plaques and their cables retire: the
+   ::before that drew a cable now prints the number, and ::after
+   is switched off. */
+#app { counter-reset: noirsec; }
+#app h2.view-title, #app .heat-title, #app .upc-title, #app h3.sub-title {
+  counter-increment: noirsec;
+}
+#app h2.view-title::before, #app .heat-title::before, #app .upc-title::before, #app h3.sub-title::before {
+  content: counter(noirsec, decimal-leading-zero);
+  position: static; width: auto; height: auto; background: none;
+  color: var(--accent); font-weight: 600; letter-spacing: 0.1em;
+  margin-right: 0.6em;
+}
+#app h2.view-title::after, #app .heat-title::after, #app .upc-title::after { content: none; }
+#app h2.view-title {
+  display: block; max-width: none;
+  margin: 0.35rem 0 0; padding: 0 0 0.5rem;
+  background: none; border: none; border-bottom: 1px solid var(--border); border-radius: 0;
+  box-shadow: none; text-shadow: none;
+  font-size: 21px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase;
+}
+@media (min-width: 640px) { #app h2.view-title { font-size: 25px; } }
+#app .heat-title, #app .upc-title {
+  display: block; max-width: none;
+  margin: 0 0 0.6rem; padding: 0 0 0.45rem;
+  background: none; border: none; border-bottom: 1px solid var(--border); border-radius: 0;
+  box-shadow: none;
+  font-size: 15.5px; font-weight: 500; letter-spacing: 0.16em;
+  color: var(--text); text-transform: uppercase; line-height: 1.35;
+}
+#app .heat-title.vault-title { font-size: 20px; }
+#app h3.sub-title {
+  display: block; max-width: none;
+  margin-bottom: 0.75rem; padding: 0 0 0.35rem;
+  background: none; border: none; border-bottom: 1px solid #232327; border-radius: 0;
+  box-shadow: none;
+  font-size: 13.5px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase;
+}
+/* The two headings the rollout plaque-ified that are NOT chapter
+   heads — comments (inside modals) and the follow feed — go back
+   to plain slim headers, unnumbered. */
+h3.sub-title, .comments-title, .follow-feed-title {
+  background: none; border: none; border-radius: 0; box-shadow: none; padding: 0;
+  letter-spacing: 0.12em; font-weight: 600;
+}
+/* Subtitles become the mockup's narration: italic serif in warm
+   ivory behind a pink tick. */
+.view-sub {
+  font-family: var(--font-narr); font-style: italic; font-size: 17px;
+  color: var(--narr); border-left: 2px solid var(--accent); padding-left: 0.7rem;
+}
+
+/* ---------- panels, cards, rows, modals ----------
+   Everything the marquee system edged in 2–3px ink with a hard
+   offset shadow relaxes into the noir panel: a 1px hairline, a
+   small radius, no shadow — depth comes from the ground, not
+   from drop shadows. */
+.card, .collector-card, .order-card, .offer-card, .target-card {
+  border: 1px solid #2e2e33; box-shadow: none;
+}
+.target-card[aria-pressed="true"] { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
+.values-panel {
+  border: 1px solid #2e2e33; background: var(--surface); box-shadow: none;
+}
+.values-panel .vp-tag {
+  background: #0b0b0d; border: 1px solid #3a3a41; border-radius: 3px;
+  color: #e7bd63; box-shadow: none;
+  font-weight: 500; letter-spacing: 0.18em;
+}
+.values-grid > div {
+  border: 1px solid #2e2e33; background: #0e0e10; box-shadow: none;
+}
+.qr-wrap { border: 1px solid #3a3a41; border-radius: 8px; box-shadow: none; }
+.ff-group-title, .stat-group-title {
+  border: 1px solid #2e2e33; background: #0e0e10; box-shadow: none; letter-spacing: 0.18em;
+}
+.friend-item, .msg-row, .pick-row, .want-row, .admin-row,
+.report-row, .offer-side, .extra-photo-item {
+  border: 1px solid #2b2b30; border-radius: 6px; box-shadow: none;
+}
+.signer-suggest { border-width: 1px; }
+.extra-photos, .sell-trade { border: 1px solid #2e2e33; box-shadow: none; }
+.find-book { border: 1px solid #57481a; box-shadow: none; }
+.import-row { border: 1px solid #2b2b30; box-shadow: none; }
+.poll-panel { border: 1px solid #2e2e33; background: var(--surface); box-shadow: none; }
+.poll-opt { border: 1px solid #2e2e33; background: #0e0e10; box-shadow: none; }
+.poll-opt.mine { border-color: var(--accent); }
+.poll-question, .onthisday-headline { font-family: var(--font-display); font-weight: 600; letter-spacing: 0.04em; }
+.onthisday-card {
+  border: 1px solid #2e2e33; border-left: 2px solid var(--blue);
+  background: var(--surface); box-shadow: none;
+}
+.onthisday-detail { font-family: var(--font-narr); font-style: italic; font-size: 15.5px; color: var(--narr); }
+.reads-panel { border: 1px solid #2e2e33; box-shadow: none; }
+.reads-card { border: 1px solid #2b2b30; box-shadow: none; }
+.reads-cover { border: 1px solid #33333a; }
+.modal {
+  border: 1px solid #3a3a41; border-radius: 8px; background: #141417;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+}
+.modal-backdrop { background: rgba(4, 4, 5, 0.82); }
+.modal h3 { letter-spacing: 0.06em; font-weight: 600; }
+.detail-photo-main { border: 1px solid #33333a; border-radius: 5px; background: #0b0b0d; }
+.photo-thumb[aria-pressed="true"] { box-shadow: 0 0 0 1px var(--accent); }
+.notice { border: 1px solid var(--accent); background: #160b11; box-shadow: none; }
+.market-closed { border: 1px solid #2e2e33; box-shadow: none; }
+.market-closed::before {
+  height: 1px; opacity: 1;
+  background-image: linear-gradient(90deg, rgba(217, 161, 59, 0), rgba(217, 161, 59, 0.55) 30%, rgba(255, 46, 136, 0.55) 70%, rgba(255, 46, 136, 0));
+  background-size: auto; background-repeat: no-repeat; background-position: center;
+}
+
+/* ---------- boards, signings, grails, the vault ---------- */
+.heat, .upc { border: 1px solid #2e2e33; box-shadow: none; }
+.heat-cover, .upc-cover { border: 1px solid #33333a; }
+.heat-arrow, .upc-arrow { border: 1px solid #3a3a41; background: rgba(14, 14, 16, 0.92); box-shadow: none; }
+.heat-badge {
+  background: #0c0c0e; color: #f0c169; border: 1px solid #7a5514; box-shadow: none;
+}
+.upc-badge {
+  background: #0c0c0e; color: var(--accent-soft); border: 1px solid var(--accent); box-shadow: none;
+}
+.upc-date {
+  background: transparent; color: #e7bd63; border: 1px solid #7a5514; box-shadow: none;
+}
+.heat-trend, .upc-pub { border-width: 1px; }
+.radar-card { border: 1px solid #2e2e33; box-shadow: none; }
+.radar-alerts { border: 1px solid #7a5514; background: #171106; box-shadow: none; }
+.radar-type { border-width: 1px; }
+.grail-week { border: 1px solid var(--gold-line); box-shadow: none; }
+.key-notes { border: 1px solid var(--gold-line); box-shadow: none; }
+.key-own-banner { border: 1px solid var(--gold-line); }
+.key-type { border: 1px solid #3a3a41; }
+.vault-entry { border: 1px solid var(--gold-line); }
+.key-desc { font-family: var(--font-narr); font-style: italic; font-size: 16px; color: #e8e2d4; }
+.vault-note { font-family: var(--font-narr); font-style: italic; font-size: 14px; color: var(--narr); }
+
+/* ---------- people, shelves, small furniture ---------- */
+.avatar { border: 1px solid #3a3a41; box-shadow: none; }
+.shelf-head h2 { text-shadow: none; letter-spacing: 0.05em; font-weight: 600; }
+.table-line {
+  border: 1px solid rgba(217, 161, 59, 0.5); border-radius: 3px;
+  background: rgba(217, 161, 59, 0.06); color: #e7bd63;
+}
+.founder-mystery { font-family: var(--font-narr); font-size: 13.5px; color: #b9b3a8; }
+.founder-tag { border: 1px solid #7a5514; background: #171106; color: #f0c169; }
+.milestone-badge { box-shadow: none; }
+.order-status { border: 1px solid rgba(0, 0, 0, 0.4); }
+.group-head { border-bottom: 1px solid #26262b; }
+.like-btn { border: 1px solid var(--border); box-shadow: none; }
+.center-note .big { text-shadow: none; }
+.center-note p { font-family: var(--font-narr); font-style: italic; font-size: 16px; color: var(--narr); }
+.msg-font-chip { box-shadow: none; }
+.badge.key { background: #f3eee5; color: #0a0a0b; border: none; }
+.cover { background: #0b0b0d; }
+.cover.tile .halftone, .cover.has-photo .halftone { opacity: 0.14; }
+.shop-img { background: #0b0b0d; }
+
+/* ---------- footer ----------
+   The footer's bulb row becomes the same gold-to-pink hairline
+   that rules the hero, and its link buttons join the system. */
+footer.site { border-top: 1px solid #26262b; }
+footer.site::before {
+  height: 1px; opacity: 1;
+  background-image: linear-gradient(90deg, rgba(217, 161, 59, 0), rgba(217, 161, 59, 0.55) 30%, rgba(255, 46, 136, 0.55) 70%, rgba(255, 46, 136, 0));
+  background-size: auto; background-repeat: no-repeat; background-position: center;
+}
+.footer-links button {
+  min-height: 48px; display: inline-flex; align-items: center;
+  background: #101013; border: 1px solid #33333a; border-radius: 3px; box-shadow: none;
+  letter-spacing: 0.12em;
+}
+.prose h3 { border-left: 2px solid var(--accent); }
