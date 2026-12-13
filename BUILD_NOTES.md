@@ -3219,3 +3219,146 @@ box only). app.js, config.js and every data file are untouched;
   `0219219f` (web/styles.css, web/index.html). Same standing
   caveat: no live in-browser tap-through from this agent
   context.
+
+## The Founder's Universe — the restructure: doors, The Counter, The Wall (2026-12-13)
+
+Joshua's direction (2026-12-13, ~02:14 EST): he loves the Hub
+idea but doesn't know what people would like; Alfred gave a
+trend-based assessment and a full design blueprint — "a comic
+shop after dark, run by a man nobody's ever seen" — and Joshua
+said "Ok make it happen alfred whatever you think is best."
+Full creative direction granted. This build is STRUCTURE and
+RHYTHM on top of the noir system that shipped hours earlier —
+no new skin, no feature removed; entrances were relocated only.
+
+- **Landing simplification (item 1).** The hero is now pure
+  masthead dressing: logo, PRESENTS, the bubble-letter H1, the
+  tagline and the Founder video panel stay; the lede paragraph,
+  the "comic convention that never closes" line and the ENTER
+  THE FLOOR button are gone (the tabs + the new doors do that
+  job). The old `#main-stage` band is removed from index.html
+  and from `render()`. The gallery view now opens with the
+  SPLASH: one narration caption ("You're not just a reader here
+  — you're part of the culture. Come on in.") and THREE DOORS —
+  WALK THE FLOOR (scrolls to Exhibit Hall `#sec-fresh`), SHOW
+  YOUR SHELF (My Badge; visitors land on the join path via the
+  existing `gotoShelf()`), THIS WEEK (scrolls to The Counter).
+  The floor map moved BELOW The Counter and The Wall; the rest
+  of the floor (badge strip, featured strip, Wall of Grails,
+  Key Vault entrance, poll, Heat and Coming Soon carousels,
+  Free Reads, Fresh on the Floor) keeps its order underneath.
+  Design decision: the Founder video panel stays in the static
+  hero — moving it into the re-rendered `#app` would reset
+  playback on every render.
+- **THE COUNTER — "THIS WEEK" (item 2).** One chapter-banded
+  section (`#the-counter`, takes a chapter number through the
+  existing `.heat-title` counter — screenshots confirm it reads
+  01 on the landing) gathering existing data only: HOTTEST
+  RIGHT NOW (top 3 Heat books, SEE ALL → the Heat carousel),
+  ON THIS DAY IN COMICS (today's entry from onthisday.js, SEE
+  ALL → the Free Reads section, which carries the full strip),
+  COMING SOON (top 3 Up & Coming, SEE ALL → the carousel, which
+  now carries `id="sec-upcoming"`), SIGNINGS — COMING UP (the
+  soonest 3 upcoming signings from signings.js, SEE ALL →
+  Autograph Alley), THIS WEEK'S PULLS and COVER BATTLE (below).
+  Sub-panel heads use a dedicated `.counter-head` class on
+  purpose: the chapter counter counts The Counter once, never
+  its panels.
+- **THE WALL (item 3).** Grail of the Week reframed as "ON THE
+  WALL — STORY OF THE WEEK": same ISO-week pick over members'
+  `is_grail` books, presented big (large cover, display-type
+  title, owner link with the Founder override). The story line
+  is composed ONLY from the book's existing public fields
+  (variant, signed-by, grade, cover types, remark flag) — the
+  gallery view carries no notes field and private
+  `comic_values` notes are never read here. When a book has no
+  such facts, a Founder-voice caption runs instead ("Every
+  grail has a story. This one's still being told — ask its
+  owner why this book, of all books." — The Founder). No
+  member's story is ever invented. `grailOfWeekHtml()` and
+  `mainStageHtml()` are deleted; `stageThumbHtml()` is kept
+  and reused by The Counter.
+- **COVER BATTLE (item 4).** Two Key Vault landmark keys face
+  off as styled tiles (`keyCoverComic` dresses a key as a book
+  for the existing cover renderer): live percentages, vote
+  counts, one vote per member per battle, members can change
+  their pick. The pairing lives in a small static data file,
+  **web/battles.js** (`window.MCC_BATTLE` — battle id, question,
+  the two key ids, and a `champion` slot for the reigning
+  winner's line); weekly rotation = edit that one file (move
+  the winner into `champion`, new id + two new key ids) and
+  push it. First battle (2026-w50): Amazing Fantasy #15 vs
+  Incredible Hulk #181; champion is null — no fabricated
+  winner. Votes live in a new Supabase table
+  `cover_battle_votes` mirroring `poll_votes` exactly (PK
+  (battle_id, collector_id); public select; insert/update/
+  delete own via `public.current_collector_id()`). SQL:
+  **supabase/add-cover-battles.sql** (also folded into
+  supabase/schema.sql). ⚠️ THE SQL HAS NOT BEEN RUN — until it
+  is run in the dashboard, `loadBattles()` fails soft and the
+  battle panel simply does not render (verified in the gate);
+  everything else on the landing is unaffected.
+- **WEDNESDAY PULLS (item 5).** In The Counter: books members
+  added since the most recent Wednesday (gallery `created_at`,
+  wishlist/sold excluded, cap 12) as a horizontal snap rail of
+  covers with owner names (Founder override applies); tapping a
+  card opens the book. Empty state is the Founder's line:
+  "Wednesday is coming. What will you bring me?"
+- **A WORD FROM THE FOUNDER (item 6).** A small panel under
+  The Counter (portrait + one line), rotating weekly by
+  ISO-week date math over 7 in-voice lines in
+  **web/founder-words.js** (`window.MCC_FOUNDER_WORDS`). Static
+  file, no admin UI in v1.
+- **FIRST-BOOK NUDGE (item 7).** On My Badge, a member whose
+  shelf is empty sees a warm gold-edged panel — "Your shelf is
+  empty, collector. Every legend starts with one book." — with
+  an ADD YOUR FIRST BOOK button into the existing add flow,
+  replacing the old one-line empty message. Non-empty shelves
+  never see it (verified for the founder's shelf in the gate).
+- **CSS.** One appended section in styles.css ("THE FOUNDER'S
+  UNIVERSE — the restructure") in the shipped noir language:
+  hairline panels, straight corners, pink as neon only, EB
+  Garamond italics for narration, ≥48px targets on every new
+  control (doors are 64px). Dormant `.main-stage` / `.stage-*`
+  / `.grail-week` rules from earlier builds were left in place
+  intentionally, as with prior retirements.
+- **Verified (2026-12-13):** `node --check` clean on app.js,
+  battles.js, founder-words.js. A CDP headless-Chrome gate
+  (this build's Chromium needs its WebGL domain-policy switches
+  and refuses loopback HTTP under Local Network Access checks,
+  so the harness served the real web/ files over file:// with
+  the Supabase REST/auth surface stubbed by fixtures and
+  supabase-js served from a local copy) ran 54/54 checks:
+  visitor (doors/counter/wall order, pulls incl. wishlist
+  exclusion, battle 75/25 visitor tallies, Founder masking —
+  the stored name never renders), visitor with the battle
+  table MISSING (panel hidden, counter intact, no errors),
+  member vote flow (POST on first vote → 60/40 + YOUR PICK;
+  PATCH on change of pick → 80/20), empty-shelf member
+  (nudge shows; its button opens the book form), founder
+  (MY BADGE — THE FOUNDER; no nudge; market/trade/radar/
+  shop/messages/admin all render), and the Pre-Show still
+  opening and dismissing on a fresh visit. Fit gate: zero
+  document width overflow and zero element spill at
+  360/375/390/414/430px (the off-screen `.sr-only` label and
+  the pulls rail's own scroll content excluded by design).
+  Scrolled 390px screenshots confirm the doors, The Counter
+  wearing chapter 01, the battle tiles and bars, and The Wall
+  with its facts line + Founder caption + the rotating word
+  panel. Pre-push divergence check: remote head `e6f4a272`
+  matched the sync record; index/app/styles unchanged since
+  their sync bases; schema.sql compared directly — local is
+  remote plus exactly the appended battle block; the three
+  new files confirmed absent remotely. Code push commit
+  `33e41c8c` (web/index.html, web/app.js, web/styles.css,
+  web/battles.js, web/founder-words.js,
+  supabase/add-cover-battles.sql, supabase/schema.sql).
+  Post-push: all five served web files byte-match local
+  (SHA-256) at magic-city-culture.vercel.app, homepage 200,
+  and live config.js still reads `MCC_MARKET_OPEN = false`.
+  Same standing caveat: no live in-browser tap-through from
+  this agent context.
+- **⚠️ ONE MANUAL STEP REMAINS:** run
+  `supabase/add-cover-battles.sql` in the Supabase dashboard
+  SQL Editor (project `ekdgbjnztnfrfjrhljpz`). Until then the
+  Cover Battle panel stays hidden by design.
