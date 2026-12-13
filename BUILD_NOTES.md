@@ -3670,3 +3670,61 @@ those three entries, 56–58, before pushing).
   config.js still reads `MCC_MARKET_OPEN = false`. Same
   standing caveat: no live in-browser tap-through from
   this agent context.
+
+## The Founder, basso cut — edited portrait + deeper voice, clone ending (2026-12-13)
+
+Two payload refinements to the definitive Collector-King
+design; the design itself is unchanged.
+
+- **Portrait (`web/founder.js`).** `MCC_FOUNDER_PORTRAIT`
+  replaced with the edited observatory portrait (WebP
+  q80, 900×1125, 228,290 bytes): same man, same art, but
+  the caption now reads "Collector-King of the
+  Collector's Hub — Welcome In." and the convention
+  building's neon sign outside the window reads "THE
+  COLLECTOR'S HUB" (both previously named the Miami
+  Convention). All five placements read this one payload,
+  so all updated in the same move. `MCC_FOUNDER_POINTING`
+  is unchanged — its payload was verified byte-identical
+  before and after the swap.
+- **Video (`web/founder-video.js`).** `MCC_FOUNDER_VIDEO`
+  is the new basso cut (19 MB master): FIFTY-SEVEN
+  seconds, crossfaded throughout. The voice drops to a
+  deeper baritone — still soft, still the gentle Spanish
+  lilt; the character holds consistent across scenes;
+  the Collector's Hub signage is correct; and the ending
+  is new: the tour's guides are revealed as clones of
+  The Founder — five of him stand together in the hall
+  ("Five of me • one story"), one of his powers put on
+  show — who merge back into one man for "Welcome home,
+  collector." Encoded to the established ceiling:
+  640×800 H.264 + AAC 64k, faststart, 57.17 s, 3,380,128
+  bytes. Frame grabs from the master, the embedded copy
+  and the served copy show the five Founders together
+  at 49 s and the single merged Founder closing at
+  56 s; embedded and served payloads decode
+  byte-identical to the encode (SHA-256 checked).
+- **Copy.** Only runtime facts moved: both video
+  aria-labels in index.html now say "a 57-second welcome
+  and tour of the Hub," the hero panel note reads
+  "Fifty-seven seconds, straight from the host himself.
+  Sound on." and founder-video.js's header comment was
+  updated to match (57 seconds, deep baritone, the
+  clone-reveal ending, 19 MB master). Persona wording,
+  placements and everything else unchanged.
+- **Untouched:** every placement, the pre-show flow
+  (poster-first, tap to play), all features, values
+  privacy, and `MCC_MARKET_OPEN` (still `false`;
+  config.js not in this push).
+- **Verified (2026-12-13):** `node --check` passes on
+  founder.js and founder-video.js. Pre-push, all six
+  served files byte-matched local — no divergence. The
+  push went in two commits: code commit `c7cb5cd0`
+  (web/founder.js, web/index.html), then video commit
+  `63286169` (web/founder-video.js); snapshot sync
+  record entries 62–63. Post-push: the served copies of
+  both payloads decode byte-identical to the new
+  encodes, all pushed files plus config.js byte-match
+  local, homepage 200, and live config.js still reads
+  `MCC_MARKET_OPEN = false`. Same standing caveat: no
+  live in-browser tap-through from this agent context.
