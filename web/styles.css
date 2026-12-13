@@ -1746,11 +1746,12 @@ ol.import-steps li {
 
 /* ---------- THE FOUNDER ON THE FLOOR (2026-12-12) ----------
    The host appears in three places, and only three: his welcome
-   video inside the entrance marquee, his pointing pose directing
-   visitors at the floor map, and his welcoming portrait hosting
+   video inside the entrance marquee, his presenting pose
+   welcoming visitors at the floor map, and his portrait hosting
    the Key Vault entry (and, small, on his own shelf's header).
-   Everywhere he is the same figure — face covered, identity
-   unknown, a mysterious host, never a villain. All three ride in
+   Everywhere he is the same man — a serene, all-knowing mentor
+   in a tailored suit who understands everyone in his hall. All
+   three ride in
    fixed-aspect boxes, so nothing shifts layout while they load,
    and every width below was checked against the phone fit gate. */
 
@@ -1876,7 +1877,7 @@ body.intro-open { overflow: hidden; }
   .intro-enter-hero { animation: none; }
 }
 
-/* The floor map's host: the pointing pose stands beside the
+/* The floor map's host: the presenting pose sits beside the
    YOU ARE HERE heading, gesturing into the hall (and down at
    the cards). Figure left, words right, at every width. */
 .fm-host {

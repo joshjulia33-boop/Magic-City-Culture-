@@ -1536,7 +1536,7 @@ function floorMapHtml() {
       <div class="fm-host-text">
         <p class="fm-kicker">YOU ARE HERE ★</p>
         <h2 class="fm-title">THE FLOOR MAP</h2>
-        <p class="fm-host-line">The Founder points the way — pick a hall, take your time.</p>
+        <p class="fm-host-line">The Founder presents the floor — pick a hall, take your time.</p>
       </div>
     </div>
     <div class="fm-grid">${cards.map(([target, name, desc], i) => `
