@@ -3097,3 +3097,125 @@ both kept so the record shows the change, not just the result.
   styles.css (and the untouched config.js) match local byte for
   byte by SHA-256 and the homepage returns 200. Same standing
   caveat: no live in-browser tap-through from this agent context.
+
+## The Founder's Universe goes noir — the graphic-novel reskin (2026-12-12)
+
+Joshua approved the graphic-novel noir mockup ("Let's do it.
+Those aesthetic looks cool. Like a real comic.") and the whole
+site changed its clothes again — the same way the convention
+rollout worked, this is a styles.css-led reskin plus one piece of
+masthead markup, and nothing else. Files changed:
+`web/styles.css` (one `@import` line widened, plus one appended
+"noir" section at the end) and `web/index.html` (the issue corner
+box only). app.js, config.js and every data file are untouched;
+`MCC_MARKET_OPEN` is still false.
+
+- **The system.** Cinematic graphic-novel noir: a deep
+  charcoal-black ground (`--bg #0a0a0b`, warm-ivory text) with the
+  faintest pink bloom at the top of the page; wide panels with
+  THIN 1px borders and small radii; hot pink #FF2E88 demoted from
+  paint to neon light (pressed-tab underline, outlined primary
+  buttons, the section numbers, glows); warm amber/gold takes
+  over every job the electric blue used to do through a single
+  token remap (`--blue` now resolves to `#d9a13b`, so links,
+  signed badges, poll fills and date chips all glow gold at
+  once). The chunky hard-shadow plaque system retires in full:
+  every hard offset shadow is gone, and EVERY tilt the marquee
+  system shipped (tagline chip, Founder panel tag, floor-map
+  plaques, the badge card, all three Founder images, the stage
+  middle card) is set back to 0° — the page is straight panels
+  on one grid, per Joshua's "clean, not messy" rule.
+- **Numbered section bars.** Section headers are now the
+  mockup's slim chapter bars: a pink index number, the plain
+  name in condensed letterspaced capitals (Oswald, loaded in the
+  same font import; EB Garamond italic serif rides along for
+  narration), and a hairline underneath. The numbers are pure
+  CSS counters scoped to `#app`, so each view renumbers itself
+  from 01 in DOM order with no markup or copy changes: the
+  Exhibit Hall runs Founder's Picks 01 → Wall of Grails 02 →
+  Key Vault 03 → Panel Room 04 → Exclusives Board 05 → Coming
+  Soon 06 → Free Reads 07 → Fresh on the Floor 08; Admin reads
+  like a ledger, 01–10. View titles, the heat/upcoming titles
+  and the sub-titles all take the bar; the floor-map title, the
+  badge-strip title, the Main Stage sign and the shelf head
+  ("MY BADGE — <NAME>") take the same typography unnumbered
+  (wayfinding and a member's own name are not chapters). The
+  hanging-sign cables are gone — the `::before` that drew them
+  now prints the number.
+- **Narration.** Subtitles and ledes became the mockup's caption
+  voice: italic EB Garamond in warm ivory behind a slim pink
+  tick (`.view-sub`, the hero lede, the Pre-Show sub, the floor
+  host line, the stage welcome, On This Day details, the Key
+  Vault descriptions, the closed-floor note). Body copy stays
+  the clean sans it was; comic character comes from the panels,
+  captions and art, not from hard-to-read fonts.
+- **Masthead.** The MAGIC CITY CULTURE bubble letters stay (they
+  are the brand, font pinned to Archivo Black because
+  `--font-display` now means Oswald) but are recolored: ivory
+  fill, thin dark stroke, a soft pink under-glow, and the blue
+  drop shadow is gone. New beside it on wide screens (≥1000px):
+  the issue corner box from the mockup — NO. 01 / 2026 /
+  MIAMI, FL in a thin frame at the masthead's right
+  (`index.html`, `aria-hidden`, pure decoration; on phones the
+  fitted title needs the whole width, so the box simply isn't
+  there).
+- **Per area.** The marquee bulb rows (hero, Pre-Show card,
+  closed-market notice, footer rule) collapse into one
+  gold-to-pink hairline drawn four ways; the tagline chip
+  straightens into a slim black caption bar; ENTER THE FLOOR is
+  a dark button with a pink outline. The Main Stage sign is
+  letterspaced ivory over the hairline and its cards lose the
+  hard pink offset for hairline panels with slim dark tags (the
+  wide-screen middle card sits back in line). Floor-map plaques
+  come down off their cables into straight dark panels; the
+  badge card becomes a dark credential with a pink-outlined
+  band and ivory barcode bars. The Founder's three appearances
+  keep their art and places — frames go thin with deep soft
+  shadows and a faint pink glow. Book cards are calm panel
+  tiles: hairline borders, even grids, and the halftone on
+  placeholder tiles drops to a whisper. Panels, rows, modals
+  and inputs all take the 1px system; the Key Vault and Grail
+  gold frames thin to a 1px muted-gold line; member panel tags
+  become slim dark chips with gold letterspaced text. Nav,
+  buttons, chips, tabs and footer links all carry 48px+
+  targets.
+- **Kept readable on purpose (flagged, not forced).** The
+  carousel arrows and dots and the in-card like pill stay
+  compact — growing them to 48px would break the fixed-height
+  carousel tracks; order-status pills keep their coloured fills
+  and book badges keep theirs (small fills carry meaning; the
+  signed badge now reads gold via the token remap, and the KEY
+  badge is an ivory fill). The shelf head takes no chapter
+  number. Member-chosen message bubble colours and lettering
+  are untouched, as are all features: the poster-first
+  Pre-Show, the Founder video payload, the Key Vault and its
+  key notes, collection import, the signings list, messages,
+  friends, admin, "The Founder" display override and values
+  privacy.
+- **Also this session:** a planned site theme-music wiring was
+  cancelled by Joshua before any part of it was built — no
+  audio payload, toggle or element exists or was removed; there
+  was nothing to take out.
+- **Verified (2026-12-12):** a CDP-driven headless-Chrome gate
+  (stubbed Supabase fixtures; the sandbox proxy refuses Chrome's
+  tunnel to public CDNs, so supabase-js was served from a local
+  copy and the font CSS stubbed — computed font stacks still
+  assert correctly, glyphs fall back locally) ran visitor /
+  member / founder scenarios: 123/129 automated checks, the 6
+  exceptions being the harness's own read of `counter()` content
+  (Chrome returns the unresolved expression), which was then
+  verified visually instead — scrolled 390px screenshots show
+  "08 — FRESH ON THE FLOOR" closing the gallery sequence and
+  Admin numbering 01 ADMIN / 02 REPORTS, the straightened
+  floor map, the dark badge card, and the Founder's shelf with
+  its stress-value bubble fitting. Zero element spill at
+  360/375/390/414/430px across gallery, market (closed), trade
+  (closed), signings, dealers room, shelf, messages, admin,
+  the Key Vault, profiles, the book detail modal and the
+  privacy page; no page exceptions in any scenario; the
+  Pre-Show still opens on a fresh visit and dismisses on ENTER.
+  The pre-push sync-base check confirmed remote head `97e1820b`
+  matched the local files byte for byte. Code push commit
+  `0219219f` (web/styles.css, web/index.html). Same standing
+  caveat: no live in-browser tap-through from this agent
+  context.
