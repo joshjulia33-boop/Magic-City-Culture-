@@ -4,12 +4,17 @@
    a pure function of the ISO week (see founderWordPick in app.js),
    so every visitor in the same week reads the same word, and a
    fresh one steps in when the week turns. Written in his voice:
-   The Founder is Joshua himself, in his own likeness, playing
-   the ageless and all-knowing host — warm and dramatic, a
-   showman who has watched every beginning and still loves
-   every arrival, and who understands everyone in his hall.
+   The Founder is the Collector-King, an original character
+   made in the founder's image, playing the ageless and
+   all-knowing host — warm and dramatic, a showman who has
+   watched every beginning and still loves every arrival,
+   and who understands everyone in his hall.
    Edit the list freely — keep each line to a sentence or two;
-   the panel is small on purpose. */
+   the panel is small on purpose. (Persona wording refreshed
+   in the definitive swap: The Founder is the Collector-King,
+   an original character made in the founder's image —
+   Joshua's signature look carried by a fictional man, not a
+   portrait of Joshua. See founder.js.) */
 window.MCC_FOUNDER_WORDS = [
   "I read every shelf. Yes, yours too.",
   "Wednesday is coming. What will you bring me?",
