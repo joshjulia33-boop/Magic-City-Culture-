@@ -3432,3 +3432,78 @@ understands. Same placements, new man.
   new encodes, homepage 200, and live config.js still reads
   `MCC_MARKET_OPEN = false`. Same standing caveat: no live
   in-browser tap-through from this agent context.
+
+## The Founder recast — the ageless showman (2026-12-13)
+
+Joshua recast The Founder a third time, hours after the mentor:
+the seated bald mentor is out. The Founder is now AGELESS — he
+looks youthful and vital, with silver in his dark wavy hair,
+but he is ancient ("since before the world had a name for what
+we do") — and dramatic: a showman in a long dark coat and ivory
+waistcoat, part solemn prophet, part joyful creator presenting
+his park. One original character in both new images and in the
+new video; nothing about the site's structure changed.
+
+- **Portraits (`web/founder.js`).** Both payloads replaced from
+  the new masters (WebP q80). `MCC_FOUNDER_PORTRAIT` is the
+  master in his observatory above the Miami convention,
+  one hand open in welcome (994 KB master → 900×1125, 204,366
+  bytes) — the pre-show poster, the hero welcome panel's
+  poster, the Key Vault entrance, his shelf head and the Word
+  From The Founder panel all read this one payload, so all
+  five updated in the same move. `MCC_FOUNDER_POINTING` is the
+  same man inside the hall, arms open presenting the floor
+  (966 KB master → 900×1350, 250,188 bytes), still used only
+  at the floor map; its host line ("The Founder presents the
+  floor — pick a hall, take your time.") stayed accurate and
+  was kept. The file's header comment was rewritten for the
+  new character.
+- **Video (`web/founder-video.js`).** `MCC_FOUNDER_VIDEO` is
+  welcome video v4 (24.5 MB master): a full SIXTY seconds —
+  the welcome, a tour of the hall, and his purpose stated
+  plainly: this place exists so collectors can talk about and
+  show off their collections. Encoding note: the push
+  connection rejected the first two encodes with HTTP 413
+  (a ~7.0 MB 720×900 encode, then a ~4.9 MB one — the request
+  body limit sits below both once base64 rides along), so the
+  shipped encode is 640×800 H.264 + AAC 64k, faststart,
+  60.07 s, 3,258,681 bytes — the same practical ceiling the
+  v3 file lived under. Frame grabs from the master, the
+  embedded copy and the served copy all show the new man —
+  youthful, silver-streaked, long coat — and the face stays
+  clean at this size; embedded and served payloads decode
+  byte-identical to the encode (SHA-256 checked).
+- **Copy sweep.** The persona descriptions were updated from
+  "mentor" to the ageless showman wherever they appear:
+  founder.js's and founder-video.js's headers (rewritten),
+  founder-words.js's voice note ("ageless and all-knowing,
+  warm and dramatic — a showman who has watched every
+  beginning and still loves every arrival"), index.html's
+  hero comment, and styles.css's Founder-section comment.
+  Both video aria-labels in index.html now say "a one-minute
+  greeting" (they said 20-second). The 7 rotating
+  founder-words lines needed no changes — none depended on
+  the bald head or the chair; "The Founder sees all." on his
+  shelf was kept (an ancient who has watched everything —
+  it fits him better than ever), as were all alt texts and
+  the display-name override.
+- **Untouched:** every placement, the pre-show flow
+  (poster-first, tap to play — the 60-second runtime changes
+  nothing), all features, values privacy, and
+  `MCC_MARKET_OPEN` (still `false`; config.js not in this
+  push).
+- **Verified (2026-12-13):** `node --check` passes on
+  founder.js, founder-video.js and founder-words.js.
+  Pre-push, the remote head matched the sync record
+  (`1799061e`) and the served/local copies of the three
+  copy-edited files differed from remote by exactly these
+  edits — no divergence. The push went in two commits
+  because of the 413 above: code commit `c4ace55f`
+  (web/founder.js, web/index.html, web/styles.css,
+  web/founder-words.js), then video commit `02cd33ef`
+  (web/founder-video.js); snapshot sync record entries
+  53–54. Post-push: all six served files byte-match local,
+  the served payloads decode to the new assets, homepage
+  200, and live config.js still reads
+  `MCC_MARKET_OPEN = false`. Same standing caveat: no live
+  in-browser tap-through from this agent context.
