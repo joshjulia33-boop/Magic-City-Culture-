@@ -1632,3 +1632,54 @@ grant select on public.poll_votes to anon;
 grant select, insert, update on public.polls to authenticated;
 grant select, insert on public.poll_options to authenticated;
 grant select, insert, update, delete on public.poll_votes to authenticated;
+
+-- ----------------------------------------------------------------------------
+-- cover_battle_votes — Cover Battle votes (see add-cover-battles.sql).
+-- One row per member per battle (PK (battle_id, collector_id)). The
+-- battle pairing itself is a static front-end data file
+-- (web/battles.js): votes key to the battle's id, so a new pairing
+-- starts a fresh tally and old battles' votes remain as the record.
+-- `choice` is the Key Vault key id the member picked. Votes are
+-- PUBLIC community data (the live percentages are the point, like
+-- poll_votes); members write only their own row.
+-- ----------------------------------------------------------------------------
+create table if not exists public.cover_battle_votes (
+  battle_id    text not null check (char_length(btrim(battle_id)) between 1 and 60),
+  collector_id uuid not null references public.collectors (id) on delete cascade,
+  choice       text not null check (char_length(btrim(choice)) between 1 and 80),
+  created_at   timestamptz not null default now(),
+  primary key (battle_id, collector_id)
+);
+
+create index if not exists cover_battle_votes_battle_idx
+  on public.cover_battle_votes (battle_id, choice);
+
+alter table public.cover_battle_votes enable row level security;
+
+drop policy if exists "cover_battle_votes: public read" on public.cover_battle_votes;
+create policy "cover_battle_votes: public read"
+  on public.cover_battle_votes for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "cover_battle_votes: member inserts own" on public.cover_battle_votes;
+create policy "cover_battle_votes: member inserts own"
+  on public.cover_battle_votes for insert
+  to authenticated
+  with check (collector_id = public.current_collector_id());
+
+drop policy if exists "cover_battle_votes: member updates own" on public.cover_battle_votes;
+create policy "cover_battle_votes: member updates own"
+  on public.cover_battle_votes for update
+  to authenticated
+  using (collector_id = public.current_collector_id())
+  with check (collector_id = public.current_collector_id());
+
+drop policy if exists "cover_battle_votes: member deletes own" on public.cover_battle_votes;
+create policy "cover_battle_votes: member deletes own"
+  on public.cover_battle_votes for delete
+  to authenticated
+  using (collector_id = public.current_collector_id());
+
+grant select on public.cover_battle_votes to anon;
+grant select, insert, update, delete on public.cover_battle_votes to authenticated;

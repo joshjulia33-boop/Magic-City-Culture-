@@ -82,8 +82,15 @@
          from logo.js by app.js. The marquee frame and bulb rows are
          the Lovable landing prototype's entrance
          treatment, ported into the site's own markup (2026-12-12):
-         the hero is the con's entrance marquee, and ENTER THE FLOOR
-         scrolls down to the floor map on the landing. -->
+         the hero is the con's entrance marquee.
+         Since the Founder's Universe restructure (2026-12-13) the
+         hero is pure masthead dressing — logo, name, tagline, and
+         The Founder's welcome panel below — because the landing's
+         first move is now the splash in the Gallery view itself:
+         his portrait, ONE narration caption, and three doors
+         (WALK THE FLOOR / SHOW YOUR SHELF / THIS WEEK). The old
+         lede, the "convention that never closes" line and the
+         ENTER THE FLOOR button retired into that splash. -->
     <div class="wrap">
       <section class="hero" id="site-hero" hidden>
         <div class="hero-bulbs" aria-hidden="true"></div>
@@ -93,11 +100,6 @@
             <p class="presents">MAGIC CITY CULTURE PRESENTS</p>
             <h1 class="neon-text">THE COLLECTOR'S HUB</h1>
             <p class="tagline">EVERY COLLECTOR. <span class="blue">ONE COMMUNITY.</span></p>
-            <p class="lede">A shared gallery for comic collectors — browse every shelf in the community, then join and put your own books up next to them.</p>
-            <p class="hero-energy">🎪 The comic convention that never closes.</p>
-            <div class="hero-actions">
-              <button type="button" class="btn-marquee" data-action="enter-floor">ENTER THE FLOOR ↓</button>
-            </div>
           </div>
         </div>
         <!-- A WORD FROM THE FOUNDER: the host's own welcome, inside
@@ -125,17 +127,12 @@
         <div class="hero-bulbs" aria-hidden="true"></div>
       </section>
     </div>
-    <!-- The Main Stage: the con entrance's headline band, directly
-         under the hero and above the floor-map tabs (convention
-         redesign, 2026-12-11). Like the hero it belongs to the
-         Gallery view alone: app.js fills it (mainStageHtml) only
-         while the gallery renders and hides it on every other view.
-         It surfaces the Grail of the Week, the #1 book on the
-         Exclusives Board and On This Day in Comics as stage
-         announcements, plus the badge pitch for signed-out visitors. -->
-    <div class="wrap">
-      <section class="main-stage" id="main-stage" hidden aria-label="On the main stage"></section>
-    </div>
+    <!-- The Main Stage band that used to sit here (2026-12-11) was
+         absorbed by the Founder's Universe restructure (2026-12-13):
+         its Grail of the Week became THE WALL — STORY OF THE WEEK,
+         its #1 book and On This Day moved into THE COUNTER on the
+         landing, and its badge pitch is carried by the splash's
+         SHOW YOUR SHELF door and the Your Badge strip below. -->
     <div class="wrap">
       <nav class="main-nav" aria-label="Convention floor map" id="main-nav">
         <button type="button" class="nav-btn" data-view="gallery" aria-pressed="true">EXHIBIT HALL</button>
@@ -182,6 +179,8 @@
     <script src="./heat.js"></script>
     <script src="./upcoming.js"></script>
     <script src="./keys.js"></script>
+    <script src="./battles.js"></script>
+    <script src="./founder-words.js"></script>
     <script src="./onthisday.js"></script>
     <script src="./library.js"></script>
     <script src="./qrcode.js"></script>

@@ -211,6 +211,8 @@ let allPolls = [];               // polls rows — public (add-polls.sql)
 let allPollOptions = [];         // poll_options rows — public
 let allPollVotes = [];           // poll_votes rows — public, drives the counts
 let pollsReady = true;           // false until the polls tables exist (add-polls.sql)
+let battleVotes = [];            // cover_battle_votes rows — public, drives the tally (add-cover-battles.sql)
+let battlesReady = true;         // false until the cover_battle_votes table exists
 let grailsReady = true;          // false until comics.is_grail exists (add-grail.sql)
 let avatarReady = true;          // false until collectors.avatar_url exists (add-avatar.sql)
 let msgStyleReady = true;        // false until collectors.msg_color/msg_font exist (add-message-style.sql)
@@ -512,6 +514,17 @@ async function loadPublic() {
   const grailSample = gallery[0] || listings[0];
   if (grailSample) grailsReady = "is_grail" in grailSample;
   await loadBookSocial();
+  await loadBattles();
+}
+// Cover Battle votes load with the public data too (the tally is
+// public community data — see ../supabase/add-cover-battles.sql) and
+// never break it: until that SQL runs, the table doesn't exist and
+// the COVER BATTLE panel simply stays hidden. The pairing itself is
+// the static file web/battles.js — no table involved.
+async function loadBattles() {
+  const { data, error } = await sb.from("cover_battle_votes").select("*").limit(5000);
+  if (error) { battlesReady = false; battleVotes = []; }
+  else { battlesReady = true; battleVotes = data || []; }
 }
 // Likes load with the public data and never break it: until
 // supabase/add-comments.sql runs, the book_likes table doesn't exist
@@ -948,14 +961,48 @@ function grailOfWeekPick() {
     || String(a.created_at || "").localeCompare(String(b.created_at || "")));
   return sorted[isoWeekStamp(new Date()) % sorted.length];
 }
-function grailOfWeekHtml() {
+/* ---------------- the wall — story of the week ----------------
+   The Grail of the Week, reframed by the Founder's Universe
+   restructure (2026-12-13): ON THE WALL — STORY OF THE WEEK. Same
+   weekly pick (grailOfWeekPick — a pure function of the calendar
+   week over the members' grails), presented big and proud instead
+   of as one card in a grid: the book large, its owner named, and
+   its story told ONLY from the book's own public facts — variant,
+   signature, remark, grade, cover types, the fields every visitor
+   can already see on its card. A member's own words about their
+   book are never invented or paraphrased: where the facts run
+   out, a Founder-voice caption carries the panel and points at
+   the owner ("ask them why") instead. Renders nothing until at
+   least one member has set a grail. */
+function wallFactsLine(c) {
+  const facts = [];
+  if (c.variant) facts.push(c.variant);
+  if (c.is_signed) facts.push(c.signed_by ? `signed by ${c.signed_by}` : "a signed copy");
+  if (c.has_coa) facts.push("with its certificate of authenticity");
+  if (c.has_remark) facts.push("remarqued — original art drawn on the cover");
+  for (const t of coverTypesOf(c)) facts.push(`a ${t.toLowerCase()} cover`);
+  if (c.grade) facts.push(/^\d+\.\d$/.test(c.grade) ? `graded ${c.grade}` : c.grade);
+  return facts.length ? `The copy itself: ${facts.join(" • ")}.` : "";
+}
+function theWallHtml() {
   const pick = grailOfWeekPick();
   if (!pick) return "";
   const owner = profileById(pick.collector_id);
-  return `<section class="grail-week">
-    <h2 class="heat-title">🏆 GRAIL OF THE WEEK</h2>
-    <p class="view-sub">One member's grail in the spotlight — a new one takes over every week.${owner ? ` This week it's <strong>${esc(shownName(owner))}</strong>'s grail.` : ""}</p>
-    <div class="grid grail-week-grid">${galleryCardHtml(pick)}</div>
+  const facts = wallFactsLine(pick);
+  return `<section class="wall">
+    <h2 class="heat-title">🏆 ON THE WALL — STORY OF THE WEEK</h2>
+    <p class="view-sub">One member, one book, one story, every week — hung where everyone walks past. This week the wall belongs to ${owner ? `<strong>${esc(shownName(owner))}</strong>` : "one of our own"}.</p>
+    <div class="wall-flex">
+      <button type="button" class="wall-cover" data-action="open-detail" data-id="${pick.id}" aria-label="See ${esc(pick.title)} ${esc(pick.issue)} up close">${coverHtml(pick, true)}</button>
+      <div class="wall-text">
+        <p class="wall-book">${esc(pick.title)} ${esc(pick.issue)}</p>
+        ${owner ? `<p class="wall-owner">From <button type="button" class="owner-link" data-action="goto-profile" data-id="${owner.id}">${esc(shownName(owner))}</button>'s shelf</p>` : ""}
+        ${facts ? `<p class="wall-facts">${esc(facts)}</p>` : ""}
+        <p class="wall-caption">“Every grail has a story. This one's still being told — ask its owner why this book, of all books.”</p>
+        <p class="wall-sign">— The Founder</p>
+        <div class="badges wall-badges">${badgesHtml(pick)}</div>
+      </div>
+    </div>
   </section>`;
 }
 /* ---------- on this day in comics (queue #2, feature 5) ----------
@@ -1154,81 +1201,323 @@ function freeReadsHtml() {
   </section>`;
 }
 
-/* ---------------- the main stage (convention redesign) ----------------
-   The landing is the con entrance: the hero is the marquee, and
-   directly under it — above the floor-map tabs — sits the MAIN
-   STAGE band (the #main-stage section in index.html, filled by
-   render() only while the Gallery view shows). The band frames the
-   site's three standing announcements as stage moments, reusing the
-   features' own pick logic — grailOfWeekPick() for the Grail of the
-   Week, heatItems() for the Exclusives Board's #1, onThisDayPick()
-   for On This Day — as compact cards, never a second copy of their
-   data or logic. The full sections keep their homes on the floor
-   below (the Exclusives Board carousel, the Wall of Grails); the
-   Grail of the Week and On This Day sections themselves moved up
-   here, so nothing shows twice. Signed-out visitors also get the
-   badge pitch: the floor is free to browse, joining (the badge) is
-   what gets you a table of your own. Renders "" — and the band
-   hides — when there is nothing to announce and nobody to pitch. */
+/* ---------------- the landing (Founder's Universe restructure) ----------------
+   The landing is a comic shop after dark, run by a man nobody's
+   ever seen. Its order, top to bottom: the hero marquee (index.html
+   — logo, name, tagline, and The Founder's welcome panel as the
+   splash's face), then here in the Gallery view: the SPLASH DOORS
+   (one caption, three doors), THE COUNTER (the week's ritual
+   content in compact panels), THE WALL (the week's story), A WORD
+   FROM THE FOUNDER, and only then the floor itself — floor map,
+   badge strip, and every standing section in its old order. The
+   Main Stage band that used to announce the grail, the #1 book
+   and On This Day above the tabs was absorbed by this structure
+   (2026-12-13): nothing was deleted, the entrances moved deeper. */
 function stageThumbHtml(imgUrl, title, issue) {
   const name = `${title || ""} ${issue || ""}`.trim();
   return `<span class="stage-thumb"><span class="stage-ph"><span>${esc(title || "")}</span><span class="stage-ph-issue">${esc(issue || "")}</span></span>${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(name)} cover" loading="lazy" decoding="async" onerror="this.remove()" />` : ""}</span>`;
 }
-function mainStageHtml() {
-  const cards = [];
-  const grail = grailOfWeekPick();
-  if (grail) {
-    const owner = profileById(grail.collector_id);
-    cards.push(`<button type="button" class="stage-card" data-action="open-detail" data-id="${grail.id}" aria-label="Grail of the Week: ${esc(grail.title)} ${esc(grail.issue)}${owner ? `, ${esc(shownName(owner))}'s grail` : ""}">
-      <span class="stage-tag gold">🏆 GRAIL OF THE WEEK</span>
-      <span class="stage-main">${stageThumbHtml(grail.cover_url, grail.title, grail.issue)}<span class="stage-text"><span class="stage-name">${esc(grail.title)} ${esc(grail.issue)}</span><span class="stage-sub">${owner ? `${esc(shownName(owner))}'s grail — in the spotlight all week` : "One member's grail — in the spotlight all week"}</span></span></span>
-    </button>`);
-  }
-  const hot = heatItems()[0];
-  if (hot) {
-    const trendLabel = { up: "▲ TRENDING UP", heating: "🔥 HEATING UP", cooling: "▼ COOLING OFF" };
-    cards.push(`<a class="stage-card" href="${esc(hot.link || "#")}" target="_blank" rel="noopener" aria-label="Number one on the Exclusives Board: ${esc(hot.title)} ${esc(hot.issue)}">
-      <span class="stage-tag hot">🔥 #1 ON THE EXCLUSIVES BOARD</span>
-      <span class="stage-main">${stageThumbHtml(hot.coverUrl, hot.title, hot.issue)}<span class="stage-text"><span class="stage-name">${esc(hot.title)} ${esc(hot.issue)}</span><span class="stage-sub">${esc(hot.priceSignal || hot.note || "")} ${trendLabel[hot.trend] || trendLabel.heating}</span></span></span>
-    </a>`);
-  }
-  const otd = onThisDayPick();
-  if (otd) {
-    cards.push(`<div class="stage-card">
-      <span class="stage-tag blue">🗓️ ON THIS DAY IN COMICS</span>
-      <span class="stage-text"><span class="stage-name">${esc(otd.entry.headline)}</span><span class="stage-sub">${esc(onThisDayWhenLabel(otd))} • ${esc(String(otd.entry.year))}</span><span class="stage-detail">${esc(otd.entry.detail)}</span></span>
-    </div>`);
-  }
-  if (!cards.length && user) return "";
-  let h = `<div class="stage-sign">ON THE MAIN STAGE</div>`;
-  if (cards.length) h += `<div class="stage-cards">${cards.join("")}</div>`;
-  if (!user) {
-    h += `<div class="stage-welcome">
-      <p>🎟️ <strong>Welcome to the con!</strong> The floor is free to browse — wander the Exhibit Hall, stop at the Free Swag Table, see what's hot on the Exclusives Board. Want a table of your own? Grab your badge: joining is free, and your shelf goes up on the floor next to everyone else's.</p>
-      <div class="row-actions" style="margin-top:0">
-        <button type="button" class="btn btn-pink btn-sm" data-action="open-auth" data-mode="join">GET YOUR BADGE — JOIN FREE</button>
-        <button type="button" class="btn btn-ghost btn-sm" data-action="open-auth" data-mode="signin">SIGN IN</button>
-      </div>
+/* ---------------- the splash doors (Founder's Universe, 2026-12-13) ----------------
+   The landing's first move, under the hero (which keeps The
+   Founder's portrait panel — his welcome video — as the splash's
+   face): ONE narration caption and THREE DOORS, nothing else, so
+   a first-timer understands the place in five seconds. The doors
+   ride the floor-map navigation (floorNav): WALK THE FLOOR scrolls
+   to the Exhibit Hall's fresh books, SHOW YOUR SHELF follows the
+   visitor's state exactly like the floor map's MY BADGE card (a
+   member lands on their shelf, a profile-less user gets the form,
+   a visitor gets the join box), and THIS WEEK scrolls to The
+   Counter directly below. */
+function splashDoorsHtml() {
+  return `<section class="splash" aria-label="Start here">
+    <p class="splash-caption">You're not just a reader here — you're part of the culture. Come on in.</p>
+    <div class="doors">
+      <button type="button" class="door-btn" data-action="floor-nav" data-target="exhibit"><span class="door-ico" aria-hidden="true">🚪</span><span class="door-name">WALK THE FLOOR</span><span class="door-sub">Browse every shelf</span></button>
+      <button type="button" class="door-btn" data-action="floor-nav" data-target="badge"><span class="door-ico" aria-hidden="true">🎟️</span><span class="door-name">SHOW YOUR SHELF</span><span class="door-sub">Your badge, your books</span></button>
+      <button type="button" class="door-btn" data-action="floor-nav" data-target="counter"><span class="door-ico" aria-hidden="true">🗞️</span><span class="door-name">THIS WEEK</span><span class="door-sub">What's happening at the Hub</span></button>
+    </div>
+  </section>`;
+}
+
+/* ---------------- the counter — this week at the Hub ----------------
+   THE COUNTER (Founder's Universe restructure, 2026-12-13): one
+   chapter-banded section directly under the splash doors that
+   gathers the week's ritual content in compact panels — this
+   week's pulls, the cover battle, the hottest books, On This
+   Day, what's coming, and the next signings. Every panel is a
+   reorganization of EXISTING data and pick logic (heatItems,
+   upcItems, onThisDayPick, radarEventRows, the gallery itself) —
+   no new data, no second copy of anything; each panel's SEE ALL
+   leads to the feature's full home deeper on the floor or in its
+   own view. The Main Stage band that used to announce the grail,
+   the #1 book and On This Day from above the tabs was absorbed
+   here (the grail became THE WALL, below). Sub-panel heads use
+   .counter-head on purpose: the noir chapter numbers count
+   .heat-title & friends, and The Counter is ONE chapter — its
+   panels must not consume numbers of their own. */
+function counterHeadHtml(icon, name) {
+  return `<h3 class="counter-head"><span aria-hidden="true">${icon}</span> ${esc(name)}</h3>`;
+}
+function counterHeatHtml() {
+  const items = heatItems().slice(0, 3);
+  if (!items.length) return "";
+  const trendLabel = { up: "▲ TRENDING UP", heating: "🔥 HEATING UP", cooling: "▼ COOLING OFF" };
+  const rows = items.map((it) => `<a class="counter-row" href="${esc(it.link || "#")}" target="_blank" rel="noopener" aria-label="Number ${esc(String(it.rank || ""))} on the Exclusives Board: ${esc(it.title)} ${esc(it.issue)}">
+      ${stageThumbHtml(it.coverUrl, it.title, it.issue)}
+      <span class="counter-row-text"><span class="counter-row-name">#${esc(String(it.rank || ""))} ${esc(it.title)} ${esc(it.issue)}</span><span class="counter-row-sub">${esc(it.priceSignal || it.note || "")} ${trendLabel[it.trend] || trendLabel.heating}</span></span>
+    </a>`).join("");
+  return `<div class="counter-panel">
+    ${counterHeadHtml("🔥", "HOTTEST RIGHT NOW")}
+    <div class="counter-rows">${rows}</div>
+    <button type="button" class="counter-more" data-action="floor-nav" data-target="heat">THE WHOLE EXCLUSIVES BOARD →</button>
+  </div>`;
+}
+function counterOtdHtml() {
+  const pick = onThisDayPick();
+  if (!pick) return "";
+  return `<div class="counter-panel">
+    ${counterHeadHtml("🗓️", "ON THIS DAY IN COMICS")}
+    <p class="onthisday-when">${esc(onThisDayWhenLabel(pick))} • ${esc(String(pick.entry.year))}</p>
+    <p class="onthisday-headline">${esc(pick.entry.headline)}</p>
+    <p class="onthisday-detail">${esc(pick.entry.detail)}</p>
+  </div>`;
+}
+function counterUpcomingHtml() {
+  const items = upcItems().slice(0, 3);
+  if (!items.length) return "";
+  const rows = items.map((it) => `<a class="counter-row" href="${esc(it.link || "#")}" target="_blank" rel="noopener" aria-label="Coming soon: ${esc(it.title)} ${esc(it.issue)}">
+      ${stageThumbHtml(it.coverUrl, it.title, it.issue)}
+      <span class="counter-row-text"><span class="counter-row-name">${esc(it.title)} ${esc(it.issue)}</span>${it.dateLabel ? `<span class="counter-row-sub">📅 ${esc(it.dateLabel)}</span>` : ""}</span>
+    </a>`).join("");
+  return `<div class="counter-panel">
+    ${counterHeadHtml("🚀", "COMING SOON")}
+    <div class="counter-rows">${rows}</div>
+    <button type="button" class="counter-more" data-action="floor-nav" data-target="upcoming">ALL COMICS TO WATCH →</button>
+  </div>`;
+}
+function counterSigningsHtml() {
+  const now = Date.now();
+  const upcoming = signingEvents()
+    .filter((ev) => {
+      const end = new Date(ev.endDate || ev.startDate).getTime();
+      return isNaN(end) || end >= now - 24 * 3600 * 1000;
+    })
+    .sort((a, b) => String(a.startDate).localeCompare(String(b.startDate)))
+    .slice(0, 3);
+  if (!upcoming.length) return "";
+  const rows = upcoming.map((ev) => `<div class="counter-row plain">
+      <span class="counter-row-text"><span class="counter-row-name">${esc(ev.name)}</span><span class="counter-row-sub">${esc(radarDateLabel(ev))} • ${esc(ev.city)}, ${esc(ev.state)}</span></span>
+    </div>`).join("");
+  return `<div class="counter-panel">
+    ${counterHeadHtml("✍️", "SIGNINGS — COMING UP")}
+    <div class="counter-rows">${rows}</div>
+    <button type="button" class="counter-more" data-action="floor-nav" data-target="radar">ALL SIGNING ANNOUNCEMENTS →</button>
+  </div>`;
+}
+/* This week's pulls: the books members have added since the most
+   recent Wednesday (New Comic Book Day — the culture's weekly
+   heartbeat), read straight off the gallery's created_at stamps.
+   A pull is a book a member GOT: wishlist and sold rows don't
+   count. Empty weeks get The Founder's invitation instead of a
+   bare rail — Wednesday is always coming. */
+function lastWednesdayStart(now = new Date()) {
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const diff = (d.getDay() - 3 + 7) % 7; // Wednesday = day 3
+  d.setDate(d.getDate() - diff);
+  return d;
+}
+function thisWeeksPulls() {
+  const start = lastWednesdayStart().getTime();
+  return gallery
+    .filter((c) => c.status !== "wishlist" && c.status !== "sold"
+      && c.created_at && new Date(c.created_at).getTime() >= start)
+    .slice(0, 12);
+}
+function counterPullsHtml() {
+  const pulls = thisWeeksPulls();
+  let body;
+  if (!pulls.length) {
+    body = `<div class="pulls-empty">
+      <p class="pulls-empty-line">“Wednesday is coming. What will you bring me?”</p>
+      <p class="pulls-empty-sub">No pulls on the counter yet this week — the first member to add a book since Wednesday takes the rail.</p>
+    </div>`;
+  } else {
+    body = `<div class="pulls-rail">${pulls.map((c) => `
+      <button type="button" class="pull-card" data-action="open-detail" data-id="${c.id}" aria-label="${esc(c.title)} ${esc(c.issue)}, added by ${esc(shownOwnerName(c))}">
+        <span class="pull-cover">${coverHtml(c)}</span>
+        <span class="pull-title">${esc(c.title)} ${esc(c.issue)}</span>
+        <span class="pull-owner">${esc(shownOwnerName(c))}</span>
+      </button>`).join("")}
     </div>`;
   }
-  return h;
+  return `<div class="counter-panel pulls-panel">
+    ${counterHeadHtml("📥", "THIS WEEK'S PULLS")}
+    ${body}
+  </div>`;
+}
+function theCounterHtml() {
+  const panels = [
+    counterPullsHtml(),
+    counterBattleHtml(),
+    counterHeatHtml(),
+    counterOtdHtml(),
+    counterUpcomingHtml(),
+    counterSigningsHtml(),
+  ].filter(Boolean);
+  if (!panels.length) return "";
+  return `<section class="counter" id="the-counter" aria-label="The Counter — this week at the Hub">
+    <h2 class="heat-title">🗞️ THE COUNTER — THIS WEEK</h2>
+    <p class="view-sub">Everything the week is doing, on one counter: the pulls coming in, the battle on the wall, what's hot, what's coming, and who's signing. Start here on a Wednesday.</p>
+    <div class="counter-grid">${panels.join("")}</div>
+  </section>`;
+}
+
+/* ---------------- cover battle ----------------
+   COVER BATTLE (Founder's Universe restructure, 2026-12-13): two
+   landmark keys from THE KEY VAULT face off in The Counter and
+   members pick a side. The pairing is the static file
+   web/battles.js (window.MCC_BATTLE) — rotating it is the
+   founder's one-minute weekly edit, documented in that file —
+   and the votes live in cover_battle_votes (see
+   ../supabase/add-cover-battles.sql), one row per member per
+   battle, counted live like the polls. The tiles are the vault's
+   own styled tiles (keyCoverComic), so a battle can never show a
+   wrong cover. Until the SQL runs, battlesReady is false and the
+   panel stays hidden — no empty box, no errors. */
+function battleData() {
+  const d = window.MCC_BATTLE;
+  if (!d || !d.current || !d.current.id) return null;
+  const a = keyById(d.current.a);
+  const b = keyById(d.current.b);
+  if (!a || !b) return null;
+  return { id: d.current.id, question: d.current.question || "", a, b, champion: d.champion || null };
+}
+function battleCountFor(battleId, choice) {
+  return battleVotes.reduce((n, v) => n + (v.battle_id === battleId && v.choice === choice ? 1 : 0), 0);
+}
+function myBattleVote(battleId) {
+  return myProfile
+    ? battleVotes.find((v) => v.battle_id === battleId && v.collector_id === myProfile.id) || null
+    : null;
+}
+function battleSideHtml(battle, key, total) {
+  const n = battleCountFor(battle.id, key.id);
+  const pct = total ? Math.round((n / total) * 100) : 0;
+  const mine = myBattleVote(battle.id);
+  const isMine = !!mine && mine.choice === key.id;
+  const name = `${key.title} ${key.issue}`;
+  let foot;
+  if (myProfile) {
+    foot = isMine
+      ? `<span class="battle-pct">${pct}%</span><span class="battle-bar"><span class="battle-bar-fill mine" style="width:${pct}%"></span></span><span class="battle-voted">YOUR PICK ✓ — ${n} vote${n === 1 ? "" : "s"}</span>`
+      : `<span class="battle-pct">${pct}%</span><span class="battle-bar"><span class="battle-bar-fill" style="width:${pct}%"></span></span><button type="button" class="btn btn-pink btn-sm battle-vote-btn" data-action="battle-vote" data-choice="${esc(key.id)}">VOTE — ${esc(name.toUpperCase())}</button>`;
+  } else {
+    foot = `<span class="battle-pct">${pct}%</span><span class="battle-bar"><span class="battle-bar-fill" style="width:${pct}%"></span></span><span class="battle-voted">${n} vote${n === 1 ? "" : "s"}</span>`;
+  }
+  return `<div class="battle-side${isMine ? " mine" : ""}">
+    <div class="battle-cover">${coverHtml(keyCoverComic(key))}</div>
+    <p class="battle-name">${esc(name)}</p>
+    <p class="battle-meta">${esc(String(key.year))} • ${esc(KEY_TYPE_LABELS[key.type] || key.type)}</p>
+    ${foot}
+  </div>`;
+}
+function counterBattleHtml() {
+  if (!battlesReady) return "";
+  const battle = battleData();
+  if (!battle) return "";
+  const total = battleCountFor(battle.id, battle.a.id) + battleCountFor(battle.id, battle.b.id);
+  const champ = battle.champion && battle.champion.keyId ? keyById(battle.champion.keyId) : null;
+  return `<div class="counter-panel battle-panel">
+    ${counterHeadHtml("⚔️", "COVER BATTLE")}
+    ${battle.question ? `<p class="battle-question">${esc(battle.question)}</p>` : ""}
+    <div class="battle">
+      ${battleSideHtml(battle, battle.a, total)}
+      <div class="battle-vs" aria-hidden="true">VS</div>
+      ${battleSideHtml(battle, battle.b, total)}
+    </div>
+    <p class="view-sub battle-note">${total} vote${total === 1 ? "" : "s"} so far${myProfile
+      ? (myBattleVote(battle.id) ? " — your pick is on the wall. Battles turn over weekly." : " — tap VOTE under your book. One pick per member.")
+      : " — join or sign in to pick a side."}</p>
+    ${champ ? `<p class="battle-champ">👑 REIGNING CHAMPION: ${esc(champ.title)} ${esc(champ.issue)} — last battle's winner still holds the wall.</p>` : ""}
+  </div>`;
+}
+async function castBattleVote(choice) {
+  if (!battlesReady) return;
+  if (!user) { openAuth("join"); return; }
+  if (!myProfile) { openProfileForm(); return; }
+  const battle = battleData();
+  if (!battle || busy) return;
+  if (choice !== battle.a.id && choice !== battle.b.id) return;
+  const mine = myBattleVote(battle.id);
+  if (mine && mine.choice === choice) return;
+  busy = true;
+  try {
+    if (mine) {
+      const { error } = await sb.from("cover_battle_votes").update({ choice })
+        .eq("battle_id", battle.id).eq("collector_id", myProfile.id);
+      if (error) throw error;
+      mine.choice = choice;
+    } else {
+      const { error } = await sb.from("cover_battle_votes").insert({
+        battle_id: battle.id, choice, collector_id: myProfile.id,
+      });
+      if (error) throw error;
+      battleVotes.push({
+        battle_id: battle.id, choice, collector_id: myProfile.id,
+        created_at: new Date().toISOString(),
+      });
+    }
+    setNotice("Vote counted — the battle turns over weekly.");
+    render();
+  } catch (ex) {
+    setNotice(ex.message || "That vote didn't stick — try again.");
+  } finally {
+    busy = false;
+  }
+}
+
+/* ---------------- a word from the founder ----------------
+   The host's written line (Founder's Universe restructure,
+   2026-12-13): a small panel on the landing under The Counter,
+   one line from the static set in web/founder-words.js, rotating
+   weekly by the same ISO week stamp that turns the Grail of the
+   Week — every visitor in the same week reads the same word. */
+function founderWordPick(now = new Date()) {
+  const lines = Array.isArray(window.MCC_FOUNDER_WORDS)
+    ? window.MCC_FOUNDER_WORDS.filter((l) => typeof l === "string" && l.trim())
+    : [];
+  if (!lines.length) return "";
+  return lines[isoWeekStamp(now) % lines.length];
+}
+function founderWordHtml() {
+  const line = founderWordPick();
+  if (!line) return "";
+  return `<section class="founder-word" aria-label="A word from The Founder">
+    <img class="fw-img" src="${window.MCC_FOUNDER_PORTRAIT || ""}" alt="The Founder" loading="lazy" />
+    <div class="fw-text">
+      <p class="fw-tag">💬 A WORD FROM THE FOUNDER</p>
+      <p class="fw-line">“${esc(line)}”</p>
+    </div>
+  </section>`;
 }
 
 /* ---------------- the floor map + your badge (prototype port) ----------------
    The Lovable landing prototype's two middle sections, rebuilt in
-   the site's own code (2026-12-12). THE FLOOR MAP tops the Exhibit
-   Hall floor — directly under the tabs, above the book floor — as
-   hanging-sign cards in the prototype's style: cards for the
-   floor's own sections scroll to them (their sections carry the
-   sec-* ids), cards for other views switch views, and MY BADGE
-   follows the visitor's state (a member lands on their shelf, a
-   signed-in user without a profile gets the profile form, a
-   visitor gets the join box — the site's normal paths). YOUR BADGE
-   sits under the map: the prototype's tilted all-access badge card
-   (a drawn sample barcode — the member's real QR lives on their
-   shelf, in the My Collection Barcode panel) beside the pitch.
-   Members see their own handle on the badge and the way to their
-   barcode; visitors see the grab-your-badge version. */
+   the site's own code (2026-12-12). THE FLOOR MAP sat at the top
+   of the Exhibit Hall floor until the Founder's Universe
+   restructure (2026-12-13) moved it below The Counter — the host
+   and the week come first now, the map is for exploring after.
+   Its cards work as they always did: cards for the floor's own
+   sections scroll to them (their sections carry the sec-* ids),
+   cards for other views switch views, and MY BADGE follows the
+   visitor's state (a member lands on their shelf, a signed-in
+   user without a profile gets the profile form, a visitor gets
+   the join box — the site's normal paths). YOUR BADGE sits under
+   the map: the prototype's all-access badge card (a drawn sample
+   barcode — the member's real QR lives on their shelf, in the My
+   Collection Barcode panel) beside the pitch. Members see their
+   own handle on the badge and the way to their barcode; visitors
+   see the grab-your-badge version. */
 function floorMapHtml() {
   const cards = [
     ["exhibit", "EXHIBIT HALL", "Browse everyone's newest books."],
@@ -1331,7 +1620,7 @@ function floorNav(target) {
     else openAuth("join");
     return;
   }
-  const sections = { exhibit: "#sec-fresh", alley: "#sec-featured", panel: "#sec-panel", heat: "#sec-exclusives", swag: "#sec-swag" };
+  const sections = { exhibit: "#sec-fresh", alley: "#sec-featured", panel: "#sec-panel", heat: "#sec-exclusives", swag: "#sec-swag", counter: "#the-counter", upcoming: "#sec-upcoming" };
   if (sections[target] && scrollToSel(sections[target])) return;
   if (target === "alley") {
     const table = profiles.find((p) => p.is_featured) || profiles.find((p) => p.is_founder);
@@ -1374,15 +1663,23 @@ function viewGalleryHtml() {
   } else {
     gridHtml = `<div class="grid">${filtered.map(galleryCardHtml).join("")}</div>`;
   }
-  // The hero (logo + name + tagline) is no longer rendered here: it
-  // lives in index.html above the section tabs, and render() shows it
-  // only while the gallery is the current view. The Main Stage band
-  // lives there too, between the hero and the tabs — the Grail of
-  // the Week and On This Day announce from the stage now, so their
-  // old floor sections are gone from this list (nothing shows twice).
-  // The floor map and the Your Badge strip (the prototype port) top
-  // the floor itself, under the tabs and above the book floor.
+  // The hero (logo + name + tagline + The Founder's welcome panel)
+  // is no longer rendered here: it lives in index.html above the
+  // section tabs, and render() shows it only while the gallery is
+  // the current view. The landing's own order (Founder's Universe
+  // restructure, 2026-12-13): the splash doors first, then THE
+  // COUNTER with the week's ritual content, THE WALL with the
+  // week's story, and a word from the host — and only then the
+  // floor itself: the floor map and the Your Badge strip (the
+  // prototype port) moved BELOW The Counter, and every standing
+  // floor section keeps its old order after them. Nothing was
+  // removed; the entrances were rearranged so a first-timer meets
+  // the host and the week before the whole floor.
   return `
+  ${splashDoorsHtml()}
+  ${theCounterHtml()}
+  ${theWallHtml()}
+  ${founderWordHtml()}
   ${floorMapHtml()}
   ${badgeStripHtml()}
   ${featuredStripHtml()}
@@ -3489,7 +3786,12 @@ function viewShelfHtml() {
     <div class="filter-row" role="group" aria-label="Filter your shelf">
       ${shelfChips.map(([k, label]) => `<button type="button" class="chip" data-action="shelf-filter" data-filter="${k}" aria-pressed="${shelfFilter === k}">${esc(label)}</button>`).join("")}
     </div>
-    ${shelfBooks.length ? `<div class="grid">${cards}</div>` : `<p class="empty">No books match that search. Try a different title or clear the filters.</p>`}` : `<p class="empty">Your shelf is empty — add your first book.</p>`}
+    ${shelfBooks.length ? `<div class="grid">${cards}</div>` : `<p class="empty">No books match that search. Try a different title or clear the filters.</p>`}` : `
+    <div class="first-book">
+      <p class="fb-big">Your shelf is empty, collector.</p>
+      <p class="fb-line">Every legend starts with one book.</p>
+      <button type="button" class="btn btn-pink" data-action="add-book">ADD YOUR FIRST BOOK</button>
+    </div>`}
   </section>`;
 }
 
@@ -4082,19 +4384,6 @@ function render() {
   // back to the gallery, so this check sees the settled view.
   const heroEl = $("#site-hero");
   if (heroEl) heroEl.hidden = view.kind !== "gallery";
-  // The Main Stage band sits in index.html between the hero and the
-  // tabs and, like the hero, belongs to the Gallery view alone:
-  // fill and show it there, hide and empty it everywhere else.
-  const stageEl = $("#main-stage");
-  if (stageEl) {
-    if (view.kind === "gallery") {
-      stageEl.innerHTML = mainStageHtml();
-      stageEl.hidden = !stageEl.innerHTML;
-    } else {
-      stageEl.innerHTML = "";
-      stageEl.hidden = true;
-    }
-  }
   const app = $("#app");
   try {
     if (view.kind === "gallery") app.innerHTML = viewGalleryHtml();
@@ -5937,7 +6226,7 @@ function upcomingCarouselHtml() {
   }).join("");
   const dots = items.map((it, i) =>
     `<button type="button" class="upc-dot${i === upcIndex ? " active" : ""}" data-action="upc-goto" data-idx="${i}" aria-label="Show upcoming comic ${i + 1}"></button>`).join("");
-  return `<section class="upc">
+  return `<section class="upc" id="sec-upcoming">
     <h2 class="upc-title">🚀 COMING SOON TO THE FLOOR — COMICS TO WATCH</h2>
     ${updated ? `<p class="upc-updated">Updated ${esc(updated)}</p>` : ""}
     <div class="upc-carousel">
@@ -6450,6 +6739,7 @@ document.addEventListener("click", (e) => {
     case "admin-unfeature-member": setFeatured("member", id, false); break;
     case "report-resolve": resolveReport(id, "resolved"); break;
     case "poll-vote": castPollVote(id); break;
+    case "battle-vote": castBattleVote(el.dataset.choice); break;
     case "poll-create": createPoll(); break;
     case "poll-toggle": togglePoll(id); break;
     case "report-dismiss": resolveReport(id, "dismissed"); break;
