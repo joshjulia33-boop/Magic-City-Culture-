@@ -4130,3 +4130,39 @@ throughout: a wrong cover is worse than none.
   and `MCC_MARKET_OPEN` is still `false` in `web/config.js`
   (config untouched, as were `app.js` and `styles.css`).
   Served-file verification follows the push, as always.
+
+## The Founder reborn — The Shadow, new welcome speech and video (2026-12-15)
+
+- **New look (`web/founder.js`).** At Joshua's direction, The
+  Founder is now **The Shadow**: an enigmatic comic-book host
+  who hides his face from the world under a wide-brim hat —
+  face in shadow, charming grin, the glint of round glasses,
+  long silver-streaked hair and a grey-flecked beard —
+  standing on the balcony above the whole Collector's Hub
+  floor, the hall's banners overhead reading THE COLLECTOR'S
+  HUB. The new portrait fills **both** slots
+  (`MCC_FOUNDER_PORTRAIT` and `MCC_FOUNDER_POINTING`). The
+  earlier Collector-King design is retired, along with every
+  host before him.
+- **New speech and video (`web/founder-video.js`).** A
+  ~57-second vertical welcome with sound, approved by Joshua
+  from the review cut before deploy ("That's a keeper"). The
+  Shadow welcomes every kind of collector in and names all
+  six wings — comics, manga, trading cards, action figures,
+  video games, cosplay — and speaks to the heart of the
+  place: the collecting-journey stories members bring and
+  the friendly debates they settle like family, closing on
+  "Welcome home, collector." Same voice as before (deep
+  baritone, soft Spanish accent) and the same dark
+  electronic score style underneath. Shipping encode matches
+  the established spec: 640x800 H.264 + AAC, faststart,
+  ~3.3 MB, shipped as a data URI like the cuts before it.
+- **Verified locally (2026-12-15)**: `node --check` clean on
+  `founder.js` and `founder-video.js`; both files node-evaled
+  against a `window` stub and all three variables
+  (`MCC_FOUNDER_VIDEO`, `MCC_FOUNDER_PORTRAIT`,
+  `MCC_FOUNDER_POINTING`) set without errors; the embedded
+  video extracted from `founder-video.js` and ffprobed —
+  640x800, ~57 s, h264 + aac; `web/config.js` untouched with
+  `MCC_MARKET_OPEN` still `false`. Served-file verification
+  follows the push, as always.
