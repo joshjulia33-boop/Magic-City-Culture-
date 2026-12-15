@@ -4247,3 +4247,21 @@ throughout: a wrong cover is worse than none.
 ## Site renamed: Magic City Fandom (2026-12-15)
 
 At Joshua's direction, the site's public name changed from **Magic City Culture** to **Magic City Fandom** — it now reads "Magic City Fandom presents The Collector's Hub." Every user-visible occurrence was renamed: the masthead and "PRESENTS" line, the page <title> and meta/og/twitter descriptions, the footer line, the Dealers Room merch copy and shop aria-label, the Privacy Policy's shop reference, and the join welcome notice (web/index.html, web/app.js). Deliberately unchanged: the web address (magic-city-culture.vercel.app), the GitHub repo name, all code identifiers and MCC_* constants, "The Collector's Hub," the tagline, and the market switch (still closed). Names baked into image artwork were not text-editable: the hero logo's lettering (web/logo.js) still reads MAGIC CITY CULTURE, and one alt text keeps the words "MAGIC CITY CULTURE in pink comic lettering" because it describes that artwork literally; The Founder's portrait/video banners already say THE COLLECTOR'S HUB and were untouched. Code header comments and this log's older entries keep the old name as the historical record.
+
+## Logo redrawn — MAGIC CITY FANDOM (2026-12-15)
+
+- The one visible piece still carrying the old name after the site-wide
+  rename (commit `c1a62db5`) was the hero logo artwork itself: the
+  baked-in pink comic lettering in `web/logo.js` read "MAGIC CITY
+  CULTURE". At Joshua's direction ("change it all"), the artwork was
+  redrawn with the lettering changed to **MAGIC CITY FANDOM** — same
+  comic-cover art (caped hero on the beach, Miami skyline at sunset,
+  palms, dock), same bold pink bubble lettering with blue outline, same
+  512×768 slot. The new image was visually verified letter by letter
+  before shipping; it ships as the same WebP data URI in
+  `window.MCC_LOGO` (119,406 bytes, vs 98,036 for the old encode).
+- The hero logo's alt text in `web/index.html` now describes the new
+  lettering ("MAGIC CITY FANDOM in pink comic lettering").
+- Verified: `node --check` clean, the embedded payload extracted from
+  the shipped file is byte-identical to the verified redraw, and
+  index.html carries no remaining "MAGIC CITY CULTURE" text.
