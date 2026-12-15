@@ -3932,3 +3932,132 @@ stored comic data changed.
   payload carries `category: "manga"`, `format`, `edition`, the
   shared fields, and a `comic_values` row for the paid price.
   Served-file verification follows the push, as always.
+
+## Full wing restructure — every wing first-class, comics keep everything (2026-12-15)
+
+Joshua's direction the same morning the Manga Wing landed: "the
+site was originally designed solely for comic books. Now that we're
+expanding we should keep everything we built so far under the comic
+tab. And build the same for every tab where it applies." The
+database step (`supabase/add-wings-2.sql` — the category check
+widened to comic | manga | cards | figures | games | cosplay, plus
+the `line` column, projected through `gallery_comics` and
+`listings`) was run live by hand before this build; this entry is
+the front end, the `schema.sql` fold-in of that migration, and the
+migration file itself joining the repo.
+
+- **The wing tab bar (`web/app.js`, `web/styles.css`)**: one new
+  spine for the whole Hub — COMICS / MANGA / CARDS / FIGURES /
+  GAMES / COSPLAY, each tab in its own bordered box
+  (`.wing-tabbar` / `.wing-tab`, wrapping, with the wing's item
+  count), rendered at the top of the Exhibit Hall, the Key Vault,
+  My Shelf and public shelves. The selection (`wingScope`,
+  replacing the old per-view `galleryWing` / `shelfWing` tabs)
+  scopes browsing, the vault, shelves, search and stats. The
+  global tabs — Market / Trade (still closed,
+  `MCC_MARKET_OPEN = false`, untouched), My Badge, Signings,
+  Dealers Room, Messages, Admin — are not per-wing and did not
+  change. The floor map gains a door per wing (`wing-<category>`
+  targets; the original `manga` target stays as an alias), each
+  opening the Exhibit Hall standing in that wing.
+- **The Comics tab is everything that exists today**, scoped to
+  comics, behavior unchanged: the landing (splash doors, The
+  Counter, The Wall, Founder's word, floor map, badge strip,
+  Founder's Picks, Wall of Grails, vault entry, polls, Heat, Up &
+  Coming, Free Reads, Fresh on the Floor), the 50 comic keys with
+  their type/era chips, Cover Battle, and the comic Add/Edit form
+  byte-for-byte the old furniture. The featured strip and the
+  grail walls now filter to comics, as befits the Comics Hall.
+  Nothing comic members use regressed — the harness below asserts
+  it directly.
+- **Wing rooms**: standing in any other wing, the Exhibit Hall is
+  that wing's room — wing tab bar, a "YOU ARE HERE" room head,
+  the floor map, the badge strip, the wing's Key Vault entry (or,
+  for Cosplay, its showcase note), and a Fresh section scoped to
+  the wing with the same toolbar, filter chips (fitted per wing:
+  no graded chip where the wing has no graded field, no signed
+  chips for cosplay) and group-by-collector toggle.
+- **Add/Edit per wing** via the category-first chooser, now all
+  six wings in their own bordered boxes. The form is generated
+  from a per-wing config (`wingFormConfig`) mapped onto the
+  shared columns: CARDS — card name, card number (issue), Set
+  (line), finish (format: Holo / Reverse Holo / Non-Holo / Foil /
+  Other), edition note, game/franchise datalist (Pokémon, Magic:
+  The Gathering, Yu-Gi-Oh!, Sports, Movie/TV, Other), graded on;
+  FIGURES — figure/character, maker datalist (Hasbro, Mattel,
+  NECA, Funko, Hot Toys, Bandai, McFarlane Toys, Diamond Select,
+  Other), Line/series (line), Mint in Box / Loose / Statue / Bust
+  (format), exclusive/variant note, NO graded; GAMES — title,
+  Platform (line, full console datalist), Loose / Complete in
+  Box / Sealed (format), region NTSC / PAL / Japan (edition),
+  graded on; COSPLAY — character, source series (line), build
+  stage Planning / Building / Finished (format), version note,
+  photos the point. Category stays fixed on edit (the Phase 0+1
+  decision); non-comic photos never run the comic-cover
+  identifier; the submit reads fields tolerantly, so a wing save
+  never wipes another wing's columns, and `line` joined
+  `OPTIONAL_COMIC_COLUMNS`.
+- **Cosplay is showcase-only, enforced everywhere**: its form has
+  no paid-price fields, no graded, no signed, no sell section;
+  its submit forces `asking_price_cents: null` and never writes
+  a `comic_values` row; and every money surface suppresses it
+  defensively — gallery/shelf card worth lines, sale badges, the
+  detail modal's value row, public profile shared totals, the
+  shelf's combined and per-wing totals, and My Stats (cosplay
+  counts as items, never in money totals).
+- **Key Vault per wing (`web/keys.js`)**: 45 new landmarks in the
+  same honesty rule (real landmarks, our own words, 1–3 factual
+  notes, styled tiles, `coverUrl: null`): **Key Cards (15)** —
+  Charizard / Red Cheeks Pikachu / Blastoise (Base Set), Pikachu
+  Illustrator, Black Lotus (Alpha), Blue-Eyes White Dragon / Dark
+  Magician / Exodia (LOB), Honus Wagner (T206), Mickey Mantle
+  (1952 Topps #311), Michael Jordan (1986 Fleer #57), Wayne
+  Gretzky (1979 OPC #18), Tom Brady (2000 Contenders #144),
+  LeBron James (2003 Topps Chrome #111), Luke Skywalker (1977
+  Topps Star Wars #1); **Grail Figures (15)** — original G.I. Joe
+  (1964), #1 Ponytail Barbie (1959), Mego Spider-Man and Batman
+  (1972), Stretch Armstrong (1976), double-telescoping Luke
+  Skywalker and Darth Vader (1978), the rocket-firing Boba Fett
+  prototype (1979), He-Man and Skeletor (1982), Snake Eyes
+  (1982), Optimus Prime and Megatron (1984), Lion-O (1985),
+  Leonardo (1988); **Key Games (15)** — Super Mario Bros., The
+  Legend of Zelda, Super Mario Bros. 3, Tetris, Pokémon Red,
+  Super Mario 64, Ocarina of Time, Final Fantasy VII, Sonic the
+  Hedgehog, Doom, Chrono Trigger, Symphony of the Night, Stadium
+  Events, EarthBound, Halo: Combat Evolved. Matching generalised
+  into `keyMatchesItem`: wing-locked, same normalised title, the
+  wing's line compared by whole-word token containment ("NES"
+  never matches "Genesis"), issue numbers equal — with comics
+  and manga keeping the original strict rule (both sides must
+  carry a number), so comic matching is unchanged. KEY badge,
+  "WHAT'S IN THIS CARD / FIGURE / GAME" panels, YOU OWN THIS KEY
+  and WANT IT all work per wing; WANT IT files the want in the
+  key's wing carrying its line. Cosplay has no key list — the
+  vault says why. Want-list member matching is wing-locked too.
+- **Private stats for all wings**: the shelf's per-wing rows
+  (speech-bubble style) and My Stats' BY WING group now cover
+  every wing present, per-wing nouns (Books / Volumes / Cards /
+  Figures / Games / Costumes); the combined shelf cap reads
+  "Items". Values stay owner-only on every surface, every wing.
+  Cards, figures and games flow through the same paid/value path
+  (and so the same estimator path) as comics and manga.
+- **Verified locally (2026-12-15)**: `node --check` clean on
+  `app.js` and `keys.js`, plus the DOM-stubbed runtime harness
+  extended for the restructure — **71/71 checks**: market still
+  closed; 110 keys (50 + 15 + 15 + 15 + 15, all coverless with
+  notes); wing-locked key matching for cards/figures/games
+  including the set/platform negatives and the preserved comic
+  strict rule; comic landing, comic form, manga form, manga
+  submit and comic key panels unchanged; all six wing tabs
+  scoping the hall, vault, shelf and profiles; each new wing's
+  form fields present/absent as specified; captured submit
+  payloads carrying each wing's category + mapped fields; the
+  cosplay payload carrying no value fields and writing no
+  `comic_values` row; cosplay money absent from cards, detail,
+  profile totals, shelf totals and stats; per-wing private stats
+  with no public leak. The harness caught one real bug before the
+  push — plain substring line matching let "NES" match inside
+  "Genesis"; line matching is whole-word now. Side fix in
+  passing: the comic form's camera button label carried a literal
+  `\U0001F4F7` escape instead of the 📷 emoji; it renders the
+  emoji now. Served-file verification follows the push, as always.

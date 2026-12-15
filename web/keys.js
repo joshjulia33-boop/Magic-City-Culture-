@@ -25,7 +25,17 @@
    manga key, issue is the volume ("Vol. 1") and year is the year
    the volume/series first appeared in Japan. A member's manga
    matches a key on title + volume number, exactly the way a comic
-   matches on title + issue. */
+   matches on title + issue.
+
+   KEY CARDS, GRAIL FIGURES and KEY GAMES (the full wing
+   restructure, 2026-12-15) carry category "cards", "figures" or
+   "games", the wing's set / line / platform in the line field,
+   and a typeLabel that names the landmark in the wing's own
+   terms (the stock type labels are comics words). Same honesty
+   rule throughout: real landmarks only, every word our own, no
+   prices, coverUrl null. Matching is wing-locked in app.js: a
+   card key matches a member's card on title + set + number, a
+   game key on title + platform, a figure key on title + line. */
 window.MCC_KEYS = {
   updatedAt: "2026-12-12T18:30:00Z",
   items: [
@@ -753,6 +763,468 @@ window.MCC_KEYS = {
         "Koyoharu Gotouge's series grew into a record-breaking publishing phenomenon",
       ],
       coverUrl: null, category: "manga",
+    },
+
+    /* ---------------- Key Cards (the Card Vault) ---------------- */
+    {
+      id: "charizard-base-set", title: "Charizard", issue: "#4", year: 1999,
+      publisher: "Wizards of the Coast", type: "cover", characters: "Charizard",
+      desc: "A fire-breathing dragon glares off the card — the single most wanted Pokémon card ever printed.",
+      keyNotes: [
+        "The fire dragon on the hobby's most chased card — the face of the Pokémon Base Set",
+        "Art by Mitsuhiro Arita, the illustrator behind much of the original set",
+        "The 1st Edition stamped printing is the famous grail version",
+      ],
+      coverUrl: null, category: "cards", line: "Base Set", typeLabel: "Hobby Icon",
+    },
+    {
+      id: "pikachu-red-cheeks-base-set", title: "Pikachu", issue: "#58", year: 1999,
+      publisher: "Wizards of the Coast", type: "first", characters: "Pikachu",
+      desc: "The first Pikachu card in the English game — and the earliest printings got his cheeks wrong, gloriously.",
+      keyNotes: [
+        "The first Pikachu card in the English game",
+        "Early printings show Pikachu with red cheeks; later ones were corrected to yellow",
+        "Art by Ken Sugimori, Pokémon's original character designer",
+      ],
+      coverUrl: null, category: "cards", line: "Base Set", typeLabel: "First Printing",
+    },
+    {
+      id: "blastoise-base-set", title: "Blastoise", issue: "#2", year: 1999,
+      publisher: "Wizards of the Coast", type: "cover", characters: "Blastoise",
+      desc: "Twin water cannons aimed at the reader — the Base Set's water-type headliner.",
+      keyNotes: [
+        "The final evolution of Squirtle, the Base Set's water-type headliner",
+        "One of the set's three starter-evolution holos, hunted as a trio with Charizard and Venusaur",
+      ],
+      coverUrl: null, category: "cards", line: "Base Set", typeLabel: "Set Icon",
+    },
+    {
+      id: "pikachu-illustrator", title: "Pikachu Illustrator", issue: "", year: 1998,
+      publisher: "Pokémon (Japan)", type: "event", characters: "Pikachu · Atsuko Nishida",
+      desc: "Pikachu holding art supplies — a card you could never buy, only win.",
+      keyNotes: [
+        "Awarded only to winners of a 1997–98 CoroCoro magazine illustration contest",
+        "Only a few dozen copies were ever handed out",
+        "Art by Atsuko Nishida, Pikachu's original designer",
+      ],
+      coverUrl: null, category: "cards", line: "CoroCoro Promo", typeLabel: "Contest Prize",
+    },
+    {
+      id: "black-lotus-alpha", title: "Black Lotus", issue: "", year: 1993,
+      publisher: "Wizards of the Coast", type: "event", characters: "Black Lotus · Christopher Rush",
+      desc: "A simple black flower — and the most famous Magic card ever made.",
+      keyNotes: [
+        "Adds three mana of any color for free — power nothing since has matched",
+        "Part of the Power Nine, the nine early cards that defined Magic's first era",
+        "Art by Christopher Rush, Magic's first iconic illustrator",
+      ],
+      coverUrl: null, category: "cards", line: "Limited Edition Alpha", typeLabel: "Power Nine",
+    },
+    {
+      id: "blue-eyes-white-dragon-lob", title: "Blue-Eyes White Dragon", issue: "LOB-001", year: 2002,
+      publisher: "Konami", type: "first", characters: "Blue-Eyes White Dragon · Seto Kaiba",
+      desc: "A legendary dragon with 3,000 attack points — Seto Kaiba's pride, and Yu-Gi-Oh!'s first flagship.",
+      keyNotes: [
+        "The flagship monster of Yu-Gi-Oh!'s first English set, Legend of Blue Eyes White Dragon",
+        "Seto Kaiba's signature dragon in the anime",
+        "The LOB printing is the one collectors mean by 'the original Blue-Eyes'",
+      ],
+      coverUrl: null, category: "cards", line: "Legend of Blue Eyes White Dragon", typeLabel: "Set Icon",
+    },
+    {
+      id: "dark-magician-lob", title: "Dark Magician", issue: "LOB-005", year: 2002,
+      publisher: "Konami", type: "first", characters: "Dark Magician · Yugi",
+      desc: "The purple-robed spellcaster who stood at Yugi's side from the very first duel.",
+      keyNotes: [
+        "Yugi's signature monster, in the game's first English set",
+        "The hero-side face of the franchise from day one",
+      ],
+      coverUrl: null, category: "cards", line: "Legend of Blue Eyes White Dragon", typeLabel: "Set Icon",
+    },
+    {
+      id: "exodia-lob", title: "Exodia the Forbidden One", issue: "LOB-124", year: 2002,
+      publisher: "Konami", type: "event", characters: "Exodia",
+      desc: "The head of the forbidden five — hold all five pieces at once and the duel simply ends.",
+      keyNotes: [
+        "The head of the five-piece Exodia set — assemble all five in hand and you win on the spot",
+        "Famous from the anime's first duel, in Yugi's grandfather's deck",
+      ],
+      coverUrl: null, category: "cards", line: "Legend of Blue Eyes White Dragon", typeLabel: "Instant Win",
+    },
+    {
+      id: "honus-wagner-t206", title: "Honus Wagner", issue: "", year: 1909,
+      publisher: "American Tobacco Co.", type: "event", characters: "Honus Wagner",
+      desc: "The Flying Dutchman on a cigarette card — the most famous baseball card in the world.",
+      keyNotes: [
+        "The face of the T206 tobacco set, and the most famous baseball card in the world",
+        "Wagner had the card pulled from production early, so only a few dozen survive",
+        "Copies have headlined auctions for over a century",
+      ],
+      coverUrl: null, category: "cards", line: "T206", typeLabel: "The Grail",
+    },
+    {
+      id: "mickey-mantle-1952-topps", title: "Mickey Mantle", issue: "#311", year: 1952,
+      publisher: "Topps", type: "cover", characters: "Mickey Mantle",
+      desc: "The Mick in his Yankees cap, bat on his shoulder — the post-war card the hobby crowned king.",
+      keyNotes: [
+        "Mantle's most famous card, from Topps' scarce 1952 high-number series",
+        "Not his rookie — his 1951 Bowman is — but this is the card the hobby crowned",
+        "Unsold high-number stock was famously dumped, making survivors scarcer",
+      ],
+      coverUrl: null, category: "cards", line: "Topps", typeLabel: "Post-War Icon",
+    },
+    {
+      id: "michael-jordan-1986-fleer", title: "Michael Jordan", issue: "#57", year: 1986,
+      publisher: "Fleer", type: "first", characters: "Michael Jordan",
+      desc: "Jordan soaring in Bulls red, white and blue — the basketball card of the hobby.",
+      keyNotes: [
+        "Jordan's mainstream rookie card — the only nationally distributed one of his rookie year",
+        "The red, white and blue design became the basketball card of the hobby",
+      ],
+      coverUrl: null, category: "cards", line: "Fleer", typeLabel: "Rookie Card",
+    },
+    {
+      id: "wayne-gretzky-1979-opc", title: "Wayne Gretzky", issue: "#18", year: 1979,
+      publisher: "O-Pee-Chee", type: "first", characters: "Wayne Gretzky",
+      desc: "The Great One as a teenage Oiler — hockey's most valuable mainstream card.",
+      keyNotes: [
+        "The Great One's rookie card, and hockey's most valuable mainstream card",
+        "The OPC printing's rough-cut edges and blue tones are part of its fame",
+      ],
+      coverUrl: null, category: "cards", line: "O-Pee-Chee", typeLabel: "Rookie Card",
+    },
+    {
+      id: "tom-brady-2000-contenders", title: "Tom Brady", issue: "#144", year: 2000,
+      publisher: "Playoff", type: "first", characters: "Tom Brady",
+      desc: "A sixth-round pick's autographed ticket stub of a card — the modern football grail.",
+      keyNotes: [
+        "Brady's autographed Championship Ticket rookie — the modern football grail",
+        "The Championship Ticket parallel was numbered to just 100 copies",
+        "Brady was a sixth-round pick — nobody saw this card coming",
+      ],
+      coverUrl: null, category: "cards", line: "Playoff Contenders", typeLabel: "Rookie Card",
+    },
+    {
+      id: "lebron-james-2003-topps-chrome", title: "LeBron James", issue: "#111", year: 2003,
+      publisher: "Topps", type: "first", characters: "LeBron James",
+      desc: "The most anticipated rookie in history, on chromium — the flagship card of his class.",
+      keyNotes: [
+        "LeBron's Topps Chrome rookie — the flagship chromium card of the most anticipated rookie class ever",
+        "Its refractor parallels are modern basketball landmarks",
+      ],
+      coverUrl: null, category: "cards", line: "Topps Chrome", typeLabel: "Rookie Card",
+    },
+    {
+      id: "luke-skywalker-1977-topps-star-wars", title: "Luke Skywalker", issue: "#1", year: 1977,
+      publisher: "Topps", type: "first", characters: "Luke Skywalker",
+      desc: "Card #1 of the first Star Wars set — movie cards start here.",
+      keyNotes: [
+        "Card #1 of the first Star Wars set — the blue-bordered first series",
+        "Topps introduced a generation to the film one card at a time",
+      ],
+      coverUrl: null, category: "cards", line: "Star Wars Series 1", typeLabel: "First Movie Card",
+    },
+    /* ---------------- Grail Figures (the Figure Floor) ---------------- */
+    {
+      id: "gi-joe-1964", title: "G.I. Joe", issue: "", year: 1964,
+      publisher: "Hasbro", type: "first", characters: "G.I. Joe",
+      desc: "The 12-inch soldier who started it all — Hasbro coined 'action figure' for him, because 'doll' wouldn't do.",
+      keyNotes: [
+        "The first action figure — the toy that named the whole category",
+        "His painted hair and scarred cheek set the template every action figure follows",
+      ],
+      coverUrl: null, category: "figures", line: "G.I. Joe", typeLabel: "The First Action Figure",
+    },
+    {
+      id: "ponytail-barbie-1959", title: "Barbie", issue: "", year: 1959,
+      publisher: "Mattel", type: "first", characters: "Barbie",
+      desc: "The #1 Ponytail Barbie in her zebra-stripe swimsuit — the debut of the biggest toy line in history.",
+      keyNotes: [
+        "The #1 Ponytail Barbie — the doll that launched the biggest toy line in history",
+        "She debuted at the 1959 New York Toy Fair in a zebra-stripe swimsuit",
+      ],
+      coverUrl: null, category: "figures", line: "Barbie", typeLabel: "The First Barbie",
+    },
+    {
+      id: "mego-spider-man-1972", title: "Spider-Man", issue: "", year: 1972,
+      publisher: "Mego", type: "first", characters: "Spider-Man",
+      desc: "Eight inches of cloth-costumed web-slinger — the superhero figure every '70s kid owned.",
+      keyNotes: [
+        "Mego's 8-inch cloth-costumed Spider-Man defined the superhero figure of the 1970s",
+        "The World's Greatest Super Heroes line put Marvel and DC heroes on the same peg for the first time",
+      ],
+      coverUrl: null, category: "figures", line: "World's Greatest Super Heroes", typeLabel: "Cloth Costume Classic",
+    },
+    {
+      id: "mego-batman-1972", title: "Batman", issue: "", year: 1972,
+      publisher: "Mego", type: "first", characters: "Batman",
+      desc: "The Caped Crusader in Mego's cloth costume, straight out of the first WGSH wave.",
+      keyNotes: [
+        "Batman in Mego's 8-inch cloth costume — early heads had the cowl painted right on",
+        "First-release Mego heroes came in window boxes that are grails all by themselves",
+      ],
+      coverUrl: null, category: "figures", line: "World's Greatest Super Heroes", typeLabel: "Cloth Costume Classic",
+    },
+    {
+      id: "stretch-armstrong-1976", title: "Stretch Armstrong", issue: "", year: 1976,
+      publisher: "Kenner", type: "event", characters: "Stretch Armstrong",
+      desc: "A gel-filled strongman you could pull to four times his size — and he snapped right back.",
+      keyNotes: [
+        "Filled with corn syrup gel, he stretched to four times his size and snapped back",
+        "Survivors that still stretch without leaking are the rare ones",
+      ],
+      coverUrl: null, category: "figures", line: "Stretch Armstrong", typeLabel: "Novelty Icon",
+    },
+    {
+      id: "luke-skywalker-dt-1978", title: "Luke Skywalker (Double-Telescoping Lightsaber)", issue: "", year: 1978,
+      publisher: "Kenner", type: "first", characters: "Luke Skywalker",
+      desc: "The first Luke figure — with a two-piece saber Kenner simplified away almost immediately.",
+      keyNotes: [
+        "The very first Luke figures shipped with a two-piece telescoping saber — Kenner simplified it almost immediately",
+        "That tiny saber difference makes this one of the most valuable production figures ever",
+      ],
+      coverUrl: null, category: "figures", line: "Star Wars", typeLabel: "Variant Grail",
+    },
+    {
+      id: "darth-vader-dt-1978", title: "Darth Vader (Double-Telescoping Lightsaber)", issue: "", year: 1978,
+      publisher: "Kenner", type: "first", characters: "Darth Vader",
+      desc: "Vader's first figure, carrying the same short-lived two-piece saber as Luke's.",
+      keyNotes: [
+        "Vader's first figure carried the same short-lived two-piece saber as Luke's",
+        "Most were played with hard — a complete, correct DT Vader is a serious hunt",
+      ],
+      coverUrl: null, category: "figures", line: "Star Wars", typeLabel: "Variant Grail",
+    },
+    {
+      id: "rocket-firing-boba-fett", title: "Boba Fett (Rocket-Firing Prototype)", issue: "", year: 1979,
+      publisher: "Kenner", type: "event", characters: "Boba Fett",
+      desc: "The mail-away Fett whose rocket never fired — the most famous Star Wars figure that never was.",
+      keyNotes: [
+        "Kenner's mail-away Fett was designed to fire its backpack rocket — the feature was pulled over safety fears before release",
+        "Only a handful of prototypes survive, making this the most famous Star Wars figure that never was",
+      ],
+      coverUrl: null, category: "figures", line: "Star Wars", typeLabel: "The Prototype",
+    },
+    {
+      id: "he-man-1982", title: "He-Man", issue: "", year: 1982,
+      publisher: "Mattel", type: "first", characters: "He-Man",
+      desc: "The most powerful man in the universe — and the figure that launched Masters of the Universe.",
+      keyNotes: [
+        "The figure that launched MOTU, cross-sell mini-comic packed in",
+        "His spring-loaded Power Punch waist defined the line's action features",
+      ],
+      coverUrl: null, category: "figures", line: "Masters of the Universe", typeLabel: "Line Launcher",
+    },
+    {
+      id: "skeletor-1982", title: "Skeletor", issue: "", year: 1982,
+      publisher: "Mattel", type: "first", characters: "Skeletor",
+      desc: "Eternia's skull-faced villain, sold opposite He-Man from day one.",
+      keyNotes: [
+        "Eternia's skull-faced villain, on shelves opposite He-Man from day one",
+        "The soft-head first release is the version collectors chase",
+      ],
+      coverUrl: null, category: "figures", line: "Masters of the Universe", typeLabel: "Line Launcher",
+    },
+    {
+      id: "snake-eyes-1982", title: "Snake Eyes", issue: "", year: 1982,
+      publisher: "Hasbro", type: "first", characters: "Snake Eyes",
+      desc: "An all-black commando in a line of green uniforms — the silent standout of the Joe relaunch.",
+      keyNotes: [
+        "The silent commando of the 3¾-inch Joe relaunch — an all-black figure that stood out from every other toy on the peg",
+        "The straight-arm 1982 original predates the swivel-arm redesign",
+      ],
+      coverUrl: null, category: "figures", line: "G.I. Joe: A Real American Hero", typeLabel: "First Release",
+    },
+    {
+      id: "optimus-prime-1984", title: "Optimus Prime", issue: "", year: 1984,
+      publisher: "Hasbro", type: "first", characters: "Optimus Prime",
+      desc: "A red cab-over truck that unfolds into the Autobot commander, trailer and all.",
+      keyNotes: [
+        "The first Optimus Prime — truck, trailer, Roller and the commander himself in one box",
+        "Adapted from Takara's Diaclone line, he became the face of Transformers worldwide",
+      ],
+      coverUrl: null, category: "figures", line: "Transformers", typeLabel: "Line Launcher",
+    },
+    {
+      id: "megatron-1984", title: "Megatron", issue: "", year: 1984,
+      publisher: "Hasbro", type: "first", characters: "Megatron",
+      desc: "The Decepticon leader who transforms into a Walther P38 — a toy no modern line could repeat.",
+      keyNotes: [
+        "Transforms into a Walther P38 — a toy-gun design no modern line could repeat",
+        "Complete examples with the stock, barrel extension and scope intact are the hunt",
+      ],
+      coverUrl: null, category: "figures", line: "Transformers", typeLabel: "Line Launcher",
+    },
+    {
+      id: "lion-o-1985", title: "Lion-O", issue: "", year: 1985,
+      publisher: "LJN", type: "first", characters: "Lion-O",
+      desc: "Lord of the ThunderCats, eyes glowing, Sword of Omens in hand.",
+      keyNotes: [
+        "Lord of the ThunderCats, with light-up eyes powered by the line's battery ring",
+        "His Sword of Omens and Claw Shield made him the line's centerpiece",
+      ],
+      coverUrl: null, category: "figures", line: "ThunderCats", typeLabel: "Line Launcher",
+    },
+    {
+      id: "leonardo-1988", title: "Leonardo", issue: "", year: 1988,
+      publisher: "Playmates", type: "first", characters: "Leonardo",
+      desc: "The leader of the Turtles from the original 1988 line — the figures that turned an indie comic into a toy empire.",
+      keyNotes: [
+        "The leader of the Turtles from Playmates' original 1988 line",
+        "Soft-head first releases are the collector's version to find",
+      ],
+      coverUrl: null, category: "figures", line: "Teenage Mutant Ninja Turtles", typeLabel: "First Release",
+    },
+    /* ---------------- Key Games (the Game Vault) ---------------- */
+    {
+      id: "super-mario-bros-nes", title: "Super Mario Bros.", issue: "", year: 1985,
+      publisher: "Nintendo", type: "event", characters: "Mario · Luigi",
+      desc: "The side-scrolling rescue that revived the home console industry after the crash.",
+      keyNotes: [
+        "The game that revived the home console industry after the 1983 crash",
+        "Most copies rode along in the NES box — the sealed early printings are the grails",
+      ],
+      coverUrl: null, category: "games", line: "NES", typeLabel: "The Pack-In Icon",
+    },
+    {
+      id: "legend-of-zelda-nes", title: "The Legend of Zelda", issue: "", year: 1987,
+      publisher: "Nintendo", type: "first", characters: "Link · Zelda · Ganon",
+      desc: "A gold cartridge, a battery save, and a Hyrule you could wander freely for the first time.",
+      keyNotes: [
+        "Link's first adventure — and the first console game with a battery save, in a gold cartridge",
+        "Its open world let players wander off the path, a radical idea in 1987",
+      ],
+      coverUrl: null, category: "games", line: "NES", typeLabel: "First Adventure",
+    },
+    {
+      id: "super-mario-bros-3", title: "Super Mario Bros. 3", issue: "", year: 1990,
+      publisher: "Nintendo", type: "event", characters: "Mario · The Koopalings",
+      desc: "The Tanooki Suit, the Koopalings and a world map — Mario's biggest 8-bit adventure.",
+      keyNotes: [
+        "Mario's biggest 8-bit adventure — the Tanooki Suit, the Koopalings, and a world map to explore",
+        "It was teased to the world inside the 1989 film The Wizard",
+      ],
+      coverUrl: null, category: "games", line: "NES", typeLabel: "8-Bit Peak",
+    },
+    {
+      id: "tetris-game-boy", title: "Tetris", issue: "", year: 1989,
+      publisher: "Nintendo", type: "first", characters: "The Tetrominoes",
+      desc: "Falling blocks that became a worldwide language — the pack-in that sold the Game Boy.",
+      keyNotes: [
+        "The pack-in that sold the Game Boy — falling blocks became a worldwide language",
+        "Alexey Pajitnov's Soviet puzzle outlasted every platform it ever touched",
+      ],
+      coverUrl: null, category: "games", line: "Game Boy", typeLabel: "The Pack-In Icon",
+    },
+    {
+      id: "pokemon-red", title: "Pokémon Red", issue: "", year: 1998,
+      publisher: "Nintendo", type: "first", characters: "Pikachu · Charizard · 151 Pokémon",
+      desc: "Half of the pair that started Pokémania in the West — 151 creatures and a link cable.",
+      keyNotes: [
+        "Half of the pair that started Pokémania in the West — 151 creatures and a link cable",
+        "Game Freak's monster-collecting RPG became the best-selling RPG series of all time",
+      ],
+      coverUrl: null, category: "games", line: "Game Boy", typeLabel: "First Generation",
+    },
+    {
+      id: "super-mario-64", title: "Super Mario 64", issue: "", year: 1996,
+      publisher: "Nintendo", type: "event", characters: "Mario · Princess Peach · Bowser",
+      desc: "Mario's leap into 3D — an analog stick, a steerable camera, and a castle full of paintings.",
+      keyNotes: [
+        "Mario's leap into 3D — the analog stick and a camera players could finally steer",
+        "It launched with the Nintendo 64 and taught a generation how 3D games should feel",
+      ],
+      coverUrl: null, category: "games", line: "Nintendo 64", typeLabel: "The 3D Leap",
+    },
+    {
+      id: "ocarina-of-time", title: "The Legend of Zelda: Ocarina of Time", issue: "", year: 1998,
+      publisher: "Nintendo", type: "first", characters: "Link · Zelda · Ganondorf",
+      desc: "Zelda in 3D for the first time — Z-targeting, an ocarina, and two eras of Hyrule.",
+      keyNotes: [
+        "Zelda in 3D for the first time — Z-targeting, an ocarina, and two eras of Hyrule",
+        "Early copies came in a gold cartridge, a nod to the NES original",
+      ],
+      coverUrl: null, category: "games", line: "Nintendo 64", typeLabel: "First 3D Quest",
+    },
+    {
+      id: "final-fantasy-vii", title: "Final Fantasy VII", issue: "", year: 1997,
+      publisher: "Square", type: "event", characters: "Cloud Strife · Sephiroth · Aerith",
+      desc: "Cloud, Sephiroth, and a death nobody saw coming — the RPG that broke out worldwide.",
+      keyNotes: [
+        "The RPG that broke out worldwide — Cloud, Sephiroth, and a loss nobody saw coming",
+        "Its three discs and cinematic cutscenes moved RPGs to CD-ROM for good",
+      ],
+      coverUrl: null, category: "games", line: "PlayStation", typeLabel: "The Breakout RPG",
+    },
+    {
+      id: "sonic-the-hedgehog-genesis", title: "Sonic the Hedgehog", issue: "", year: 1991,
+      publisher: "Sega", type: "first", characters: "Sonic · Dr. Robotnik",
+      desc: "Sega's blue blur, built to outrun Mario — speed was the whole point.",
+      keyNotes: [
+        "Sega's blue blur, built to outrun Mario — speed was the whole point",
+        "The Genesis pack-in that turned the console war into a real fight",
+      ],
+      coverUrl: null, category: "games", line: "Genesis", typeLabel: "First Run",
+    },
+    {
+      id: "doom-pc", title: "Doom", issue: "", year: 1993,
+      publisher: "id Software", type: "event", characters: "The Doom Slayer",
+      desc: "The shareware phenomenon that put a shooter on every PC in America.",
+      keyNotes: [
+        "The shareware phenomenon that put a shooter on every PC in America",
+        "Its modding scene and deathmatches shaped PC gaming for decades",
+      ],
+      coverUrl: null, category: "games", line: "PC", typeLabel: "Shareware Phenomenon",
+    },
+    {
+      id: "chrono-trigger", title: "Chrono Trigger", issue: "", year: 1995,
+      publisher: "Square", type: "event", characters: "Crono · Marle · Lucca · Frog",
+      desc: "A time-travel RPG built by a dream team — with art by the creator of Dragon Ball.",
+      keyNotes: [
+        "Built by a 'dream team' — the creators of Final Fantasy and Dragon Quest, with art by Akira Toriyama",
+        "Time travel, multiple endings, and a New Game+ before that was a standard feature",
+      ],
+      coverUrl: null, category: "games", line: "Super NES", typeLabel: "The Dream Team RPG",
+    },
+    {
+      id: "symphony-of-the-night", title: "Castlevania: Symphony of the Night", issue: "", year: 1997,
+      publisher: "Konami", type: "event", characters: "Alucard · Dracula",
+      desc: "Alucard's castle flipped the series into an explorable RPG — half of 'Metroidvania' was born here.",
+      keyNotes: [
+        "Alucard's castle flipped the series into an explorable RPG — half of 'Metroidvania' was born here",
+        "It sold modestly at first and became a legend by word of mouth",
+      ],
+      coverUrl: null, category: "games", line: "PlayStation", typeLabel: "The Castle Classic",
+    },
+    {
+      id: "stadium-events", title: "Stadium Events", issue: "", year: 1987,
+      publisher: "Bandai", type: "event", characters: "The Family Fun Fitness mat",
+      desc: "Bandai's fitness-mat game, pulled almost immediately — the NES's most famous rarity.",
+      keyNotes: [
+        "Bandai's fitness-mat game was pulled almost immediately when Nintendo bought the rights and rebranded it",
+        "Only a few hundred copies are believed to survive — the NES's most famous rarity",
+      ],
+      coverUrl: null, category: "games", line: "NES", typeLabel: "The Rare Grail",
+    },
+    {
+      id: "earthbound", title: "EarthBound", issue: "", year: 1995,
+      publisher: "Nintendo", type: "event", characters: "Ness · Paula · Jeff · Poo",
+      desc: "Ness's suburban RPG — baseball bats, hamburgers, and a final boss like nothing before it.",
+      keyNotes: [
+        "Ness's suburban RPG — baseball bats, hamburgers, and a final boss like nothing before it",
+        "It flopped on release in a giant novelty box, then became one of the most beloved games ever",
+      ],
+      coverUrl: null, category: "games", line: "Super NES", typeLabel: "The Cult Classic",
+    },
+    {
+      id: "halo-combat-evolved", title: "Halo: Combat Evolved", issue: "", year: 2001,
+      publisher: "Microsoft Game Studios", type: "first", characters: "Master Chief · Cortana",
+      desc: "The Xbox launch title that proved shooters belonged on consoles.",
+      keyNotes: [
+        "The Xbox launch title that proved shooters belonged on consoles",
+        "Master Chief and LAN-party multiplayer carried a whole console generation",
+      ],
+      coverUrl: null, category: "games", line: "Xbox", typeLabel: "The Console Carrier",
     },
   ],
 };

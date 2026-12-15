@@ -313,15 +313,20 @@ create table if not exists public.comics (
   -- Public by design like the rest of this table; the partial unique
   -- index below guarantees at most one grail per member.
   is_grail            boolean not null default false,
-  -- The wing this item lives in (see add-wings.sql): 'comic' for every
-  -- book from before the fandom expansion, 'manga' for the Manga Wing.
-  -- format is the manga format ("Tankōbon", "Omnibus", "Box Set",
-  -- "Hardcover", "Single Issue"); edition is edition / language, free
-  -- text. A manga's volume number rides the issue column ("Vol. 3").
+  -- The wing this item lives in (see add-wings.sql and
+  -- add-wings-2.sql): 'comic' for every book from before the fandom
+  -- expansion, then 'manga', 'cards', 'figures', 'games', 'cosplay'.
+  -- format is the wing's format (a manga's "Tankōbon", a card's
+  -- finish, a figure's condition, a game's completeness, a
+  -- costume's build stage); edition is edition / language /
+  -- region / version note, free text; line is the wing's set /
+  -- line / platform / source series. A manga's volume number and
+  -- a card's number ride the issue column ("Vol. 3", "#4").
   category            text not null default 'comic'
-                      check (category in ('comic', 'manga')),
+                      check (category in ('comic', 'manga', 'cards', 'figures', 'games', 'cosplay')),
   format              text not null default '',
   edition             text not null default '',
+  line                text not null default '',
   status              text not null default 'owned'
                       check (status in ('owned', 'for_sale', 'sold', 'wishlist')),
   cover_color         text not null default '#FF2E88',
@@ -1346,7 +1351,8 @@ select cm.id,
        cm.is_grail,
        cm.category,
        cm.format,
-       cm.edition
+       cm.edition,
+       cm.line
 from public.comics cm
 join public.collectors col on col.id = cm.collector_id
 left join public.comic_values cv on cv.comic_id = cm.id;
@@ -1374,7 +1380,8 @@ select cm.id as comic_id,
        cm.is_grail,
        cm.category,
        cm.format,
-       cm.edition
+       cm.edition,
+       cm.line
 from public.comics cm
 join public.collectors col on col.id = cm.collector_id
 where cm.status = 'for_sale';

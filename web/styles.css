@@ -2668,3 +2668,34 @@ a.counter-row:hover, a.counter-row:focus-visible { border-color: var(--accent); 
 @media (max-width: 480px) {
   .wing-choices { grid-template-columns: 1fr; }
 }
+
+/* ---------- the wing tab bar + full wing restructure (2026-12-15) ----------
+   One bordered box per wing, wrapping inside its own row so the
+   page never scrolls sideways on a phone. The selected wing wears
+   the accent; the count chip is the wing's item count in whatever
+   list the bar sits over (the hall, a shelf, the vault). */
+.wing-tabbar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1rem; }
+.wing-tab {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  border: 1px solid var(--gold-line); border-radius: var(--radius);
+  background: #0e0e10; color: inherit; cursor: pointer;
+  padding: 0.55rem 0.8rem; font-family: var(--font-display);
+  font-size: 14px; font-weight: 600; letter-spacing: 0.04em;
+}
+.wing-tab:hover, .wing-tab:focus-visible { border-color: var(--accent); }
+.wing-tab[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.wing-tab-count {
+  font-size: 11px; font-weight: 700; line-height: 1;
+  background: #1c1c20; border-radius: 999px; padding: 0.22rem 0.45rem;
+}
+.wing-room-head {
+  border: 1px solid var(--gold-line); border-radius: var(--radius);
+  background: #0e0e10; padding: 1rem 1.1rem; margin-bottom: 1rem;
+}
+.badge.cards { background: #ffd23f; color: #000; }
+.badge.figures { background: #7fd4ff; color: #000; }
+.badge.games { background: #8aff80; color: #000; }
+.badge.cosplay { background: #c39bff; color: #000; }
+.key-type.cards { background: #ffd23f; color: #000; }
+.key-type.figures { background: #7fd4ff; color: #000; }
+.key-type.games { background: #8aff80; color: #000; }
