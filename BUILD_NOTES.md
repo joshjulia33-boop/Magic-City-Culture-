@@ -4265,3 +4265,24 @@ At Joshua's direction, the site's public name changed from **Magic City Culture*
 - Verified: `node --check` clean, the embedded payload extracted from
   the shipped file is byte-identical to the verified redraw, and
   index.html carries no remaining "MAGIC CITY CULTURE" text.
+
+## Old-name hero logo removed from the front page (2026-12-15)
+
+- Joshua redirected the logo work the same day: rather than putting the
+  redrawn logo in, he wants the old comic-cover logo image **gone from
+  the front page entirely**. The hero `<img class="hero-logo">` is
+  removed from `web/index.html`; the landing now flows masthead →
+  "MAGIC CITY FANDOM PRESENTS" → "THE COLLECTOR'S HUB" → tagline →
+  the Founder's welcome panel. This supersedes the redraw entry above
+  for the front page.
+- Layout: with the image gone, `.hero-inner` keeps its centered column
+  layout at every width (the ≥480px row switch is removed), and the
+  now-dead `.hero-logo` rules are removed from `web/styles.css`.
+- `web/logo.js` is left in place untouched. Note what still uses the
+  logo image elsewhere: `app.js` (initBranding) sets it as the faded
+  `.site-backdrop` page background (7% opacity) behind every view,
+  including the landing — no readable lettering at that fade, and it
+  was NOT removed in this change; flagged for Joshua if he wants it
+  gone too. The redrawn MAGIC CITY FANDOM artwork (commit `57547cce`)
+  is what currently sits in `logo.js`, so the backdrop shows the new
+  name's art, not the old CULTURE lettering.
