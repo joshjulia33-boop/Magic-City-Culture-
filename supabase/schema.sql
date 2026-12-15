@@ -313,6 +313,15 @@ create table if not exists public.comics (
   -- Public by design like the rest of this table; the partial unique
   -- index below guarantees at most one grail per member.
   is_grail            boolean not null default false,
+  -- The wing this item lives in (see add-wings.sql): 'comic' for every
+  -- book from before the fandom expansion, 'manga' for the Manga Wing.
+  -- format is the manga format ("Tankōbon", "Omnibus", "Box Set",
+  -- "Hardcover", "Single Issue"); edition is edition / language, free
+  -- text. A manga's volume number rides the issue column ("Vol. 3").
+  category            text not null default 'comic'
+                      check (category in ('comic', 'manga')),
+  format              text not null default '',
+  edition             text not null default '',
   status              text not null default 'owned'
                       check (status in ('owned', 'for_sale', 'sold', 'wishlist')),
   cover_color         text not null default '#FF2E88',
@@ -331,6 +340,7 @@ create table if not exists public.comics (
 
 create index if not exists comics_collector_idx on public.comics (collector_id);
 create index if not exists comics_status_idx on public.comics (status);
+create index if not exists comics_category_idx on public.comics (category);
 -- At most ONE grail per member, enforced by the database itself.
 create unique index if not exists comics_one_grail_per_collector
   on public.comics (collector_id)
@@ -1333,7 +1343,10 @@ select cm.id,
        cm.open_to_trades,
        col.stripe_payouts_enabled as collector_payouts_enabled,
        cm.is_featured,
-       cm.is_grail
+       cm.is_grail,
+       cm.category,
+       cm.format,
+       cm.edition
 from public.comics cm
 join public.collectors col on col.id = cm.collector_id
 left join public.comic_values cv on cv.comic_id = cm.id;
@@ -1358,7 +1371,10 @@ select cm.id as comic_id,
        cm.open_to_trades,
        col.stripe_payouts_enabled as seller_payouts_enabled,
        cm.is_featured,
-       cm.is_grail
+       cm.is_grail,
+       cm.category,
+       cm.format,
+       cm.edition
 from public.comics cm
 join public.collectors col on col.id = cm.collector_id
 where cm.status = 'for_sale';

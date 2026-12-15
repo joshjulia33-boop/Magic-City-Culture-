@@ -3728,3 +3728,113 @@ design; the design itself is unchanged.
   local, homepage 200, and live config.js still reads
   `MCC_MARKET_OPEN = false`. Same standing caveat: no
   live in-browser tap-through from this agent context.
+
+## The Founder, final cut — Matrix-style score, normal ending (2026-12-13)
+
+The version Joshua settled on, replacing the basso cut.
+The clone / Multiple-Man ending is cut at his direction;
+the staged matrix encode from the blocked overnight push
+was never shipped and is superseded by this cut.
+
+- **Video (`web/founder-video.js`).** `MCC_FOUNDER_VIDEO`
+  is the final cut (17 MB master): FORTY-EIGHT seconds,
+  crossfaded throughout. Deep baritone — soft, smooth,
+  gentle Spanish lilt — over a dark cinematic electronic
+  (Matrix-style) score that runs beneath the whole piece.
+  He names the site, says why he built it, walks the floor
+  naming its real areas — the Exhibit Hall, the Key Vault,
+  The Counter, The Wall, Signings (one smooth word), the
+  Dealers Room — and closes alone, the one and only
+  Founder, with "Welcome home, collector." The
+  Collector's Hub signage is correct. Encoded to the
+  established ceiling: 640×800 H.264 + AAC 64k, faststart,
+  47.74 s, 3,373,181 bytes. Frame grabs from the encode
+  and the served copy show The Founder alone in the
+  observatory at 2 s (THE COLLECTOR'S HUB sign in frame)
+  and the single Founder's smiling close-up at 46.5 s;
+  embedded and served payloads decode byte-identical to
+  the encode (SHA-256 checked).
+- **Copy.** Only runtime facts moved: both video
+  aria-labels in index.html now say "a 48-second welcome
+  and tour of the Hub," the hero panel note reads
+  "Forty-eight seconds, straight from the host himself.
+  Sound on." and founder-video.js's header comment was
+  rewritten to match (48 seconds, the score, the normal
+  ending, 17 MB master).
+- **Bug fixed in passing:** the file previously carried a
+  stray truncated line — `window.MCC_FOUNDER_VIDEO.`
+  directly above the assignment — which made the payload
+  statement parse as a property chain and throw a
+  TypeError at runtime, so `window.MCC_FOUNDER_VIDEO`
+  was never set and the on-site video could not load.
+  The rebuilt file carries the single clean assignment;
+  verified by evaluating the file in Node, not just
+  `node --check`. No other behavior changed.
+- **Untouched:** the portraits (`web/founder.js` not in
+  this push), every placement, the pre-show flow
+  (poster-first, tap to play), all features, values
+  privacy, and `MCC_MARKET_OPEN` (still `false`;
+  config.js not in this push).
+- **Verified (2026-12-13):** `node --check` passes on
+  founder-video.js, and a Node eval confirms the payload
+  variable is set at runtime. Pre-push, served index.html
+  and config.js byte-matched local and the served video
+  payload still decoded to the basso encode (3,380,128
+  bytes) — no divergence; the local staged matrix encode
+  was overwritten, never pushed. The push went in two
+  commits: code commit `e2221c57` (web/index.html), then
+  video commit `d470d563` (web/founder-video.js);
+  snapshot sync record entries 65–66. Post-push: the
+  served founder-video.js, index.html and config.js all
+  byte-match local, the served payload decodes
+  byte-identical to the new encode, homepage 200, and
+  live config.js still reads `MCC_MARKET_OPEN = false`.
+  Same standing caveat: no live in-browser tap-through
+  from this agent context.
+
+## Expansion Phase 0 + 1 (Wings foundation + Manga Wing) — migration prepared, live apply pending (2026-12-15)
+
+Joshua approved the full fandom expansion plan
+(`goals/magic-city-culture-comics-website/files/expansion-plan-2026-12-14.md`)
+on Dec 15, 2026 — "lets put the expansion into effect" — with his
+standing permission reaffirmed. Scope of this step: Phase 0
+(category foundation) + Phase 1 (Manga Wing) only.
+
+- **Migration (`supabase/add-wings.sql`, new; folded into
+  `schema.sql`)**: `comics` gains `category` (`'comic'` default —
+  every existing row is a comic; check constraint limits values to
+  `'comic'` / `'manga'`), `format` (manga format) and `edition`
+  (edition / language). A manga's volume number rides the existing
+  `issue` column ("Vol. 3"). The three columns are projected
+  through `gallery_comics` and `listings`, appended last per the
+  create-or-replace rule, with the view rebuilds written against
+  the LIVE definitions — verified Dec 15, 2026 against live REST
+  rows: the live views carry NO Stripe projections (the Stripe
+  migration has never run live), and neither does this one.
+  No stored data changes beyond the category default;
+  `MCC_MARKET_OPEN` untouched.
+- **Verified locally (2026-12-15)**: PGlite (real Postgres) with
+  stand-ins matching the live table and view column sets —
+  **14/14 checks**: the migration applies twice (idempotent),
+  existing rows default to `category = 'comic'` with empty
+  format/edition, a manga insert stores and projects through
+  both views, and the check constraint rejects a third wing
+  value.
+- **NOT yet applied live — the one remaining step.** The
+  established path is the Supabase SQL Editor (the publishable
+  key cannot run DDL; no secret key is used for this, per the
+  house rule at the top of these notes). This build ran in an
+  agent context with no dashboard/browser access, so the paste
+  is still to do: Supabase dashboard → project
+  `ekdgbjnztnfrfjrhljpz` → SQL Editor → paste
+  `supabase/add-wings.sql` → Run. Verify afterwards with one
+  REST call: a `comics` row should show `category: "comic"`.
+- **Front end deliberately NOT built or shipped yet.** The
+  wing front end (category-first Add form, wing-grouped
+  shelves, floor-map Manga Wing card, Manga Key Vault) expects
+  the `category` column; shipping it before the column is live
+  would fake the wing. It follows in the next step, the moment
+  the migration is confirmed live — the same discipline as
+  every earlier migration in these notes, held stricter here
+  because the wing is structural, not an optional column the
+  form can drop and retry.
