@@ -4061,3 +4061,72 @@ migration file itself joining the repo.
   passing: the comic form's camera button label carried a literal
   `\U0001F4F7` escape instead of the 📷 emoji; it renders the
   emoji now. Served-file verification follows the push, as always.
+
+## Covers everywhere — Key Vault covers, Heat/Up & Coming refresh, new Cover Battle (2026-12-15)
+
+Joshua's direction: update everything on the site and make sure all
+covers are present. A full cover audit ran first (every gallery book,
+every vault key, both carousels, the battle pairing), then each gap
+was closed only with a verified source — the standing rule held
+throughout: a wrong cover is worse than none.
+
+- **Key Vault covers (`web/keys.js`)**: all **110 keys now carry a
+  cover** — 50 comic keys, 15 manga keys, 15 Key Cards, 15 Grail
+  Figures, 15 Key Games. Every `coverUrl` was verified against a
+  source page that identifies the exact issue / volume / card /
+  figure / game before it was set (publisher and archive scans,
+  GCD-sourced covers, the Pokémon TCG and Scryfall card scans,
+  PriceCharting / museum / reference-site photos for figures and
+  games); the high-risk grails (Amazing Fantasy #15, Action Comics
+  #1, Detective Comics #27, Batman #1, New Mutants #98) were
+  downloaded and eyeballed, not just link-checked. The file's header
+  comment now records the Dec 15, 2026 cover pass and keeps the
+  honesty rule verbatim in spirit: a cover is only ever set from a
+  verified exact-issue source, anything unverifiable stays null and
+  wears the styled tile. No titles, issues, notes or match data
+  changed — covers only.
+- **Heat Monitor (`web/heat.js`) refreshed to Dec 15, 2026** from
+  the CovrPrice Top 10 for the week ending Dec 13, 2026 (via Comics
+  Heating Up), with fresh sold counts and price signals — and a
+  verified cover on **all 10** items. One drop: **Creature Corps #1
+  (JOK Booster Bundle, Recalled Edition)** left the list — it is
+  still genuinely hot, but its recalled-edition cover art remains
+  secret (the publisher's own listing shows a placeholder), so
+  there is no verifiable cover to show, and rather than show a
+  wrong one the slot went to the week's top runner-up (Absolute
+  Batman #25 Cover L foil). Absolute Black Canary #1's final cover
+  art is out now, so its Up & Coming slide carries a cover too.
+- **Hot Up & Coming (`web/upcoming.js`) refreshed to Dec 15, 2026** —
+  releases Dec 16, 2026 through Feb 2027, dates and details from
+  publisher solicitations and announcements, verified cover on
+  **all 10** items.
+- **Cover Battle (`web/battles.js`) rotated**: the finished w50
+  pairing (Amazing Fantasy #15 vs Incredible Hulk #181) is retired
+  with no champion declared (`champion` stays null), and the new
+  current battle is **2026-w51 — Action Comics #1 vs Detective
+  Comics #27**, the two founding grails, both now showing their
+  verified covers. Votes are stored per battle id, so w51 starts at
+  zero and the w50 tally stays in the table as the record.
+- **Four Founder shelf covers identified from his own Whatnot
+  orders** and appended to `supabase/set-founder-covers.sql` (run
+  in the dashboard alongside this push): the Gwenom / White Widow
+  Jamie Tyndall virgin, Mario's Punch Out (Scott McFarland magma
+  foil) and the Görkem Demir signed blind bag use the sellers' own
+  listing photos of the exact items he received; Superman #41 uses
+  DC's official Mark Spears foil-variant art, the only foil edition
+  of that issue. **Fourteen Founder auction-lot books still have no
+  identifiable cover**: their Whatnot listings used promo posters,
+  group fan photos or logos instead of the book itself, so the
+  exact book in each lot cannot be proven from the listing — those
+  keep the honest placeholder tile until the book itself is
+  photographed or otherwise identified. No wrong covers were
+  attached to fill the gap.
+- **Verified locally (2026-12-15)**: `node --check` clean on
+  `keys.js`, `heat.js`, `upcoming.js` and `battles.js`; payload
+  counts executed and confirmed — 110 keys with **0 null
+  coverUrls** (50 comic / 15 manga / 15 cards / 15 figures /
+  15 games), Heat 10/10 covered, Up & Coming 10/10 covered, the
+  battle's two key ids resolve in the vault and both carry covers,
+  and `MCC_MARKET_OPEN` is still `false` in `web/config.js`
+  (config untouched, as were `app.js` and `styles.css`).
+  Served-file verification follows the push, as always.

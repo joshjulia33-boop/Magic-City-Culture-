@@ -21,12 +21,12 @@
    ships no cover photos until one is verified exact-issue), which
    is deliberate: a battle of tiles can never show a wrong cover. */
 window.MCC_BATTLE = {
-  updatedAt: "2026-12-13",
+  updatedAt: "2026-12-15",
   current: {
-    id: "2026-w50",
+    id: "2026-w51",
     question: "Two kings of the key wall. Only one hangs higher.",
-    a: "amazing-fantasy-15",
-    b: "incredible-hulk-181",
+    a: "action-comics-1",
+    b: "detective-comics-27",
   },
   /* No champion yet — the first battle crowns the first one. Set
      { keyId: "<winner's key id>" } here when rotating (see above)

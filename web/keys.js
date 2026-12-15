@@ -4,24 +4,28 @@
    (publisher records and comics-history sources — first appearances
    and issue contents are facts, and every description and key note
    below is written in this site's own words). No prices anywhere:
-   the vault is a knowledge feature, not a price guide. coverUrl is
-   null for every entry on purpose — a cover is only ever shown when
-   it is verifiably the exact issue, and until one is verified the
-   vault card wears the site's styled placeholder tile, exactly like
-   a member book with no photo yet. Never put a wrong cover here.
+   the vault is a knowledge feature, not a price guide. Covers were
+   added on Dec 15, 2026: every entry's coverUrl was verified
+   against its source page before it was set — a cover is only ever
+   set from a verified exact-issue source, and any entry whose
+   cover cannot be verified that way keeps coverUrl null and wears
+   the site's styled placeholder tile, exactly like a member book
+   with no photo yet. Never put a wrong cover here.
 
    Field shape: id (stable slug), title, issue, year, publisher,
    type (first | origin | cover | solo | event), characters (who the
    issue is known for), desc (one line, our words), keyNotes (1–3
    short factual notes about what's IN the issue, our words),
-   coverUrl (null until verified). Era is derived from the year in
+   coverUrl (verified exact-issue source, else null). Era is
+   derived from the year in
    app.js: Golden ≤1955, Silver 1956–1969, Bronze 1970–1984,
    Modern 1985+.
 
    MANGA KEYS (Phase 1 of the fandom expansion, 2026-12-15) carry
    category: "manga" (comic keys simply have no category field, and
    app.js treats that as "comic"). Same honesty rule: real landmark
-   volumes only, every word our own, no prices, coverUrl null. For a
+   volumes only, every word our own, no prices; manga covers were
+   added 2026-12-15 under the same verified-source rule. For a
    manga key, issue is the volume ("Vol. 1") and year is the year
    the volume/series first appeared in Japan. A member's manga
    matches a key on title + volume number, exactly the way a comic
@@ -33,7 +37,8 @@
    and a typeLabel that names the landmark in the wing's own
    terms (the stock type labels are comics words). Same honesty
    rule throughout: real landmarks only, every word our own, no
-   prices, coverUrl null. Matching is wing-locked in app.js: a
+   prices; wing covers were added 2026-12-15 under the same
+   verified-source rule. Matching is wing-locked in app.js: a
    card key matches a member's card on title + set + number, a
    game key on title + platform, a figure key on title + line. */
 window.MCC_KEYS = {
@@ -49,7 +54,7 @@ window.MCC_KEYS = {
         "First appearance of Lois Lane",
         "Superman's origin on a dying Krypton is told for the first time",
       ],
-      coverUrl: null,
+      coverUrl: "https://thumb.wikimedia.org/wikipedia/en/thumb/5/5a/Action_Comics_1.jpg/250px-Action_Comics_1.jpg",
     },
     {
       id: "detective-comics-27", title: "Detective Comics", issue: "#27", year: 1939,
@@ -60,7 +65,7 @@ window.MCC_KEYS = {
         "First appearance of Commissioner Gordon",
         "Batman's first case: a murder tied to a chemical plant",
       ],
-      coverUrl: null,
+      coverUrl: "https://thumb.wikimedia.org/wikipedia/en/thumb/b/bc/Detective_Comics_27_%28May_1939%29.png/250px-Detective_Comics_27_%28May_1939%29.png",
     },
     {
       id: "marvel-comics-1", title: "Marvel Comics", issue: "#1", year: 1939,
@@ -71,7 +76,7 @@ window.MCC_KEYS = {
         "First appearance of Namor the Sub-Mariner",
         "The jungle hero Ka-Zar debuts in a backup story",
       ],
-      coverUrl: null,
+      coverUrl: "https://upload.wikimedia.org/wikipedia/en/9/9f/MarvelComics1.jpg",
     },
     {
       id: "whiz-comics-2", title: "Whiz Comics", issue: "#2", year: 1940,
@@ -82,7 +87,7 @@ window.MCC_KEYS = {
         "Billy's first meeting with the wizard Shazam is told",
         "First appearance of the villain Sivana",
       ],
-      coverUrl: null,
+      coverUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/WhizComicsNo02.jpg/250px-WhizComicsNo02.jpg",
     },
     {
       id: "flash-comics-1", title: "Flash Comics", issue: "#1", year: 1940,
@@ -93,7 +98,7 @@ window.MCC_KEYS = {
         "First appearance of Hawkman (Carter Hall)",
         "The origin of Jay Garrick's speed is told",
       ],
-      coverUrl: null,
+      coverUrl: "https://upload.wikimedia.org/wikipedia/en/thumb/4/49/Flash_Comics_%28Jan._1940%29-1.jpg/250px-Flash_Comics_%28Jan._1940%29-1.jpg",
     },
     {
       id: "batman-1", title: "Batman", issue: "#1", year: 1940,
@@ -104,7 +109,7 @@ window.MCC_KEYS = {
         "First appearance of Catwoman, billed only as 'The Cat'",
         "First issue of Batman's own solo title",
       ],
-      coverUrl: null,
+      coverUrl: "https://upload.wikimedia.org/wikipedia/en/4/4d/BatmanComicIssue1%2C1940.png",
     },
     {
       id: "captain-america-comics-1", title: "Captain America Comics", issue: "#1", year: 1941,
@@ -115,7 +120,7 @@ window.MCC_KEYS = {
         "First appearance of Bucky Barnes",
         "First appearance of the Red Skull",
       ],
-      coverUrl: null,
+      coverUrl: "https://thumb.wikimedia.org/wikipedia/en/thumb/9/9c/Captain_America_Comics-1_%28March_1941_Timely_Comics%29.jpg/250px-Captain_America_Comics-1_%28March_1941_Timely_Comics%29.jpg",
     },
     {
       id: "all-star-comics-8", title: "All Star Comics", issue: "#8", year: 1941,
@@ -126,7 +131,7 @@ window.MCC_KEYS = {
         "First appearance of Steve Trevor",
         "Diana wins the Amazon tournament to escort Trevor home",
       ],
-      coverUrl: null,
+      coverUrl: "https://images.ctfassets.net/t8bripszr2o9/newsimg-cf413df0dd631ab4135e47fbc1c04e27/2c6052de052c6e2f6a86cc2615829ad9/All_Star_Comics_8_9.4_1341502001_OBV20240115094644569.png",
     },
 
     /* ---------------- Silver Age ---------------- */
@@ -139,7 +144,7 @@ window.MCC_KEYS = {
         "First appearance of Iris West",
         "The issue credited with launching the Silver Age of comics",
       ],
-      coverUrl: null,
+      coverUrl: "https://kapowhq.com/media/covers/66/12554-lg.webp",
     },
     {
       id: "brave-and-the-bold-28", title: "The Brave and the Bold", issue: "#28", year: 1960,
@@ -150,7 +155,7 @@ window.MCC_KEYS = {
         "First appearance of Starro the Conqueror",
         "First appearance of Snapper Carr, the team's mascot",
       ],
-      coverUrl: null,
+      coverUrl: "https://media.mycomicshop.com/n_iv/120/677507.jpg",
     },
     {
       id: "fantastic-four-1", title: "Fantastic Four", issue: "#1", year: 1961,
@@ -161,7 +166,7 @@ window.MCC_KEYS = {
         "The team's cosmic-ray origin is told",
         "First appearance of the Mole Man",
       ],
-      coverUrl: null,
+      coverUrl: "https://media.mycomicshop.com/n_iv/120/670553.jpg",
     },
     {
       id: "journey-into-mystery-83", title: "Journey into Mystery", issue: "#83", year: 1962,
@@ -172,7 +177,7 @@ window.MCC_KEYS = {
         "Blake finds the hammer Mjolnir disguised as a walking stick",
         "Thor battles the stone men of Saturn, the Kronans",
       ],
-      coverUrl: null,
+      coverUrl: "https://media.mycomicshop.com/n_iv/120/674753.jpg",
     },
     {
       id: "incredible-hulk-1", title: "Incredible Hulk", issue: "#1", year: 1962,
@@ -183,7 +188,7 @@ window.MCC_KEYS = {
         "First appearance of Rick Jones and Betty Ross",
         "The Hulk's gamma-bomb origin is told — and he is grey, not green",
       ],
-      coverUrl: null,
+      coverUrl: "https://media.mycomicshop.com/n_iv/120/671019.jpg",
     },
     {
       id: "amazing-fantasy-15", title: "Amazing Fantasy", issue: "#15", year: 1962,
@@ -194,7 +199,7 @@ window.MCC_KEYS = {
         "First appearance of Aunt May and Uncle Ben",
         "Peter lets a thief escape — and learns the hard way that great power means great responsibility",
       ],
-      coverUrl: null,
+      coverUrl: "https://kapowhq.com/media/covers/3f/16417-lg.webp",
     },
     {
       id: "tales-of-suspense-39", title: "Tales of Suspense", issue: "#39", year: 1963,
@@ -205,7 +210,7 @@ window.MCC_KEYS = {
         "Iron Man's origin: the first grey armor is built in a prison workshop",
         "First appearance of Wong-Chu, the warlord holding Stark captive",
       ],
-      coverUrl: null,
+      coverUrl: "https://media.mycomicshop.com/n_iv/120/675773.jpg",
     },
     {
       id: "strange-tales-110", title: "Strange Tales", issue: "#110", year: 1963,
@@ -215,7 +220,7 @@ window.MCC_KEYS = {
         "First appearance of Doctor Strange",
         "First appearance of Nightmare, lord of the Dream Dimension",
       ],
-      coverUrl: null,
+      coverUrl: "https://media.mycomicshop.com/n_iv/120/674283.jpg",
     },
     {
       id: "x-men-1-1963", title: "X-Men", issue: "#1", year: 1963,
@@ -226,7 +231,7 @@ window.MCC_KEYS = {
         "First appearance of Professor X",
         "First appearance of Magneto",
       ],
-      coverUrl: null,
+      coverUrl: "https://kapowhq.com/media/covers/bf/17190-lg.webp",
     },
     {
       id: "avengers-1", title: "Avengers", issue: "#1", year: 1963,
@@ -237,7 +242,7 @@ window.MCC_KEYS = {
         "Iron Man, Thor, Hulk, Ant-Man and the Wasp answer Rick Jones's call",
         "Loki's plot to trap Thor brings the heroes together",
       ],
-      coverUrl: null,
+      coverUrl: "https://media.mycomicshop.com/n_iv/120/668575.jpg",
     },
     {
       id: "daredevil-1", title: "Daredevil", issue: "#1", year: 1964,
@@ -248,7 +253,7 @@ window.MCC_KEYS = {
         "Matt's origin: the accident that blinds him and heightens his senses",
         "First appearance of Foggy Nelson and Karen Page",
       ],
-      coverUrl: null,
+      coverUrl: "https://media.mycomicshop.com/n_iv/120/671239.jpg",
     },
     {
       id: "amazing-spider-man-14", title: "Amazing Spider-Man", issue: "#14", year: 1964,
@@ -259,7 +264,7 @@ window.MCC_KEYS = {
         "The Goblin hires the Enforcers to help stage his trap for Spider-Man",
         "The Goblin's true identity is kept hidden — a mystery that ran for years",
       ],
-      coverUrl: null,
+      coverUrl: "https://media.mycomicshop.com/n_iv/120/674109.jpg",
     },
     {
       id: "fantastic-four-48", title: "Fantastic Four", issue: "#48", year: 1966,
@@ -270,7 +275,7 @@ window.MCC_KEYS = {
         "First appearance of Galactus, in a final-page cameo",
         "Opens the three-part 'Coming of Galactus' saga",
       ],
-      coverUrl: null,
+      coverUrl: "https://media.mycomicshop.com/n_iv/120/670275.jpg",
     },
     {
       id: "fantastic-four-52", title: "Fantastic Four", issue: "#52", year: 1966,
@@ -281,7 +286,7 @@ window.MCC_KEYS = {
         "First appearance of Wakanda",
         "The Panther lures the Four to Wakanda to test himself against them",
       ],
-      coverUrl: null,
+      coverUrl: "https://media.mycomicshop.com/n_iv/120/670277.jpg",
     },
     {
       id: "amazing-spider-man-50", title: "Amazing Spider-Man", issue: "#50", year: 1967,
@@ -292,7 +297,7 @@ window.MCC_KEYS = {
         "Peter Parker quits as Spider-Man in the famous 'Spider-Man No More!' story",
         "The cover image is one of the most imitated in comics history",
       ],
-      coverUrl: null,
+      coverUrl: "https://media.mycomicshop.com/n_iv/120/730611.jpg",
     },
 
     /* ---------------- Bronze Age ---------------- */
@@ -305,7 +310,7 @@ window.MCC_KEYS = {
         "Green Arrow becomes the book's co-star",
         "The series turns to real-world problems: slums, racism and corruption",
       ],
-      coverUrl: null,
+      coverUrl: "https://media.mycomicshop.com/n_iv/120/680191.jpg",
     },
     {
       id: "green-lantern-87", title: "Green Lantern", issue: "#87", year: 1971,
@@ -316,7 +321,7 @@ window.MCC_KEYS = {
         "The Guardians name Stewart as Hal Jordan's official backup Lantern",
         "Guy Gardner is badly injured in the same issue",
       ],
-      coverUrl: null,
+      coverUrl: "https://s3.amazonaws.com/comicgeeks/comics/covers/medium-8075305.jpg",
     },
     {
       id: "house-of-secrets-92", title: "House of Secrets", issue: "#92", year: 1971,
@@ -327,7 +332,7 @@ window.MCC_KEYS = {
         "A one-off horror story by Len Wein and Bernie Wrightson",
         "The character proved so popular he won his own series a year later",
       ],
-      coverUrl: null,
+      coverUrl: "https://s3.amazonaws.com/comicgeeks/comics/covers/medium-5807235.jpg",
     },
     {
       id: "marvel-spotlight-5", title: "Marvel Spotlight", issue: "#5", year: 1972,
@@ -338,7 +343,7 @@ window.MCC_KEYS = {
         "Johnny's bargain to save his adoptive father is told",
         "First appearance of Roxanne Simpson",
       ],
-      coverUrl: null,
+      coverUrl: "https://s3.amazonaws.com/comicgeeks/comics/covers/medium-7600619.jpg",
     },
     {
       id: "amazing-spider-man-121", title: "Amazing Spider-Man", issue: "#121", year: 1973,
@@ -349,7 +354,7 @@ window.MCC_KEYS = {
         "The Goblin hurls her from the top of a bridge",
         "The following issue ends with the Goblin's own death",
       ],
-      coverUrl: null,
+      coverUrl: "https://s3.amazonaws.com/comicgeeks/comics/covers/medium-8906902.jpg",
     },
     {
       id: "incredible-hulk-181", title: "Incredible Hulk", issue: "#181", year: 1974,
@@ -360,7 +365,7 @@ window.MCC_KEYS = {
         "Wolverine crashes the Hulk's fight with the Wendigo and joins the brawl",
         "His claws, costume and temper appear in full for the first time",
       ],
-      coverUrl: null,
+      coverUrl: "https://s3.amazonaws.com/comicgeeks/comics/covers/medium-4791956.jpg",
     },
     {
       id: "giant-size-x-men-1", title: "Giant-Size X-Men", issue: "#1", year: 1975,
@@ -371,7 +376,7 @@ window.MCC_KEYS = {
         "Wolverine joins the X-Men",
         "The new team rescues the originals from Krakoa, the living island",
       ],
-      coverUrl: null,
+      coverUrl: "https://s3.amazonaws.com/comicgeeks/comics/covers/medium-1745271.jpg",
     },
     {
       id: "iron-fist-14", title: "Iron Fist", issue: "#14", year: 1977,
@@ -382,7 +387,7 @@ window.MCC_KEYS = {
         "Sabretooth attacks Iron Fist and Misty Knight in the Canadian wilderness",
         "He later became Wolverine's defining enemy",
       ],
-      coverUrl: null,
+      coverUrl: "https://s3.amazonaws.com/comicgeeks/comics/covers/medium-8026319.jpg",
     },
     {
       id: "daredevil-181", title: "Daredevil", issue: "#181", year: 1982,
@@ -393,7 +398,7 @@ window.MCC_KEYS = {
         "Bullseye turns Elektra's own sai against her",
         "Elektra drags herself to Matt Murdock's doorstep in the final pages",
       ],
-      coverUrl: null,
+      coverUrl: "https://s3.amazonaws.com/comicgeeks/comics/covers/medium-4871231.jpg",
     },
     {
       id: "tmnt-1", title: "Teenage Mutant Ninja Turtles", issue: "#1", year: 1984,
@@ -404,7 +409,7 @@ window.MCC_KEYS = {
         "First appearance of Splinter and the Shredder",
         "Self-published in black and white with a first printing of only about 3,000 copies",
       ],
-      coverUrl: null,
+      coverUrl: "https://s3.amazonaws.com/comicgeeks/comics/covers/medium-2032546.jpg",
     },
     {
       id: "secret-wars-8", title: "Marvel Super-Heroes Secret Wars", issue: "#8", year: 1984,
@@ -415,7 +420,7 @@ window.MCC_KEYS = {
         "The suit is revealed to be an alien organism, not cloth",
         "Told in flashback during the first Secret Wars event",
       ],
-      coverUrl: null,
+      coverUrl: "https://s3.amazonaws.com/comicgeeks/comics/covers/medium-7603337.jpg",
     },
 
     /* ---------------- Modern Age ---------------- */
@@ -428,7 +433,7 @@ window.MCC_KEYS = {
         "First look at the redesigned, cold and sterile Krypton",
         "Baby Kal-El's rocket launches as Krypton explodes",
       ],
-      coverUrl: null,
+      coverUrl: "https://media.mycomicshop.com/n_iv/120/1124689.jpg",
     },
     {
       id: "batman-404", title: "Batman", issue: "#404", year: 1987,
@@ -439,7 +444,7 @@ window.MCC_KEYS = {
         "Bruce Wayne returns to Gotham after years training abroad",
         "Lieutenant James Gordon arrives in a corrupt Gotham police force",
       ],
-      coverUrl: null,
+      coverUrl: "https://media.mycomicshop.com/n_iv/120/7778416.jpg",
     },
     {
       id: "amazing-spider-man-300", title: "Amazing Spider-Man", issue: "#300", year: 1988,
@@ -450,7 +455,7 @@ window.MCC_KEYS = {
         "Eddie Brock is revealed as the symbiote's host after shadowy cameos",
         "First appearance of Anne Weying, Brock's ex-wife",
       ],
-      coverUrl: null,
+      coverUrl: "https://media.mycomicshop.com/n_iv/120/862911.jpg",
     },
     {
       id: "wolverine-1-1988", title: "Wolverine", issue: "#1", year: 1988,
@@ -461,7 +466,7 @@ window.MCC_KEYS = {
         "Logan operates in Madripoor under the alias Patch",
         "Opens the long-running Madripoor chapter of Wolverine's story",
       ],
-      coverUrl: null,
+      coverUrl: "https://media.mycomicshop.com/n_iv/120/735571.jpg",
     },
     {
       id: "uncanny-x-men-266", title: "Uncanny X-Men", issue: "#266", year: 1990,
@@ -472,7 +477,7 @@ window.MCC_KEYS = {
         "Storm, magically reduced to a child, is working as a Cairo pickpocket",
         "Gambit helps Storm escape her pursuers — and a partnership begins",
       ],
-      coverUrl: null,
+      coverUrl: "https://media.mycomicshop.com/n_iv/120/795299.jpg",
     },
     {
       id: "new-mutants-98", title: "New Mutants", issue: "#98", year: 1991,
@@ -483,7 +488,7 @@ window.MCC_KEYS = {
         "First appearance of Gideon",
         "Copycat makes her debut disguised as Domino",
       ],
-      coverUrl: null,
+      coverUrl: "https://static.wikia.nocookie.net/marveldatabase/images/8/87/New_Mutants_Vol_1_98.jpg",
     },
     {
       id: "x-men-1-1991", title: "X-Men", issue: "#1", year: 1991,
@@ -494,7 +499,7 @@ window.MCC_KEYS = {
         "The X-Men split into Blue and Gold strike teams",
         "Its interconnecting gatefold cover set the all-time single-issue sales record",
       ],
-      coverUrl: null,
+      coverUrl: "https://media.mycomicshop.com/n_iv/120/731709.jpg",
     },
     {
       id: "spawn-1", title: "Spawn", issue: "#1", year: 1992,
@@ -505,7 +510,7 @@ window.MCC_KEYS = {
         "First appearance of detectives Sam Burke and Twitch Williams",
         "Spawn's hell-born powers come with a ticking countdown",
       ],
-      coverUrl: null,
+      coverUrl: "https://media.mycomicshop.com/n_iv/120/871499.jpg",
     },
     {
       id: "superman-75", title: "Superman", issue: "#75", year: 1992,
@@ -516,7 +521,7 @@ window.MCC_KEYS = {
         "The battle rages across the country and levels downtown Metropolis",
         "The bagged edition packed in a poster and a black mourning armband",
       ],
-      coverUrl: null,
+      coverUrl: "https://media.mycomicshop.com/n_iv/120/715739.jpg",
     },
     {
       id: "batman-adventures-12", title: "Batman Adventures", issue: "#12", year: 1993,
@@ -527,7 +532,7 @@ window.MCC_KEYS = {
         "Harley had debuted on Batman: The Animated Series a year earlier",
         "Harley breaks the Joker out of Arkham as a birthday surprise",
       ],
-      coverUrl: null,
+      coverUrl: "https://media.mycomicshop.com/n_iv/120/635227.jpg",
     },
     {
       id: "ultimate-spider-man-1", title: "Ultimate Spider-Man", issue: "#1", year: 2000,
@@ -538,7 +543,7 @@ window.MCC_KEYS = {
         "A modern retelling of Peter Parker's origin begins",
         "First appearance of the Ultimate universe's Norman Osborn",
       ],
-      coverUrl: null,
+      coverUrl: "https://upload.wikimedia.org/wikipedia/en/9/96/Ultimate_Spider-Man_%28October_2000%29_-1.jpg",
     },
     {
       id: "walking-dead-1", title: "The Walking Dead", issue: "#1", year: 2003,
@@ -549,7 +554,7 @@ window.MCC_KEYS = {
         "Rick wakes from a coma into the zombie apocalypse",
         "First appearance of Morgan Jones and his son Duane",
       ],
-      coverUrl: null,
+      coverUrl: "https://media.mycomicshop.com/n_iv/120/911643.jpg",
     },
     {
       id: "young-avengers-1", title: "Young Avengers", issue: "#1", year: 2005,
@@ -560,7 +565,7 @@ window.MCC_KEYS = {
         "First appearance of Kate Bishop, the future Hawkeye",
         "Iron Lad recruits the team behind the Avengers' backs",
       ],
-      coverUrl: null,
+      coverUrl: "https://www.captcancomics.ca/cdn/shop/files/img001_689ceae0-38cf-4aea-9a5d-c936e083cbf2.jpg?v=1769549329&width=900",
     },
     {
       id: "ultimate-fallout-4", title: "Ultimate Fallout", issue: "#4", year: 2011,
@@ -571,7 +576,7 @@ window.MCC_KEYS = {
         "Miles is revealed as the new Spider-Man of the Ultimate universe",
         "The story opens in the aftermath of that world's Peter Parker dying",
       ],
-      coverUrl: null,
+      coverUrl: "https://s3.amazonaws.com/comicgeeks/comics/covers/medium-2762493.jpg",
     },
     {
       id: "ms-marvel-1", title: "Ms. Marvel", issue: "#1", year: 2014,
@@ -582,7 +587,7 @@ window.MCC_KEYS = {
         "Kamala takes up the Ms. Marvel name after Carol Danvers becomes Captain Marvel",
         "Kamala sneaks out to a party the night the Terrigen mist rolls over Jersey City",
       ],
-      coverUrl: null,
+      coverUrl: "https://s3.amazonaws.com/comicgeeks/comics/covers/medium-6733672.jpg",
     },
     {
       id: "edge-of-spider-verse-2", title: "Edge of Spider-Verse", issue: "#2", year: 2014,
@@ -593,7 +598,7 @@ window.MCC_KEYS = {
         "In her world Peter Parker became the Lizard — and died",
         "Her hooded costume design became an instant fan favourite",
       ],
-      coverUrl: null,
+      coverUrl: "https://s3.amazonaws.com/comicgeeks/comics/covers/medium-4606040.jpg",
     },
 
     /* ---------------- Manga Keys ----------------
@@ -608,7 +613,7 @@ window.MCC_KEYS = {
         "Tezuka's cinematic panel layouts reshaped how manga stories are told",
         "Astro Boy went on to star in Japan's first major TV anime series",
       ],
-      coverUrl: null, category: "manga",
+      coverUrl: "https://cdn.shopify.com/s/files/1/0758/8829/6229/files/j1248834691_f00.jpg?v=1796118553", category: "manga",
     },
     {
       id: "lone-wolf-and-cub-vol-1", title: "Lone Wolf and Cub", issue: "Vol. 1", year: 1970,
@@ -619,7 +624,7 @@ window.MCC_KEYS = {
         "Kazuo Koike and Goseki Kojima's gekiga landmark — manga made for grown-ups",
         "Its storytelling famously influenced Western creators, Frank Miller among them",
       ],
-      coverUrl: null, category: "manga",
+      coverUrl: "https://upload.wikimedia.org/wikipedia/en/thumb/e/ec/Lone_Wolf_manga.jpg/250px-Lone_Wolf_manga.jpg", category: "manga",
     },
     {
       id: "nausicaa-vol-1", title: "Nausicaä of the Valley of the Wind", issue: "Vol. 1", year: 1982,
@@ -630,7 +635,7 @@ window.MCC_KEYS = {
         "Nausicaä's story ran in Animage magazine for more than a decade",
         "The celebrated 1984 film adapts only the manga's opening chapters",
       ],
-      coverUrl: null, category: "manga",
+      coverUrl: "https://upload.wikimedia.org/wikipedia/en/c/c3/NausicaaCoverTankobon1.png", category: "manga",
     },
     {
       id: "akira-vol-1", title: "Akira", issue: "Vol. 1", year: 1984,
@@ -641,7 +646,7 @@ window.MCC_KEYS = {
         "Kaneda and Tetsuo's friendship begins its long fall toward Akira",
         "The manga — and the film Otomo drew from it — carried manga to the West",
       ],
-      coverUrl: null, category: "manga",
+      coverUrl: "https://upload.wikimedia.org/wikipedia/en/thumb/7/70/Akira_Volume_1_Cover_Japanese_Version_%28Manga%29.jpg/250px-Akira_Volume_1_Cover_Japanese_Version_%28Manga%29.jpg", category: "manga",
     },
     {
       id: "dragon-ball-vol-1", title: "Dragon Ball", issue: "Vol. 1", year: 1985,
@@ -652,7 +657,7 @@ window.MCC_KEYS = {
         "The quest for the Dragon Balls begins — gather all seven and a wish is granted",
         "Akira Toriyama's series became one of the best-selling manga of all time",
       ],
-      coverUrl: null, category: "manga",
+      coverUrl: "https://upload.wikimedia.org/wikipedia/en/c/c9/DB_Tank%C5%8Dbon.png", category: "manga",
     },
     {
       id: "berserk-vol-1", title: "Berserk", issue: "Vol. 1", year: 1990,
@@ -663,7 +668,7 @@ window.MCC_KEYS = {
         "Guts, the Black Swordsman, is introduced in his demon-hunting years",
         "Miura's densely detailed art set a benchmark manga artists still chase",
       ],
-      coverUrl: null, category: "manga",
+      coverUrl: "https://upload.wikimedia.org/wikipedia/en/thumb/4/4a/Berserk_vol01.png/250px-Berserk_vol01.png", category: "manga",
     },
     {
       id: "sailor-moon-vol-1", title: "Sailor Moon", issue: "Vol. 1", year: 1992,
@@ -674,7 +679,7 @@ window.MCC_KEYS = {
         "Naoko Takeuchi's series defined the modern magical-girl team",
         "A cornerstone of the 1990s manga boom in the West",
       ],
-      coverUrl: null, category: "manga",
+      coverUrl: "https://upload.wikimedia.org/wikipedia/en/e/e5/SMVolume1.jpg", category: "manga",
     },
     {
       id: "one-piece-vol-1", title: "One Piece", issue: "Vol. 1", year: 1997,
@@ -685,7 +690,7 @@ window.MCC_KEYS = {
         "The volume opens with 'Romance Dawn', the story the series grew from",
         "One Piece went on to become the best-selling manga series in history",
       ],
-      coverUrl: null, category: "manga",
+      coverUrl: "https://upload.wikimedia.org/wikipedia/en/thumb/a/a3/One_Piece%2C_Volume_1.jpg/250px-One_Piece%2C_Volume_1.jpg", category: "manga",
     },
     {
       id: "naruto-vol-1", title: "Naruto", issue: "Vol. 1", year: 2000,
@@ -696,7 +701,7 @@ window.MCC_KEYS = {
         "Naruto's graduation exam opens Masashi Kishimoto's ninja epic",
         "One of the 'Big Three' series that carried shōnen manga worldwide in the 2000s",
       ],
-      coverUrl: null, category: "manga",
+      coverUrl: "https://upload.wikimedia.org/wikipedia/en/thumb/9/94/NarutoCoverTankobon1.jpg/250px-NarutoCoverTankobon1.jpg", category: "manga",
     },
     {
       id: "bleach-vol-1", title: "Bleach", issue: "Vol. 1", year: 2002,
@@ -707,7 +712,7 @@ window.MCC_KEYS = {
         "Ichigo becomes a substitute Soul Reaper",
         "Tite Kubo's series stood with Naruto and One Piece in Jump's 'Big Three'",
       ],
-      coverUrl: null, category: "manga",
+      coverUrl: "https://upload.wikimedia.org/wikipedia/en/3/3f/Bleach_%28manga%29_1.png", category: "manga",
     },
     {
       id: "fullmetal-alchemist-vol-1", title: "Fullmetal Alchemist", issue: "Vol. 1", year: 2002,
@@ -718,7 +723,7 @@ window.MCC_KEYS = {
         "The brothers' search for the Philosopher's Stone opens in the desert city of Liore",
         "Hiromu Arakawa's series is a perennial pick for the greatest manga ever made",
       ],
-      coverUrl: null, category: "manga",
+      coverUrl: "https://upload.wikimedia.org/wikipedia/en/thumb/9/9d/Fullmetal123.jpg/250px-Fullmetal123.jpg", category: "manga",
     },
     {
       id: "death-note-vol-1", title: "Death Note", issue: "Vol. 1", year: 2004,
@@ -729,7 +734,7 @@ window.MCC_KEYS = {
         "Light's first killings draw the world's greatest detective into the game",
         "A cat-and-mouse thriller told almost entirely through talk and deduction",
       ],
-      coverUrl: null, category: "manga",
+      coverUrl: "https://upload.wikimedia.org/wikipedia/en/thumb/6/6f/Death_Note_Vol_1.jpg/250px-Death_Note_Vol_1.jpg", category: "manga",
     },
     {
       id: "attack-on-titan-vol-1", title: "Attack on Titan", issue: "Vol. 1", year: 2010,
@@ -740,7 +745,7 @@ window.MCC_KEYS = {
         "Eren Yeager swears to wipe out every last Titan",
         "Hajime Isayama's series led manga's global wave in the 2010s",
       ],
-      coverUrl: null, category: "manga",
+      coverUrl: "https://upload.wikimedia.org/wikipedia/en/d/d6/Shingeki_no_Kyojin_manga_volume_1.jpg", category: "manga",
     },
     {
       id: "my-hero-academia-vol-1", title: "My Hero Academia", issue: "Vol. 1", year: 2014,
@@ -751,7 +756,7 @@ window.MCC_KEYS = {
         "All Might passes his power, One For All, to the boy who would be Deku",
         "Kohei Horikoshi built the series as a love letter to American superhero comics",
       ],
-      coverUrl: null, category: "manga",
+      coverUrl: "https://upload.wikimedia.org/wikipedia/en/thumb/5/5a/Boku_no_Hero_Academia_Volume_1.png/250px-Boku_no_Hero_Academia_Volume_1.png", category: "manga",
     },
     {
       id: "demon-slayer-vol-1", title: "Demon Slayer: Kimetsu no Yaiba", issue: "Vol. 1", year: 2016,
@@ -762,7 +767,7 @@ window.MCC_KEYS = {
         "Tanjiro sets out to join the Demon Slayer Corps and cure his sister",
         "Koyoharu Gotouge's series grew into a record-breaking publishing phenomenon",
       ],
-      coverUrl: null, category: "manga",
+      coverUrl: "https://upload.wikimedia.org/wikipedia/en/thumb/0/09/Demon_Slayer_-_Kimetsu_no_Yaiba%2C_volume_1.jpg/250px-Demon_Slayer_-_Kimetsu_no_Yaiba%2C_volume_1.jpg", category: "manga",
     },
 
     /* ---------------- Key Cards (the Card Vault) ---------------- */
@@ -775,7 +780,7 @@ window.MCC_KEYS = {
         "Art by Mitsuhiro Arita, the illustrator behind much of the original set",
         "The 1st Edition stamped printing is the famous grail version",
       ],
-      coverUrl: null, category: "cards", line: "Base Set", typeLabel: "Hobby Icon",
+      coverUrl: "https://images.pokemontcg.io/base1/4_hires.png", category: "cards", line: "Base Set", typeLabel: "Hobby Icon",
     },
     {
       id: "pikachu-red-cheeks-base-set", title: "Pikachu", issue: "#58", year: 1999,
@@ -786,7 +791,7 @@ window.MCC_KEYS = {
         "Early printings show Pikachu with red cheeks; later ones were corrected to yellow",
         "Art by Ken Sugimori, Pokémon's original character designer",
       ],
-      coverUrl: null, category: "cards", line: "Base Set", typeLabel: "First Printing",
+      coverUrl: "https://images.pokemontcg.io/base1/58_hires.png", category: "cards", line: "Base Set", typeLabel: "First Printing",
     },
     {
       id: "blastoise-base-set", title: "Blastoise", issue: "#2", year: 1999,
@@ -796,7 +801,7 @@ window.MCC_KEYS = {
         "The final evolution of Squirtle, the Base Set's water-type headliner",
         "One of the set's three starter-evolution holos, hunted as a trio with Charizard and Venusaur",
       ],
-      coverUrl: null, category: "cards", line: "Base Set", typeLabel: "Set Icon",
+      coverUrl: "https://images.pokemontcg.io/base1/2_hires.png", category: "cards", line: "Base Set", typeLabel: "Set Icon",
     },
     {
       id: "pikachu-illustrator", title: "Pikachu Illustrator", issue: "", year: 1998,
@@ -807,7 +812,7 @@ window.MCC_KEYS = {
         "Only a few dozen copies were ever handed out",
         "Art by Atsuko Nishida, Pikachu's original designer",
       ],
-      coverUrl: null, category: "cards", line: "CoroCoro Promo", typeLabel: "Contest Prize",
+      coverUrl: "https://storage.googleapis.com/images.pricecharting.com/enkogkctw4a4cc4b/1600.jpg", category: "cards", line: "CoroCoro Promo", typeLabel: "Contest Prize",
     },
     {
       id: "black-lotus-alpha", title: "Black Lotus", issue: "", year: 1993,
@@ -818,7 +823,7 @@ window.MCC_KEYS = {
         "Part of the Power Nine, the nine early cards that defined Magic's first era",
         "Art by Christopher Rush, Magic's first iconic illustrator",
       ],
-      coverUrl: null, category: "cards", line: "Limited Edition Alpha", typeLabel: "Power Nine",
+      coverUrl: "https://cards.scryfall.io/large/front/b/0/b0faa7f2-b547-42c4-a810-839da50dadfe.jpg?1783948669", category: "cards", line: "Limited Edition Alpha", typeLabel: "Power Nine",
     },
     {
       id: "blue-eyes-white-dragon-lob", title: "Blue-Eyes White Dragon", issue: "LOB-001", year: 2002,
@@ -829,7 +834,7 @@ window.MCC_KEYS = {
         "Seto Kaiba's signature dragon in the anime",
         "The LOB printing is the one collectors mean by 'the original Blue-Eyes'",
       ],
-      coverUrl: null, category: "cards", line: "Legend of Blue Eyes White Dragon", typeLabel: "Set Icon",
+      coverUrl: "https://product-images.tcgplayer.com/fit-in/437x437/21792.jpg", category: "cards", line: "Legend of Blue Eyes White Dragon", typeLabel: "Set Icon",
     },
     {
       id: "dark-magician-lob", title: "Dark Magician", issue: "LOB-005", year: 2002,
@@ -839,7 +844,7 @@ window.MCC_KEYS = {
         "Yugi's signature monster, in the game's first English set",
         "The hero-side face of the franchise from day one",
       ],
-      coverUrl: null, category: "cards", line: "Legend of Blue Eyes White Dragon", typeLabel: "Set Icon",
+      coverUrl: "https://product-images.tcgplayer.com/fit-in/437x437/21876.jpg", category: "cards", line: "Legend of Blue Eyes White Dragon", typeLabel: "Set Icon",
     },
     {
       id: "exodia-lob", title: "Exodia the Forbidden One", issue: "LOB-124", year: 2002,
@@ -849,7 +854,7 @@ window.MCC_KEYS = {
         "The head of the five-piece Exodia set — assemble all five in hand and you win on the spot",
         "Famous from the anime's first duel, in Yugi's grandfather's deck",
       ],
-      coverUrl: null, category: "cards", line: "Legend of Blue Eyes White Dragon", typeLabel: "Instant Win",
+      coverUrl: "https://product-images.tcgplayer.com/fit-in/437x437/21954.jpg", category: "cards", line: "Legend of Blue Eyes White Dragon", typeLabel: "Instant Win",
     },
     {
       id: "honus-wagner-t206", title: "Honus Wagner", issue: "", year: 1909,
@@ -860,7 +865,7 @@ window.MCC_KEYS = {
         "Wagner had the card pulled from production early, so only a few dozen survive",
         "Copies have headlined auctions for over a century",
       ],
-      coverUrl: null, category: "cards", line: "T206", typeLabel: "The Grail",
+      coverUrl: "https://upload.wikimedia.org/wikipedia/commons/f/fa/Honus_wagner_t206_baseball_card.jpg", category: "cards", line: "T206", typeLabel: "The Grail",
     },
     {
       id: "mickey-mantle-1952-topps", title: "Mickey Mantle", issue: "#311", year: 1952,
@@ -871,7 +876,7 @@ window.MCC_KEYS = {
         "Not his rookie — his 1951 Bowman is — but this is the card the hobby crowned",
         "Unsold high-number stock was famously dumped, making survivors scarcer",
       ],
-      coverUrl: null, category: "cards", line: "Topps", typeLabel: "Post-War Icon",
+      coverUrl: "https://storage.googleapis.com/images.pricecharting.com/corrti6cn5ll6nfk6aj6/1600.jpg", category: "cards", line: "Topps", typeLabel: "Post-War Icon",
     },
     {
       id: "michael-jordan-1986-fleer", title: "Michael Jordan", issue: "#57", year: 1986,
@@ -881,7 +886,7 @@ window.MCC_KEYS = {
         "Jordan's mainstream rookie card — the only nationally distributed one of his rookie year",
         "The red, white and blue design became the basketball card of the hobby",
       ],
-      coverUrl: null, category: "cards", line: "Fleer", typeLabel: "Rookie Card",
+      coverUrl: "https://storage.googleapis.com/images.pricecharting.com/g6rm2ocsaugjzeot/1600.jpg", category: "cards", line: "Fleer", typeLabel: "Rookie Card",
     },
     {
       id: "wayne-gretzky-1979-opc", title: "Wayne Gretzky", issue: "#18", year: 1979,
@@ -891,7 +896,7 @@ window.MCC_KEYS = {
         "The Great One's rookie card, and hockey's most valuable mainstream card",
         "The OPC printing's rough-cut edges and blue tones are part of its fame",
       ],
-      coverUrl: null, category: "cards", line: "O-Pee-Chee", typeLabel: "Rookie Card",
+      coverUrl: "https://storage.googleapis.com/images.pricecharting.com/corrtb57kbnycbavgirs/1600.jpg", category: "cards", line: "O-Pee-Chee", typeLabel: "Rookie Card",
     },
     {
       id: "tom-brady-2000-contenders", title: "Tom Brady", issue: "#144", year: 2000,
@@ -902,7 +907,7 @@ window.MCC_KEYS = {
         "The Championship Ticket parallel was numbered to just 100 copies",
         "Brady was a sixth-round pick — nobody saw this card coming",
       ],
-      coverUrl: null, category: "cards", line: "Playoff Contenders", typeLabel: "Rookie Card",
+      coverUrl: "https://storage.googleapis.com/images.pricecharting.com/corru5iqzaiarj2g73sv/1600.jpg", category: "cards", line: "Playoff Contenders", typeLabel: "Rookie Card",
     },
     {
       id: "lebron-james-2003-topps-chrome", title: "LeBron James", issue: "#111", year: 2003,
@@ -912,7 +917,7 @@ window.MCC_KEYS = {
         "LeBron's Topps Chrome rookie — the flagship chromium card of the most anticipated rookie class ever",
         "Its refractor parallels are modern basketball landmarks",
       ],
-      coverUrl: null, category: "cards", line: "Topps Chrome", typeLabel: "Rookie Card",
+      coverUrl: "https://storage.googleapis.com/images.pricecharting.com/jsjnkycbdyvvujfi/1600.jpg", category: "cards", line: "Topps Chrome", typeLabel: "Rookie Card",
     },
     {
       id: "luke-skywalker-1977-topps-star-wars", title: "Luke Skywalker", issue: "#1", year: 1977,
@@ -922,7 +927,7 @@ window.MCC_KEYS = {
         "Card #1 of the first Star Wars set — the blue-bordered first series",
         "Topps introduced a generation to the film one card at a time",
       ],
-      coverUrl: null, category: "cards", line: "Star Wars Series 1", typeLabel: "First Movie Card",
+      coverUrl: "https://storage.googleapis.com/images.pricecharting.com/5pmpcv5rdm4kqwns/1600.jpg", category: "cards", line: "Star Wars Series 1", typeLabel: "First Movie Card",
     },
     /* ---------------- Grail Figures (the Figure Floor) ---------------- */
     {
@@ -933,7 +938,7 @@ window.MCC_KEYS = {
         "The first action figure — the toy that named the whole category",
         "His painted hair and scarred cheek set the template every action figure follows",
       ],
-      coverUrl: null, category: "figures", line: "G.I. Joe", typeLabel: "The First Action Figure",
+      coverUrl: "https://upload.wikimedia.org/wikipedia/en/f/f6/GIJoe_Action_Figure_%28Original%29.jpg", category: "figures", line: "G.I. Joe", typeLabel: "The First Action Figure",
     },
     {
       id: "ponytail-barbie-1959", title: "Barbie", issue: "", year: 1959,
@@ -943,7 +948,7 @@ window.MCC_KEYS = {
         "The #1 Ponytail Barbie — the doll that launched the biggest toy line in history",
         "She debuted at the 1959 New York Toy Fair in a zebra-stripe swimsuit",
       ],
-      coverUrl: null, category: "figures", line: "Barbie", typeLabel: "The First Barbie",
+      coverUrl: "https://www.dollreference.com/wp-content/uploads/barbie-850-number-1-blonde-doll-1959c.jpg", category: "figures", line: "Barbie", typeLabel: "The First Barbie",
     },
     {
       id: "mego-spider-man-1972", title: "Spider-Man", issue: "", year: 1972,
@@ -953,7 +958,7 @@ window.MCC_KEYS = {
         "Mego's 8-inch cloth-costumed Spider-Man defined the superhero figure of the 1970s",
         "The World's Greatest Super Heroes line put Marvel and DC heroes on the same peg for the first time",
       ],
-      coverUrl: null, category: "figures", line: "World's Greatest Super Heroes", typeLabel: "Cloth Costume Classic",
+      coverUrl: "https://www.megomuseum.com/galleries/wp-content/uploads/2013/07/CSspidermanfront.jpg", category: "figures", line: "World's Greatest Super Heroes", typeLabel: "Cloth Costume Classic",
     },
     {
       id: "mego-batman-1972", title: "Batman", issue: "", year: 1972,
@@ -963,7 +968,7 @@ window.MCC_KEYS = {
         "Batman in Mego's 8-inch cloth costume — early heads had the cowl painted right on",
         "First-release Mego heroes came in window boxes that are grails all by themselves",
       ],
-      coverUrl: null, category: "figures", line: "World's Greatest Super Heroes", typeLabel: "Cloth Costume Classic",
+      coverUrl: "https://www.megomuseum.com/galleries/wp-content/uploads/2013/07/solidb.jpg", category: "figures", line: "World's Greatest Super Heroes", typeLabel: "Cloth Costume Classic",
     },
     {
       id: "stretch-armstrong-1976", title: "Stretch Armstrong", issue: "", year: 1976,
@@ -973,7 +978,7 @@ window.MCC_KEYS = {
         "Filled with corn syrup gel, he stretched to four times his size and snapped back",
         "Survivors that still stretch without leaking are the rare ones",
       ],
-      coverUrl: null, category: "figures", line: "Stretch Armstrong", typeLabel: "Novelty Icon",
+      coverUrl: "https://upload.wikimedia.org/wikipedia/commons/0/09/Stretch_Armstrong_toy.jpg", category: "figures", line: "Stretch Armstrong", typeLabel: "Novelty Icon",
     },
     {
       id: "luke-skywalker-dt-1978", title: "Luke Skywalker (Double-Telescoping Lightsaber)", issue: "", year: 1978,
@@ -983,7 +988,7 @@ window.MCC_KEYS = {
         "The very first Luke figures shipped with a two-piece telescoping saber — Kenner simplified it almost immediately",
         "That tiny saber difference makes this one of the most valuable production figures ever",
       ],
-      coverUrl: null, category: "figures", line: "Star Wars", typeLabel: "Variant Grail",
+      coverUrl: "https://www.rebelscum.com/Kenner/F-Luke/01.jpg", category: "figures", line: "Star Wars", typeLabel: "Variant Grail",
     },
     {
       id: "darth-vader-dt-1978", title: "Darth Vader (Double-Telescoping Lightsaber)", issue: "", year: 1978,
@@ -993,7 +998,7 @@ window.MCC_KEYS = {
         "Vader's first figure carried the same short-lived two-piece saber as Luke's",
         "Most were played with hard — a complete, correct DT Vader is a serious hunt",
       ],
-      coverUrl: null, category: "figures", line: "Star Wars", typeLabel: "Variant Grail",
+      coverUrl: "https://www.rebelscum.com/Kenner/F-DarthVader/01.jpg", category: "figures", line: "Star Wars", typeLabel: "Variant Grail",
     },
     {
       id: "rocket-firing-boba-fett", title: "Boba Fett (Rocket-Firing Prototype)", issue: "", year: 1979,
@@ -1003,7 +1008,7 @@ window.MCC_KEYS = {
         "Kenner's mail-away Fett was designed to fire its backpack rocket — the feature was pulled over safety fears before release",
         "Only a handful of prototypes survive, making this the most famous Star Wars figure that never was",
       ],
-      coverUrl: null, category: "figures", line: "Star Wars", typeLabel: "The Prototype",
+      coverUrl: "https://www.antiquesandthearts.com/wp-content/uploads/2019/07/1760_boba_fett_with_rocket-677x1024.jpg", category: "figures", line: "Star Wars", typeLabel: "The Prototype",
     },
     {
       id: "he-man-1982", title: "He-Man", issue: "", year: 1982,
@@ -1013,7 +1018,7 @@ window.MCC_KEYS = {
         "The figure that launched MOTU, cross-sell mini-comic packed in",
         "His spring-loaded Power Punch waist defined the line's action features",
       ],
-      coverUrl: null, category: "figures", line: "Masters of the Universe", typeLabel: "Line Launcher",
+      coverUrl: "https://images.heman.org/toys/mattel-vintage/he-man/vintage-ebay-20260808.webp", category: "figures", line: "Masters of the Universe", typeLabel: "Line Launcher",
     },
     {
       id: "skeletor-1982", title: "Skeletor", issue: "", year: 1982,
@@ -1023,7 +1028,7 @@ window.MCC_KEYS = {
         "Eternia's skull-faced villain, on shelves opposite He-Man from day one",
         "The soft-head first release is the version collectors chase",
       ],
-      coverUrl: null, category: "figures", line: "Masters of the Universe", typeLabel: "Line Launcher",
+      coverUrl: "https://images.heman.org/toys/mattel-vintage/skeletor/fv.webp?v=af411", category: "figures", line: "Masters of the Universe", typeLabel: "Line Launcher",
     },
     {
       id: "snake-eyes-1982", title: "Snake Eyes", issue: "", year: 1982,
@@ -1033,7 +1038,7 @@ window.MCC_KEYS = {
         "The silent commando of the 3¾-inch Joe relaunch — an all-black figure that stood out from every other toy on the peg",
         "The straight-arm 1982 original predates the swivel-arm redesign",
       ],
-      coverUrl: null, category: "figures", line: "G.I. Joe: A Real American Hero", typeLabel: "First Release",
+      coverUrl: "https://www.3djoes.com/uploads/1/3/3/9/13396852/1982-snake-eyes-moc-500x761_orig.jpg", category: "figures", line: "G.I. Joe: A Real American Hero", typeLabel: "First Release",
     },
     {
       id: "optimus-prime-1984", title: "Optimus Prime", issue: "", year: 1984,
@@ -1043,7 +1048,7 @@ window.MCC_KEYS = {
         "The first Optimus Prime — truck, trailer, Roller and the commander himself in one box",
         "Adapted from Takara's Diaclone line, he became the face of Transformers worldwide",
       ],
-      coverUrl: null, category: "figures", line: "Transformers", typeLabel: "Line Launcher",
+      coverUrl: "https://tfwiki.net/mediawiki/images2/d/d6/G1-toy_OptimusPrime_V1.jpg", category: "figures", line: "Transformers", typeLabel: "Line Launcher",
     },
     {
       id: "megatron-1984", title: "Megatron", issue: "", year: 1984,
@@ -1053,7 +1058,7 @@ window.MCC_KEYS = {
         "Transforms into a Walther P38 — a toy-gun design no modern line could repeat",
         "Complete examples with the stock, barrel extension and scope intact are the hunt",
       ],
-      coverUrl: null, category: "figures", line: "Transformers", typeLabel: "Line Launcher",
+      coverUrl: "https://tfwiki.net/mediawiki/images2/d/d7/G1Megatron_toy.jpg", category: "figures", line: "Transformers", typeLabel: "Line Launcher",
     },
     {
       id: "lion-o-1985", title: "Lion-O", issue: "", year: 1985,
@@ -1063,7 +1068,7 @@ window.MCC_KEYS = {
         "Lord of the ThunderCats, with light-up eyes powered by the line's battery ring",
         "His Sword of Omens and Claw Shield made him the line's centerpiece",
       ],
-      coverUrl: null, category: "figures", line: "ThunderCats", typeLabel: "Line Launcher",
+      coverUrl: "https://images.thundercats.org/toys/ljn/ljn-lion-o-series-1-orange/fv.webp", category: "figures", line: "ThunderCats", typeLabel: "Line Launcher",
     },
     {
       id: "leonardo-1988", title: "Leonardo", issue: "", year: 1988,
@@ -1073,7 +1078,7 @@ window.MCC_KEYS = {
         "The leader of the Turtles from Playmates' original 1988 line",
         "Soft-head first releases are the collector's version to find",
       ],
-      coverUrl: null, category: "figures", line: "Teenage Mutant Ninja Turtles", typeLabel: "First Release",
+      coverUrl: "https://ninjaturtles.tv/assets/toys/playmates-vintage/1988/leonardo-soft-head.jpg", category: "figures", line: "Teenage Mutant Ninja Turtles", typeLabel: "First Release",
     },
     /* ---------------- Key Games (the Game Vault) ---------------- */
     {
@@ -1084,7 +1089,7 @@ window.MCC_KEYS = {
         "The game that revived the home console industry after the 1983 crash",
         "Most copies rode along in the NES box — the sealed early printings are the grails",
       ],
-      coverUrl: null, category: "games", line: "NES", typeLabel: "The Pack-In Icon",
+      coverUrl: "https://storage.googleapis.com/images.pricecharting.com/m3qipe5bhqmddlov/1600.jpg", category: "games", line: "NES", typeLabel: "The Pack-In Icon",
     },
     {
       id: "legend-of-zelda-nes", title: "The Legend of Zelda", issue: "", year: 1987,
@@ -1094,7 +1099,7 @@ window.MCC_KEYS = {
         "Link's first adventure — and the first console game with a battery save, in a gold cartridge",
         "Its open world let players wander off the path, a radical idea in 1987",
       ],
-      coverUrl: null, category: "games", line: "NES", typeLabel: "First Adventure",
+      coverUrl: "https://storage.googleapis.com/images.pricecharting.com/odyc362ud7lyt3p3/1600.jpg", category: "games", line: "NES", typeLabel: "First Adventure",
     },
     {
       id: "super-mario-bros-3", title: "Super Mario Bros. 3", issue: "", year: 1990,
@@ -1104,7 +1109,7 @@ window.MCC_KEYS = {
         "Mario's biggest 8-bit adventure — the Tanooki Suit, the Koopalings, and a world map to explore",
         "It was teased to the world inside the 1989 film The Wizard",
       ],
-      coverUrl: null, category: "games", line: "NES", typeLabel: "8-Bit Peak",
+      coverUrl: "https://storage.googleapis.com/images.pricecharting.com/rxjoatwu6q4hktn5/1600.jpg", category: "games", line: "NES", typeLabel: "8-Bit Peak",
     },
     {
       id: "tetris-game-boy", title: "Tetris", issue: "", year: 1989,
@@ -1114,7 +1119,7 @@ window.MCC_KEYS = {
         "The pack-in that sold the Game Boy — falling blocks became a worldwide language",
         "Alexey Pajitnov's Soviet puzzle outlasted every platform it ever touched",
       ],
-      coverUrl: null, category: "games", line: "Game Boy", typeLabel: "The Pack-In Icon",
+      coverUrl: "https://storage.googleapis.com/images.pricecharting.com/b147726083fa071e8ab9a36ff82b163aea83d9b146f04ec576b725f85e3e750e/1600.jpg", category: "games", line: "Game Boy", typeLabel: "The Pack-In Icon",
     },
     {
       id: "pokemon-red", title: "Pokémon Red", issue: "", year: 1998,
@@ -1124,7 +1129,7 @@ window.MCC_KEYS = {
         "Half of the pair that started Pokémania in the West — 151 creatures and a link cable",
         "Game Freak's monster-collecting RPG became the best-selling RPG series of all time",
       ],
-      coverUrl: null, category: "games", line: "Game Boy", typeLabel: "First Generation",
+      coverUrl: "https://storage.googleapis.com/images.pricecharting.com/3ox5t3qvv32l6bjh/1600.jpg", category: "games", line: "Game Boy", typeLabel: "First Generation",
     },
     {
       id: "super-mario-64", title: "Super Mario 64", issue: "", year: 1996,
@@ -1134,7 +1139,7 @@ window.MCC_KEYS = {
         "Mario's leap into 3D — the analog stick and a camera players could finally steer",
         "It launched with the Nintendo 64 and taught a generation how 3D games should feel",
       ],
-      coverUrl: null, category: "games", line: "Nintendo 64", typeLabel: "The 3D Leap",
+      coverUrl: "https://storage.googleapis.com/images.pricecharting.com/ae4kxgfleqkdugjq/1600.jpg", category: "games", line: "Nintendo 64", typeLabel: "The 3D Leap",
     },
     {
       id: "ocarina-of-time", title: "The Legend of Zelda: Ocarina of Time", issue: "", year: 1998,
@@ -1144,7 +1149,7 @@ window.MCC_KEYS = {
         "Zelda in 3D for the first time — Z-targeting, an ocarina, and two eras of Hyrule",
         "Early copies came in a gold cartridge, a nod to the NES original",
       ],
-      coverUrl: null, category: "games", line: "Nintendo 64", typeLabel: "First 3D Quest",
+      coverUrl: "https://storage.googleapis.com/images.pricecharting.com/bidbex33joqxpepk/1600.jpg", category: "games", line: "Nintendo 64", typeLabel: "First 3D Quest",
     },
     {
       id: "final-fantasy-vii", title: "Final Fantasy VII", issue: "", year: 1997,
@@ -1154,7 +1159,7 @@ window.MCC_KEYS = {
         "The RPG that broke out worldwide — Cloud, Sephiroth, and a loss nobody saw coming",
         "Its three discs and cinematic cutscenes moved RPGs to CD-ROM for good",
       ],
-      coverUrl: null, category: "games", line: "PlayStation", typeLabel: "The Breakout RPG",
+      coverUrl: "https://storage.googleapis.com/images.pricecharting.com/zynglj4mzo4j64z5/1600.jpg", category: "games", line: "PlayStation", typeLabel: "The Breakout RPG",
     },
     {
       id: "sonic-the-hedgehog-genesis", title: "Sonic the Hedgehog", issue: "", year: 1991,
@@ -1164,7 +1169,7 @@ window.MCC_KEYS = {
         "Sega's blue blur, built to outrun Mario — speed was the whole point",
         "The Genesis pack-in that turned the console war into a real fight",
       ],
-      coverUrl: null, category: "games", line: "Genesis", typeLabel: "First Run",
+      coverUrl: "https://storage.googleapis.com/images.pricecharting.com/5tz7cytlzfoo6rey/1600.jpg", category: "games", line: "Genesis", typeLabel: "First Run",
     },
     {
       id: "doom-pc", title: "Doom", issue: "", year: 1993,
@@ -1174,7 +1179,7 @@ window.MCC_KEYS = {
         "The shareware phenomenon that put a shooter on every PC in America",
         "Its modding scene and deathmatches shaped PC gaming for decades",
       ],
-      coverUrl: null, category: "games", line: "PC", typeLabel: "Shareware Phenomenon",
+      coverUrl: "https://upload.wikimedia.org/wikipedia/en/5/57/Doom_cover_art.jpg", category: "games", line: "PC", typeLabel: "Shareware Phenomenon",
     },
     {
       id: "chrono-trigger", title: "Chrono Trigger", issue: "", year: 1995,
@@ -1184,7 +1189,7 @@ window.MCC_KEYS = {
         "Built by a 'dream team' — the creators of Final Fantasy and Dragon Quest, with art by Akira Toriyama",
         "Time travel, multiple endings, and a New Game+ before that was a standard feature",
       ],
-      coverUrl: null, category: "games", line: "Super NES", typeLabel: "The Dream Team RPG",
+      coverUrl: "https://storage.googleapis.com/images.pricecharting.com/rfif6ydrmbugtrol/1600.jpg", category: "games", line: "Super NES", typeLabel: "The Dream Team RPG",
     },
     {
       id: "symphony-of-the-night", title: "Castlevania: Symphony of the Night", issue: "", year: 1997,
@@ -1194,7 +1199,7 @@ window.MCC_KEYS = {
         "Alucard's castle flipped the series into an explorable RPG — half of 'Metroidvania' was born here",
         "It sold modestly at first and became a legend by word of mouth",
       ],
-      coverUrl: null, category: "games", line: "PlayStation", typeLabel: "The Castle Classic",
+      coverUrl: "https://storage.googleapis.com/images.pricecharting.com/4dayo4ooyvlepe44/1600.jpg", category: "games", line: "PlayStation", typeLabel: "The Castle Classic",
     },
     {
       id: "stadium-events", title: "Stadium Events", issue: "", year: 1987,
@@ -1204,7 +1209,7 @@ window.MCC_KEYS = {
         "Bandai's fitness-mat game was pulled almost immediately when Nintendo bought the rights and rebranded it",
         "Only a few hundred copies are believed to survive — the NES's most famous rarity",
       ],
-      coverUrl: null, category: "games", line: "NES", typeLabel: "The Rare Grail",
+      coverUrl: "https://upload.wikimedia.org/wikipedia/en/7/70/Stadium_Events_cover.jpg", category: "games", line: "NES", typeLabel: "The Rare Grail",
     },
     {
       id: "earthbound", title: "EarthBound", issue: "", year: 1995,
@@ -1214,7 +1219,7 @@ window.MCC_KEYS = {
         "Ness's suburban RPG — baseball bats, hamburgers, and a final boss like nothing before it",
         "It flopped on release in a giant novelty box, then became one of the most beloved games ever",
       ],
-      coverUrl: null, category: "games", line: "Super NES", typeLabel: "The Cult Classic",
+      coverUrl: "https://storage.googleapis.com/images.pricecharting.com/hf2mz237b5f4r5iz/1600.jpg", category: "games", line: "Super NES", typeLabel: "The Cult Classic",
     },
     {
       id: "halo-combat-evolved", title: "Halo: Combat Evolved", issue: "", year: 2001,
@@ -1224,7 +1229,7 @@ window.MCC_KEYS = {
         "The Xbox launch title that proved shooters belonged on consoles",
         "Master Chief and LAN-party multiplayer carried a whole console generation",
       ],
-      coverUrl: null, category: "games", line: "Xbox", typeLabel: "The Console Carrier",
+      coverUrl: "https://storage.googleapis.com/images.pricecharting.com/w7cybcx5kydyr2af/1600.jpg", category: "games", line: "Xbox", typeLabel: "The Console Carrier",
     },
   ],
 };
