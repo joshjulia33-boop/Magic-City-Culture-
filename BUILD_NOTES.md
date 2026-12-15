@@ -4321,3 +4321,23 @@ At Joshua's direction, the site's public name changed from **Magic City Culture*
 - If Joshua approves the look, the promotion path is mechanical: fold
   `preview.css`'s rules into `styles.css`, point the backdrop swap at
   `index.html`, and retire the preview files.
+
+## New look promoted to LIVE — blended colors + convention backdrop (2026-12-15)
+
+- Joshua approved the preview ("lets implement the new look"), so the
+  blended palette and the convention-photo backdrop now dress the real
+  homepage. `web/index.html` links the override sheet after
+  `styles.css` and loads the backdrop file plus the same
+  backdrop-setting inline script the preview used (no PREVIEW banner).
+- The preview files were renamed for their permanent job:
+  `preview.css` → `web/theme.css` (header rewritten, the dead
+  `.preview-banner` rule dropped; every paint rule otherwise
+  identical) and `preview-backdrop.js` → `web/backdrop.js` (the photo
+  payload is byte-identical — md5-checked — and the global is now
+  `window.MCC_BACKDROP`). The old preview-named files stay in the repo
+  as the record of the preview; nothing references them anymore.
+- `styles.css`, `app.js`, `config.js` and every data file are
+  untouched — colors and backdrop only, market still closed, The
+  Founder / Pre-Show and all features unchanged.
+- `web/preview.html` is deleted: the preview served its purpose and
+  the look is now the site itself.

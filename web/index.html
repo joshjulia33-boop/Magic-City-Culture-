@@ -16,6 +16,10 @@
     <link rel="icon" href="data:," />
     <title>Magic City Fandom presents The Collector's Hub</title>
     <link rel="stylesheet" href="./styles.css" />
+    <!-- The new-look theme sheet (2026-12-15): repaints the noir skin
+         in the blended palette Joshua approved. Loaded after
+         styles.css; colors only, layout untouched. -->
+    <link rel="stylesheet" href="./theme.css" />
   </head>
   <body>
     <!-- THE PRE-SHOW (2026-12-12): The Founder's welcome video as the
@@ -54,7 +58,10 @@
         <div class="hero-bulbs" aria-hidden="true"></div>
       </div>
     </div>
-    <!-- Faded backdrop of the final logo artwork (set from logo.js by app.js). -->
+    <!-- Faded backdrop: app.js (initBranding) first sets the logo
+         artwork from logo.js; the inline script at the foot of this
+         page then swaps in the convention photo from backdrop.js
+         (the new-look backdrop, 2026-12-15). -->
     <div class="site-backdrop" id="site-backdrop" aria-hidden="true"></div>
     <header class="site">
       <div class="wrap">
@@ -189,5 +196,28 @@
     <script src="./library.js"></script>
     <script src="./qrcode.js"></script>
     <script src="./app.js"></script>
+    <!-- The new-look backdrop (2026-12-15): swap the page backdrop
+         from the logo artwork to the convention photo. app.js
+         (initBranding) sets the logo as the backdrop when it loads,
+         just before this runs; the observer re-applies the photo if
+         anything sets it again. -->
+    <script src="./backdrop.js"></script>
+    <script>
+      (function () {
+        var PHOTO = window.MCC_BACKDROP;
+        if (!PHOTO) return;
+        var el = document.getElementById("site-backdrop");
+        if (!el) return;
+        var ours = 'url("' + PHOTO + '")';
+        function apply() {
+          if (el.style.backgroundImage !== ours) el.style.backgroundImage = ours;
+        }
+        apply();
+        var mo = new MutationObserver(apply);
+        mo.observe(el, { attributes: true, attributeFilter: ["style"] });
+        setTimeout(function () { mo.disconnect(); }, 8000);
+        [300, 1000, 2500].forEach(function (ms) { setTimeout(apply, ms); });
+      })();
+    </script>
   </body>
 </html>
