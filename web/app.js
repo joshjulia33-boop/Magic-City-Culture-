@@ -48,6 +48,25 @@ const COVER_TYPES = ["Standard", "Metal", "Leather", "Foil", "Holographic", "Chr
 function coverTypesOf(c) {
   return String(c?.cover_type || "").split(",").map((t) => t.trim()).filter(Boolean);
 }
+// Collection wings (Phase 0 + 1 of the fandom expansion Joshua
+// approved Dec 15, 2026): every item carries a category — "comic",
+// the flagship and the default for everything shelved before the
+// wings, or "manga". The columns ride supabase/add-wings.sql:
+// category, format (the manga format) and edition (edition /
+// language). A manga's volume rides the existing issue column
+// ("Vol. 3") exactly the way a comic's issue number does, so tiles,
+// search and key matching treat both alike. Rows read before that
+// SQL ran simply have no category key and read as comics.
+function categoryOf(c) { return c && c.category === "manga" ? "manga" : "comic"; }
+const MANGA_FORMATS = ["Tankōbon", "Omnibus", "Box Set", "Hardcover", "Single Issue"];
+const MANGA_PUBLISHERS = ["Viz Media", "Kodansha Comics", "Yen Press", "Seven Seas", "Dark Horse Manga", "Vertical", "Denpa", "Square Enix Manga", "Other"];
+// The small format • edition line under a manga's title on its
+// cards. Comics never show it (their format/edition stay empty).
+function wingMetaLineHtml(c) {
+  if (categoryOf(c) !== "manga") return "";
+  const bits = [c.format, c.edition].map((s) => String(s || "").trim()).filter(Boolean);
+  return bits.length ? `<p class="wing-meta">${esc(bits.join(" • "))}</p>` : "";
+}
 // Payment methods a seller accepts on a listing, picked in the form and
 // stored in comics.payment_methods as one comma-joined string ("Cash,
 // Zelle") — the same shape as cover_type. Public by design, like the
@@ -237,9 +256,11 @@ let upcPaused = false;           // hot up & coming: pause auto-cycle on hover/t
 let view = { kind: "gallery" };  // gallery | market | trade | profile | shelf | radar | shop | vault | admin (founder only) | messages (signed-in) | privacy | terms | guidelines | contact
 let gallerySearch = "";
 let galleryFilter = "all";       // all | covers | signed | graded | for_sale
+let galleryWing = "all";         // all | comic | manga (Exhibit Hall wing tabs)
 let galleryGroup = false;
 let shelfSearch = "";
 let shelfFilter = "all";         // all | covers | signed | graded | for_sale
+let shelfWing = "all";           // all | comic | manga (My Shelf wing tabs)
 let vaultSearch = "";            // key vault: search text (title / character)
 let vaultFilter = "all";         // key vault: all | first | origin | cover | solo | event | golden | silver | bronze | modern
 let vaultKeyId = null;           // key vault: key whose detail modal is open
@@ -369,6 +390,9 @@ function badgesHtml(c) {
   // The member's one grail (add-grail.sql). is_grail is simply absent
   // until that SQL runs, so the badge stays off every card before then.
   if (c.is_grail) h += `<span class="badge grail">🏆 GRAIL</span>`;
+  // A manga wears its wing on every card — comics are the floor's
+  // default and need no tag.
+  if (categoryOf(c) === "manga") h += `<span class="badge manga">MANGA</span>`;
   // A book that matches a Key Vault entry (same normalised title +
   // issue) wears the KEY badge on every card — gallery, shelves,
   // market picks. Being a key issue is a public fact about the book;
@@ -469,6 +493,7 @@ function galleryCardHtml(c) {
     <button type="button" class="cover-btn" data-action="open-detail" data-id="${c.id}" aria-label="View ${esc(c.title)} ${esc(c.issue)} from ${esc(shownOwnerName(c))}'s shelf">${coverHtml(c)}</button>
     <div class="card-body">
       <p class="title">${esc(c.title)} ${esc(c.issue)}</p>
+      ${wingMetaLineHtml(c)}
       <button type="button" class="owner-link" data-action="goto-profile" data-id="${c.collector_id}">${esc(shownOwnerName(c))}</button>
       ${c.current_value_cents != null ? `<p class="worth">Worth ${esc(money(c.current_value_cents))}</p>` : ""}
       ${MARKET_OPEN && c.status === "for_sale" && c.asking_price_cents != null ? `<p class="forsale">FOR SALE — ${esc(money(c.asking_price_cents))}</p>` : ""}
@@ -859,6 +884,7 @@ function renderHeader() {
 function filteredGallery() {
   const q = gallerySearch.trim().toLowerCase();
   return gallery.filter((c) => {
+    if (galleryWing !== "all" && categoryOf(c) !== galleryWing) return false;
     if (galleryFilter === "covers" && !c.cover_url) return false;
     if (galleryFilter === "signed" && !c.is_signed) return false;
     if (galleryFilter === "remarqued" && !c.has_remark) return false;
@@ -869,6 +895,8 @@ function filteredGallery() {
       (c.title || "").toLowerCase().includes(q) ||
       (c.variant || "").toLowerCase().includes(q) ||
       (c.publisher || "").toLowerCase().includes(q) ||
+      (c.format || "").toLowerCase().includes(q) ||
+      (c.edition || "").toLowerCase().includes(q) ||
       (c.collector_name || "").toLowerCase().includes(q) ||
       (shownOwnerName(c) || "").toLowerCase().includes(q) ||
       (c.collector_handle || "").toLowerCase().includes(q)
@@ -1529,6 +1557,7 @@ function floorMapHtml() {
     ["shop", "DEALERS ROOM", "Shop shirts and hats."],
     ["badge", "MY BADGE", "Your profile and collection shelf."],
     ["vault", "THE KEY VAULT", "First appearances and landmark issues."],
+    ["manga", "THE MANGA WING", "Manga shelves and landmark volumes."],
   ];
   return `<section class="floor-map" id="floor-map" aria-label="Convention floor map">
     <div class="fm-host">
@@ -1611,6 +1640,15 @@ function scrollToSel(sel) {
   return true;
 }
 function floorNav(target) {
+  if (target === "manga") {
+    // The Manga Wing's door opens the Exhibit Hall filtered to
+    // manga — the wing lives inside the hall, under the same roof.
+    galleryWing = "manga";
+    if (view.kind !== "gallery") setView({ kind: "gallery" });
+    else render();
+    scrollToSel("#sec-fresh");
+    return;
+  }
   if (target === "vault") { setView({ kind: "vault" }); return; }
   if (target === "radar") { setView({ kind: "radar" }); return; }
   if (target === "shop") { setView({ kind: "shop" }); return; }
@@ -1640,11 +1678,20 @@ function viewGalleryHtml() {
     ["graded", "Graded"],
     ...(MARKET_OPEN ? [["for_sale", "For sale"]] : []),
   ];
+  const wingCounts = { comic: 0, manga: 0 };
+  for (const c of gallery) wingCounts[categoryOf(c)]++;
+  const wingTabs = [
+    ["all", `🌐 All wings (${gallery.length})`],
+    ["comic", `📚 Comics (${wingCounts.comic})`],
+    ["manga", `🌸 Manga (${wingCounts.manga})`],
+  ];
   let gridHtml;
   if (!filtered.length) {
     gridHtml = `<p class="empty">${gallery.length === 0
       ? "No books on the shelves yet — join and be the first to add one."
-      : "No books match that search. Try a different title or clear the filters."}</p>`;
+      : galleryWing === "manga"
+        ? "No manga matches that yet — try another series, or clear the filters. No manga on the shelves at all? Shelve the first volume from your badge."
+        : "No books match that search. Try a different title or clear the filters."}</p>`;
   } else if (galleryGroup) {
     const byCollector = new Map();
     for (const c of filtered) {
@@ -1696,6 +1743,9 @@ function viewGalleryHtml() {
       <label class="sr-only" for="gallery-search" style="position:absolute;left:-9999px">Search the gallery</label>
       <input id="gallery-search" class="input grow" type="search" placeholder="Search titles, variants, collectors…" value="${esc(gallerySearch)}" />
       <label class="check"><input type="checkbox" id="gallery-group" ${galleryGroup ? "checked" : ""} /> Group by collector</label>
+    </div>
+    <div class="wing-tabs" role="group" aria-label="Browse by wing">
+      ${wingTabs.map(([k, label]) => `<button type="button" class="chip wing-chip" data-action="gallery-wing" data-wing="${k}" aria-pressed="${galleryWing === k}">${esc(label)}</button>`).join("")}
     </div>
     <div class="filter-row" role="group" aria-label="Filter the gallery">
       ${chips.map(([k, label]) => `<button type="button" class="chip" data-action="gallery-filter" data-filter="${k}" aria-pressed="${galleryFilter === k}">${esc(label)}</button>`).join("")}
@@ -2755,6 +2805,18 @@ function viewProfileHtml(collectorId) {
   const books = gallery.filter((c) => c.collector_id === collectorId);
   const signed = books.filter((c) => c.is_signed).length;
   const remarqued = books.filter((c) => c.has_remark).length;
+  // The shelf groups by wing once the collector shelves any manga:
+  // the Comics Hall first (the flagship), then the Manga Wing. A
+  // comics-only shelf renders exactly as it always has.
+  const comicBooks = books.filter((c) => categoryOf(c) === "comic");
+  const mangaBooks = books.filter((c) => categoryOf(c) === "manga");
+  const shelfGrid = (list) => `<div class="grid">${list.map(galleryCardHtml).join("")}</div>`;
+  const booksHtml = !books.length
+    ? `<p class="empty">No books on this shelf yet.</p>`
+    : !mangaBooks.length
+      ? shelfGrid(books)
+      : `${comicBooks.length ? `<h3 class="sub-title">📚 COMICS (${comicBooks.length})</h3>${shelfGrid(comicBooks)}` : ""}
+         <h3 class="sub-title">🌸 MANGA (${mangaBooks.length})</h3>${shelfGrid(mangaBooks)}`;
   const exposedTotal = p.show_values_publicly
     ? books.reduce((sum, c) => sum + (c.current_value_cents || 0), 0)
     : null;
@@ -2771,7 +2833,7 @@ function viewProfileHtml(collectorId) {
       ${p.is_founder ? `<img class="founder-shelf-img" src="${window.MCC_FOUNDER_PORTRAIT || ""}" alt="The Founder" loading="lazy" />` : ""}
     </div>
     <div class="stat-chips" style="justify-content:flex-start">
-      <span>${books.length} books</span><span>${signed} signed</span><span>${remarqued} remarqued</span>
+      <span>${books.length} books</span>${mangaBooks.length ? `<span>${mangaBooks.length} manga</span>` : ""}<span>${signed} signed</span><span>${remarqued} remarqued</span>
       ${followsReady ? `<span>${followCountLabel(followerCountFor(collectorId), "follower")}</span><span>${followingCountFor(collectorId)} following</span>` : ""}
       ${myProfile && p.id === myProfile.id && friendsReady ? `<span>${myFriendCount()} friends</span>` : ""}
       ${exposedTotal !== null ? `<span>Shelf value ${esc(money(exposedTotal))} — shared by choice</span>` : `<span>Values private</span>`}
@@ -2783,7 +2845,7 @@ function viewProfileHtml(collectorId) {
     ${user && myProfile && p.id !== myProfile.id && adminReady ? `<div class="row-actions"><button type="button" class="btn btn-ghost btn-sm" data-action="report-member" data-id="${p.id}">REPORT THIS MEMBER</button></div>` : ""}
     ${heatCarouselHtml()}
     ${upcomingCarouselHtml()}
-    ${books.length ? `<div class="grid">${books.map(galleryCardHtml).join("")}</div>` : `<p class="empty">No books on this shelf yet.</p>`}
+    ${booksHtml}
   </section>`;
 }
 
@@ -2791,6 +2853,7 @@ function viewProfileHtml(collectorId) {
 function filteredShelf() {
   const q = shelfSearch.trim().toLowerCase();
   return myComics.filter((c) => {
+    if (shelfWing !== "all" && categoryOf(c) !== shelfWing) return false;
     if (shelfFilter === "covers" && !c.cover_url) return false;
     if (shelfFilter === "signed" && !c.is_signed) return false;
     if (shelfFilter === "remarqued" && !c.has_remark) return false;
@@ -2800,7 +2863,9 @@ function filteredShelf() {
     return (
       (c.title || "").toLowerCase().includes(q) ||
       (c.variant || "").toLowerCase().includes(q) ||
-      (c.publisher || "").toLowerCase().includes(q)
+      (c.publisher || "").toLowerCase().includes(q) ||
+      (c.format || "").toLowerCase().includes(q) ||
+      (c.edition || "").toLowerCase().includes(q)
     );
   });
 }
@@ -3109,6 +3174,10 @@ function myStatsPanelHtml() {
   const bySigners = countBy(owned, (c) => (c.signed_by || "").trim()).slice(0, 5);
   const STATUS_LABELS = { owned: "On my shelf", for_sale: "For sale", wishlist: "Wishlist", sold: "Sold" };
   const byStatus = countBy(myComics, (c) => STATUS_LABELS[c.status] || c.status);
+  // By wing — only once the shelf actually spans both wings.
+  const byWing = owned.some((c) => categoryOf(c) === "manga")
+    ? countBy(owned, (c) => (categoryOf(c) === "manga" ? "🌸 Manga" : "📚 Comics"))
+    : [];
   return `<div class="values-panel stats-panel">
     <p class="vp-tag">📊 MY STATS — PRIVATE, JUST FOR YOU</p>
     <div class="values-grid">
@@ -3126,6 +3195,7 @@ function myStatsPanelHtml() {
       <div><p class="num">${owned.filter((c) => c.has_coa).length}</p><p class="cap">With COA</p></div>
       <div><p class="num">${myComics.length - owned.length}</p><p class="cap">On your want list</p></div>
     </div>
+    ${statGroupHtml("BY WING", byWing)}
     ${statGroupHtml("BY PUBLISHER", byPublisher)}
     ${statGroupHtml("BY COVER TYPE", byCoverType)}
     ${statGroupHtml("TOP SIGNERS", bySigners, "blue")}
@@ -3720,6 +3790,32 @@ function viewShelfHtml() {
     const v = myValues.get(c.id);
     if (v) { totalPaid += v.purchase_price_cents || 0; totalValue += v.current_value_cents || 0; }
   }
+  // Per-wing private totals, in the same panel and the same style
+  // as the combined numbers — shown only when the shelf actually
+  // spans both wings, and only ever here, on the owner's own shelf.
+  const wingTotals = ["comic", "manga"].map((w) => {
+    const items = myComics.filter((c) => categoryOf(c) === w);
+    let paid = 0, value = 0;
+    for (const c of items) {
+      const v = myValues.get(c.id);
+      if (v) { paid += v.purchase_price_cents || 0; value += v.current_value_cents || 0; }
+    }
+    return { w, n: items.length, paid, value };
+  }).filter((t) => t.n > 0);
+  const wingTotalsHtml = wingTotals.length > 1 ? wingTotals.map((t) => `
+      <p class="stat-group-title" style="margin-top:.85rem">${t.w === "manga" ? "🌸 THE MANGA WING" : "📚 THE COMICS HALL"}</p>
+      <div class="values-grid">
+        <div><p class="num">${t.n}</p><p class="cap">${t.w === "manga" ? "Volumes" : "Books"}</p></div>
+        <div><p class="num">${esc(money(t.paid))}</p><p class="cap">Total paid</p></div>
+        <div><p class="num blue">${esc(money(t.value))}</p><p class="cap">Current value</p></div>
+      </div>`).join("") : "";
+  const myWingCounts = { comic: 0, manga: 0 };
+  for (const c of myComics) myWingCounts[categoryOf(c)]++;
+  const shelfWingTabs = [
+    ["all", `🌐 All wings (${myComics.length})`],
+    ["comic", `📚 Comics (${myWingCounts.comic})`],
+    ["manga", `🌸 Manga (${myWingCounts.manga})`],
+  ];
   const shelfBooks = filteredShelf();
   const withCovers = myComics.filter((c) => c.cover_url).length;
   const signedCount = myComics.filter((c) => c.is_signed).length;
@@ -3731,19 +3827,38 @@ function viewShelfHtml() {
     ["graded", "Graded"],
     ...(MARKET_OPEN ? [["for_sale", "For sale"]] : []),
   ];
-  const cards = shelfBooks.map((c) => {
+  const shelfCard = (c) => {
     const v = myValues.get(c.id);
     return `<article class="card">
       <button type="button" class="cover-btn" data-action="edit-book" data-id="${c.id}" aria-label="Open ${esc(c.title)} ${esc(c.issue)} on your shelf">${coverHtml(c)}</button>
       <div class="card-body">
         <p class="title">${esc(c.title)} ${esc(c.issue)}</p>
+        ${wingMetaLineHtml(c)}
         ${v && v.current_value_cents != null ? `<p class="worth">${esc(money(v.current_value_cents))}</p>` : ""}
         ${likeButtonHtml(c)}
         ${MARKET_OPEN && c.status === "for_sale" && c.asking_price_cents != null ? `<p class="forsale">LISTED — ${esc(money(c.asking_price_cents))}</p>` : ""}
         ${c.status === "sold" ? `<p class="sold-tag">SOLD</p>` : ""}
       </div>
     </article>`;
-  }).join("");
+  };
+  // On the All-wings tab a two-wing shelf reads as two rooms — the
+  // Comics Hall, then the Manga Wing — each under its own heading.
+  // A single-wing tab (or a comics-only shelf) is one plain grid,
+  // exactly as before.
+  const shelfSection = (heading, list) => list.length
+    ? `${heading ? `<h3 class="sub-title">${heading}</h3>` : ""}<div class="grid">${list.map(shelfCard).join("")}</div>`
+    : "";
+  let shelfGridHtml;
+  if (!shelfBooks.length) {
+    shelfGridHtml = `<p class="empty">No books match that search. Try a different title or clear the filters.</p>`;
+  } else if (shelfWing === "all" && myWingCounts.manga > 0) {
+    const comicList = shelfBooks.filter((c) => categoryOf(c) === "comic");
+    const mangaList = shelfBooks.filter((c) => categoryOf(c) === "manga");
+    shelfGridHtml = shelfSection(`📚 THE COMICS HALL (${comicList.length})`, comicList)
+      + shelfSection(`🌸 THE MANGA WING (${mangaList.length})`, mangaList);
+  } else {
+    shelfGridHtml = shelfSection("", shelfBooks);
+  }
   return `<section class="block">
     <div class="shelf-head">
       ${avatarHtml(p, "lg")}
@@ -3763,6 +3878,7 @@ function viewShelfHtml() {
         <div><p class="num">${esc(money(totalPaid))}</p><p class="cap">Total paid</p></div>
         <div><p class="num blue">${esc(money(totalValue))}</p><p class="cap">Current value</p></div>
       </div>
+      ${wingTotalsHtml}
       <p class="vp-note">${p.show_values_publicly
         ? "You've chosen to show each book's current value — and this shelf total — in the gallery and on your public profile. What you paid still never leaves this shelf."
         : "Your prices and values never appear in the gallery or on your public profile. Only you see them, here."}</p>
@@ -3783,10 +3899,13 @@ function viewShelfHtml() {
       <label class="sr-only" for="shelf-search" style="position:absolute;left:-9999px">Search your shelf</label>
       <input id="shelf-search" class="input grow" type="search" placeholder="Search your titles, variants, publishers…" value="${esc(shelfSearch)}" />
     </div>
+    <div class="wing-tabs" role="group" aria-label="Your shelf by wing">
+      ${shelfWingTabs.map(([k, label]) => `<button type="button" class="chip wing-chip" data-action="shelf-wing" data-wing="${k}" aria-pressed="${shelfWing === k}">${esc(label)}</button>`).join("")}
+    </div>
     <div class="filter-row" role="group" aria-label="Filter your shelf">
       ${shelfChips.map(([k, label]) => `<button type="button" class="chip" data-action="shelf-filter" data-filter="${k}" aria-pressed="${shelfFilter === k}">${esc(label)}</button>`).join("")}
     </div>
-    ${shelfBooks.length ? `<div class="grid">${cards}</div>` : `<p class="empty">No books match that search. Try a different title or clear the filters.</p>`}` : `
+    ${shelfGridHtml}` : `
     <div class="first-book">
       <p class="fb-big">Your shelf is empty, collector.</p>
       <p class="fb-line">Every legend starts with one book.</p>
@@ -4662,7 +4781,10 @@ function renderDetailModal(c) {
       <div>${detailGalleryHtml(c)}</div>
       <div class="detail-meta">
         ${keyNotesSectionHtml(c)}
+        ${categoryOf(c) === "manga" ? `<p><span class="k">Wing</span>🌸 Manga</p>` : ""}
         ${c.publisher ? `<p><span class="k">Publisher</span>${esc(c.publisher)}</p>` : ""}
+        ${c.format ? `<p><span class="k">Format</span>${esc(c.format)}</p>` : ""}
+        ${c.edition ? `<p><span class="k">Edition</span>${esc(c.edition)}</p>` : ""}
         ${c.variant ? `<p><span class="k">Variant</span>${esc(c.variant)}</p>` : ""}
         ${c.grade ? `<p><span class="k">Grade</span>${esc(c.grade)}</p>` : ""}
         <p><span class="k">Signed</span>${c.is_signed ? "Yes" : "No"}</p>
@@ -5033,9 +5155,20 @@ async function onProfileSubmit(e) {
 }
 
 /* ---------------- comic add / edit ---------------- */
-function comicFormHtml(c, prefill = null) {
+function comicFormHtml(c, prefill = null, category = null) {
   const v = c ? myValues.get(c.id) : null;
   const status = c?.status || "owned";
+  // The wing shapes the form: an edit keeps the item's stored wing
+  // (fixed on edit — switching would orphan the comic-only fields),
+  // an add follows the wing picked in the "What are you adding?"
+  // chooser. Everything below that is not wing-specific — photos,
+  // graded, signed, status, the private numbers — is shared.
+  const cat = c ? categoryOf(c) : (category === "manga" ? "manga" : "comic");
+  const isManga = cat === "manga";
+  // A manga format already saved that isn't in the stock list
+  // stays on the list, so nothing a member picked ever vanishes.
+  const formatSel = c?.format || "";
+  const formatList = [...MANGA_FORMATS, ...(formatSel && !MANGA_FORMATS.includes(formatSel) ? [formatSel] : [])];
   // Graded is derived from the grade itself — there is no separate
   // flag to store. Any grade carrying a number (a plain "9.6" from
   // this form, or a legacy "CGC 9.6" / "CBCS 9.8") opens with the
@@ -5049,9 +5182,12 @@ function comicFormHtml(c, prefill = null) {
   const coverTypeList = [...COVER_TYPES, ...coverTypeSel.filter((t) => !COVER_TYPES.includes(t))];
   return `
     ${prefill ? `<p class="scan-status" style="margin:0 0 .75rem">Pre-filled from Book Search — check it over, then save.</p>` : ""}
+    ${isManga ? `<p class="form-note" style="margin:0 0 .75rem">🌸 ${c ? "This volume lives in <strong>the Manga Wing</strong> — its wing stays fixed on edit." : "Adding to <strong>the Manga Wing</strong>."}</p>` : ""}
     <section class="find-book" aria-labelledby="cf-find-book">
-      <span class="label" id="cf-find-book">Find your book</span>
-      <p class="form-note" style="margin-bottom:.6rem">Take a photo of the cover — or of the slab label — and the site searches the web for that cover, identifies the book, and fills in what it finds. The match is made from the artwork itself, so even a cover with no title on it (a virgin cover) can be found. Nothing is saved until you check it over and save.${c?.cover_url ? " A cover photo is already set — a new photo replaces it." : ""} The photo becomes the book's cover when you save.</p>
+      <span class="label" id="cf-find-book">${isManga ? "Cover photo" : "Find your book"}</span>
+      ${isManga
+        ? `<p class="form-note" style="margin-bottom:.6rem">Take or pick a photo of the volume — it becomes the cover on your shelf.${c?.cover_url ? " A cover photo is already set — a new photo replaces it." : ""} The cover-finder is trained on comic covers, so manga volumes are shelved by hand — it only takes a moment.</p>`
+        : `<p class="form-note" style="margin-bottom:.6rem">Take a photo of the cover — or of the slab label — and the site searches the web for that cover, identifies the book, and fills in what it finds. The match is made from the artwork itself, so even a cover with no title on it (a virgin cover) can be found. Nothing is saved until you check it over and save.${c?.cover_url ? " A cover photo is already set — a new photo replaces it." : ""} The photo becomes the book's cover when you save.</p>`}
       <div class="photo-actions">
         <label class="btn btn-pink photo-btn" for="cf-photo-camera">\U0001F4F7 Take a photo</label>
         <label class="btn btn-blue photo-btn" for="cf-photo-pick">Pick a photo</label>
@@ -5059,11 +5195,11 @@ function comicFormHtml(c, prefill = null) {
       <input class="photo-input" id="cf-photo-camera" type="file" accept="image/*" capture="environment" />
       <input class="photo-input" id="cf-photo-pick" type="file" accept="image/*" />
       ${c?.cover_url ? `<img id="cf-photo-preview" class="photo-preview" alt="Cover photo for this book" src="${esc(c.cover_url)}" />` : `<img id="cf-photo-preview" class="photo-preview" alt="Cover photo for this book" hidden />`}
-      <p class="scan-status" id="cf-scan-status" role="status" hidden></p>
-      <div id="cf-match-alts" class="filter-row" style="margin-top:.5rem" hidden></div>
+      ${isManga ? "" : `<p class="scan-status" id="cf-scan-status" role="status" hidden></p>
+      <div id="cf-match-alts" class="filter-row" style="margin-top:.5rem" hidden></div>`}
     </section>
     <section class="extra-photos" aria-labelledby="cf-extra-photos">
-      <span class="label" id="cf-extra-photos">More photos of this book</span>
+      <span class="label" id="cf-extra-photos">More photos of this ${isManga ? "volume" : "book"}</span>
       <p class="form-note" style="margin-bottom:.6rem">Add the back cover, corner or page close-ups, or a photo of the certificate — buyers judge condition from these. Up to ${MAX_BOOK_PHOTOS} photos in total: the cover above plus up to ${MAX_EXTRA_PHOTOS} more here.</p>
       <p class="photo-count" id="cf-photo-count" role="status"></p>
       <div class="extra-photo-list" id="cf-extra-list"></div>
@@ -5074,14 +5210,20 @@ function comicFormHtml(c, prefill = null) {
       <input class="photo-input" id="cf-extra-camera" type="file" accept="image/*" capture="environment" />
       <input class="photo-input" id="cf-extra-pick" type="file" accept="image/*" multiple />
     </section>
-    <div class="field"><label class="label" for="cf-title">Title *</label>
+    <div class="field"><label class="label" for="cf-title">${isManga ? "Series *" : "Title *"}</label>
       <input class="input" id="cf-title" required maxlength="160" value="${esc(c?.title || prefill?.title || "")}" /></div>
-    <div class="field"><label class="label" for="cf-issue">Issue</label>
-      <input class="input" id="cf-issue" maxlength="30" value="${esc(c?.issue || prefill?.issue || "")}" placeholder="#1" /></div>
+    <div class="field"><label class="label" for="cf-issue">${isManga ? "Volume" : "Issue"}</label>
+      <input class="input" id="cf-issue" maxlength="30" value="${esc(c?.issue || prefill?.issue || "")}" placeholder="${isManga ? "Vol. 3" : "#1"}" /></div>
+    ${isManga ? `<div class="field"><label class="label" for="cf-format">Format</label>
+      <select class="input" id="cf-format"><option value="" ${!formatSel ? "selected" : ""}>—</option>${formatList.map((f) => `<option value="${esc(f)}" ${f === formatSel ? "selected" : ""}>${esc(f)}</option>`).join("")}</select></div>
+    <div class="field"><label class="label" for="cf-edition">Edition / language</label>
+      <input class="input" id="cf-edition" maxlength="120" list="cf-edition-list" placeholder="English" value="${esc(c?.edition || "")}" />
+      <datalist id="cf-edition-list"><option value="English"></option><option value="Japanese"></option><option value="1st Edition"></option><option value="Deluxe Edition"></option></datalist></div>` : ""}
     <div class="field"><label class="label" for="cf-publisher">Publisher</label>
-      <select class="input" id="cf-publisher">${PUBLISHERS.map((pub) => `<option ${pub === (c?.publisher || prefill?.publisher || "Marvel") ? "selected" : ""}>${esc(pub)}</option>`).join("")}</select></div>
-    <div class="field"><label class="label" for="cf-variant">Variant / edition</label>
-      <input class="input" id="cf-variant" maxlength="200" value="${esc(c?.variant || prefill?.variant || "")}" /></div>
+      ${isManga ? `<input class="input" id="cf-publisher" maxlength="120" list="cf-manga-publishers" placeholder="Viz Media" value="${esc(c?.publisher || "")}" />
+      <datalist id="cf-manga-publishers">${MANGA_PUBLISHERS.map((p) => `<option value="${esc(p)}"></option>`).join("")}</datalist>` : `<select class="input" id="cf-publisher">${PUBLISHERS.map((pub) => `<option ${pub === (c?.publisher || prefill?.publisher || "Marvel") ? "selected" : ""}>${esc(pub)}</option>`).join("")}</select>`}</div>
+    ${isManga ? "" : `<div class="field"><label class="label" for="cf-variant">Variant / edition</label>
+      <input class="input" id="cf-variant" maxlength="200" value="${esc(c?.variant || prefill?.variant || "")}" /></div>`}
     <div class="field"><label class="check"><input type="checkbox" id="cf-graded" ${gradeNum ? "checked" : ""} /> Graded</label>
       <div id="cf-grade-wrap" ${gradeNum ? "" : 'style="display:none"'} style="margin-top:.45rem"><label class="label" for="cf-grade">Grade (1.0 to 10.0)</label>
         <input class="input" id="cf-grade" type="number" min="1" max="10" step="0.1" inputmode="decimal" placeholder="9.8" list="cf-grade-steps" value="${esc(gradeNum)}" ${gradeNum ? "" : "disabled"} /></div>
@@ -5091,8 +5233,8 @@ function comicFormHtml(c, prefill = null) {
       <input class="input" id="cf-signedby" maxlength="120" value="${esc(c?.signed_by || "")}" placeholder="Who signed it — e.g. Rob Liefeld" autocomplete="off" />
       <div class="signer-suggest" id="cf-signedby-suggest" hidden></div></div>
     <div class="field"><label class="check"><input type="checkbox" id="cf-coa" ${c?.has_coa ? "checked" : ""} /> COA — comes with a Certificate of Authenticity</label></div>
-    <div class="field"><span class="label">Cover type — tap all that fit</span>
-      <div class="filter-row" id="cf-cover-types" style="margin-top:.35rem">${coverTypeList.map((t) => `<button type="button" class="chip" data-cover-type="${esc(t)}" aria-pressed="${coverTypeSel.includes(t) ? "true" : "false"}">${esc(t)}</button>`).join("")}</div></div>
+    ${isManga ? "" : `<div class="field"><span class="label">Cover type — tap all that fit</span>
+      <div class="filter-row" id="cf-cover-types" style="margin-top:.35rem">${coverTypeList.map((t) => `<button type="button" class="chip" data-cover-type="${esc(t)}" aria-pressed="${coverTypeSel.includes(t) ? "true" : "false"}">${esc(t)}</button>`).join("")}</div></div>`}
     ${MARKET_OPEN ? `<section class="sell-trade" aria-labelledby="cf-sell-trade">
       <span class="label" id="cf-sell-trade">Sell or trade — the Market</span>
       <div class="field" style="margin-top:.45rem"><label class="check"><input type="checkbox" id="cf-listed" ${status === "for_sale" ? "checked" : ""} /> List this book in the Market</label></div>
@@ -5122,16 +5264,38 @@ function comicFormHtml(c, prefill = null) {
     <div class="field"><label class="label" for="cf-notes">Notes</label>
       <textarea class="input" id="cf-notes" rows="2" maxlength="500">${esc(v?.notes || prefill?.notes || "")}</textarea></div>`;
 }
-function openComicForm(comicId = null, prefill = null) {
+// Adding starts category-first (Phase 0 of the fandom expansion):
+// "What are you adding?" — one bordered box per wing, Joshua's
+// standing form rule — and the pick decides which form opens. The
+// comic path from here is the exact form the site has always had.
+function openAddChooser() {
+  openModal(`
+    ${modalHead("ADD TO YOUR SHELF")}
+    <p class="form-note" style="margin:0 0 .85rem">What are you adding?</p>
+    <div class="wing-choices">
+      <button type="button" class="wing-choice" data-action="add-category" data-category="comic">
+        <span class="wing-choice-emoji" aria-hidden="true">📚</span>
+        <span class="wing-choice-name">Comic Book</span>
+        <span class="wing-choice-sub">The Comics Hall — issues, variants, slabs.</span>
+      </button>
+      <button type="button" class="wing-choice" data-action="add-category" data-category="manga">
+        <span class="wing-choice-emoji" aria-hidden="true">🌸</span>
+        <span class="wing-choice-name">Manga</span>
+        <span class="wing-choice-sub">The Manga Wing — series and volumes.</span>
+      </button>
+    </div>`, true);
+}
+function openComicForm(comicId = null, prefill = null, category = null) {
   const c = comicId ? myComics.find((x) => x.id === comicId) : null;
   if (comicId && !c) return;
+  const formCat = c ? categoryOf(c) : (category === "manga" ? "manga" : "comic");
   openModal(`
-    ${modalHead(c ? "EDIT BOOK" : "ADD A BOOK")}
-    <form id="comic-form" data-comic-id="${c?.id || ""}" novalidate>
-      ${comicFormHtml(c, prefill)}
+    ${modalHead(c ? (formCat === "manga" ? "EDIT VOLUME" : "EDIT BOOK") : (formCat === "manga" ? "ADD A MANGA" : "ADD A BOOK"))}
+    <form id="comic-form" data-comic-id="${c?.id || ""}" data-category="${formCat}" novalidate>
+      ${comicFormHtml(c, prefill, category)}
       <p class="form-error" id="cf-error"></p>
       <div class="row-actions">
-        <button type="submit" class="btn btn-pink">${c ? "SAVE BOOK" : "ADD TO MY SHELF"}</button>
+        <button type="submit" class="btn btn-pink">${c ? (formCat === "manga" ? "SAVE VOLUME" : "SAVE BOOK") : "ADD TO MY SHELF"}</button>
         ${c ? `<button type="button" class="btn btn-danger" data-action="delete-book" data-id="${c.id}">REMOVE FROM SHELF</button>` : ""}
       </div>
     </form>`, true);
@@ -5148,7 +5312,9 @@ function openComicForm(comicId = null, prefill = null) {
     const input = $(inputId);
     if (input) input.addEventListener("change", () => {
       const f = input.files?.[0];
-      if (f) onCoverPhotoChosen(f);
+      // A manga photo just becomes the cover — the identifier is
+      // trained on comic covers, so it never runs for the wing.
+      if (f) (formCat === "manga" ? onMangaCoverPhotoChosen : onCoverPhotoChosen)(f);
     });
   }
   for (const inputId of ["#cf-extra-camera", "#cf-extra-pick"]) {
@@ -5243,7 +5409,7 @@ async function uploadCover(file, comicId) {
 // open_to_trades via supabase/add-market-trades.sql).
 // Until that SQL runs, PostgREST answers PGRST204 and names the column in
 // the message — the save then drops just that field and goes through.
-const OPTIONAL_COMIC_COLUMNS = ["extra_photos", "has_coa", "cover_type", "signed_by", "has_remark", "payment_methods", "payment_other", "open_to_trades"];
+const OPTIONAL_COMIC_COLUMNS = ["extra_photos", "has_coa", "cover_type", "signed_by", "has_remark", "payment_methods", "payment_other", "open_to_trades", "category", "format", "edition"];
 function missingColumnOf(error, payload) {
   if (!error) return null;
   const msg = error.message || "";
@@ -5270,6 +5436,10 @@ async function onComicSubmit(e) {
     // the form at all, so a save keeps the book's stored market details
     // exactly as they were — closing the Market never rewrites data.
     const prior = comicId ? myComics.find((x) => x.id === comicId) : null;
+    // The wing: an edit keeps the item's stored wing; an add takes
+    // the wing the chooser stamped on the form.
+    const cat = prior ? categoryOf(prior) : (form.dataset.category === "manga" ? "manga" : "comic");
+    const isMangaForm = cat === "manga";
     const asking = !MARKET_OPEN
       ? (prior?.asking_price_cents ?? null)
       : status === "for_sale" ? dollarsToCents($("#cf-asking").value) : null;
@@ -5288,15 +5458,23 @@ async function onComicSubmit(e) {
     const fields = {
       title: $("#cf-title").value.trim(),
       issue: $("#cf-issue").value.trim(),
-      publisher: $("#cf-publisher").value,
-      variant: $("#cf-variant").value.trim(),
+      publisher: $("#cf-publisher").value.trim(),
+      // The wing rides every save. The manga-only columns stay empty
+      // on a comic, exactly as they were before the wings.
+      category: cat,
+      format: isMangaForm ? $("#cf-format").value : "",
+      edition: isMangaForm ? $("#cf-edition").value.trim() : "",
+      // The Variant box and the cover-type chips are comics-only
+      // furniture and aren't in the manga form at all — a manga save
+      // keeps whatever those columns already hold, never wipes them.
+      variant: isMangaForm ? (prior?.variant || "") : $("#cf-variant").value.trim(),
       grade,
       is_signed: $("#cf-signed").checked,
       signed_by: $("#cf-signed").checked ? $("#cf-signedby").value.trim() : "",
       has_coa: $("#cf-coa").checked,
       has_remark: $("#cf-remark").checked,
       extra_photos: comicExtraPhotos.filter((x) => x.kind === "url").map((x) => x.url),
-      cover_type: [...document.querySelectorAll('#cf-cover-types [aria-pressed="true"]')].map((b) => b.dataset.coverType).join(", "),
+      cover_type: isMangaForm ? (prior?.cover_type || "") : [...document.querySelectorAll('#cf-cover-types [aria-pressed="true"]')].map((b) => b.dataset.coverType).join(", "),
       status,
       asking_price_cents: asking,
       // Market details from the Sell or Trade section. The picks are
@@ -5314,7 +5492,7 @@ async function onComicSubmit(e) {
       // a new book just gets one from the palette.
       cover_color: comicId ? (myComics.find((x) => x.id === comicId)?.cover_color || pickTileColor()) : pickTileColor(),
     };
-    if (!fields.title) throw new Error("The book needs a title.");
+    if (!fields.title) throw new Error(isMangaForm ? "The volume needs a series name." : "The book needs a title.");
     let id = comicId;
     let payload = { ...fields };
     let writeErr = null;
@@ -5364,7 +5542,9 @@ async function onComicSubmit(e) {
     }, { onConflict: "comic_id" });
     if (vErr) throw vErr;
     closeModal();
-    setNotice(comicId ? "Book saved." : "Book added to your shelf.");
+    setNotice(comicId
+      ? (isMangaForm ? "Volume saved." : "Book saved.")
+      : (isMangaForm ? "Volume added to your shelf — welcome to the Manga Wing." : "Book added to your shelf."));
     await refreshAll();
     render();
   } catch (ex) {
@@ -5461,6 +5641,16 @@ function onCoverPhotoChosen(file) {
   if (preview) { preview.src = URL.createObjectURL(file); preview.hidden = false; }
   renderExtraPhotos();
   identifyCoverPhoto(file);
+}
+
+// The manga wing's cover photo: same staging and preview as a
+// comic's, but no identification run — the identifier knows comic
+// covers, and a wrong auto-fill is worse than none.
+function onMangaCoverPhotoChosen(file) {
+  comicPhotoFile = file;
+  const preview = $("#cf-photo-preview");
+  if (preview) { preview.src = URL.createObjectURL(file); preview.hidden = false; }
+  renderExtraPhotos();
 }
 
 async function photoDataUrl(file) {
@@ -6307,23 +6497,30 @@ function keyEraOf(year) {
 function keyById(id) {
   return keyItems().find((k) => k.id === id) || null;
 }
+// A key's wing: manga keys say so in keys.js; comic keys predate
+// the field and read as comics. Matching is wing-locked — a comic
+// never matches a manga key that happens to share its title and
+// number, and the other way round.
+function keyCategoryOf(k) { return k && k.category === "manga" ? "manga" : "comic"; }
 function keyMatchFor(book) {
   if (!book) return null;
   const bt = wantTitleKey(book.title);
   const bi = wantIssueKey(book.issue);
   if (!bt || !bi) return null;
-  return keyItems().find((k) => wantTitleKey(k.title) === bt && wantIssueKey(k.issue) === bi) || null;
+  return keyItems().find((k) => keyCategoryOf(k) === categoryOf(book)
+    && wantTitleKey(k.title) === bt && wantIssueKey(k.issue) === bi) || null;
 }
 function myOwnedCopyOf(key) {
   if (!myProfile || !key) return null;
   const kt = wantTitleKey(key.title);
   const ki = wantIssueKey(key.issue);
   return myComics.find((c) => c.status !== "wishlist" && c.status !== "sold"
+    && categoryOf(c) === keyCategoryOf(key)
     && wantTitleKey(c.title) === kt && wantIssueKey(c.issue) === ki) || null;
 }
 function myWantOf(key) {
   if (!key) return null;
-  return myWantList().find((w) => wantBooksMatch(w, key)) || null;
+  return myWantList().find((w) => categoryOf(w) === keyCategoryOf(key) && wantBooksMatch(w, key)) || null;
 }
 /* A vault entry dressed as a book so the site's own cover renderer
    draws its tile (or its verified cover, the day one exists). */
@@ -6343,9 +6540,12 @@ function keyCoverComic(k, large = false) {
 function keyPanelHtml(k, withVaultLink) {
   const notes = Array.isArray(k?.keyNotes) ? k.keyNotes.filter(Boolean) : [];
   if (!k || !notes.length) return "";
+  // The manga wing speaks in volumes, not issues — same panel,
+  // same gold frame, wording fitted to the wing.
+  const manga = keyCategoryOf(k) === "manga";
   return `<div class="key-notes">
-    <p class="key-notes-head">🗝️ WHAT'S IN THIS BOOK</p>
-    <p class="key-notes-meta"><span class="badge key">🗝️ KEY ISSUE</span><span class="key-type ${esc(k.type)}">${esc(KEY_TYPE_LABELS[k.type] || k.type)}</span><span class="key-notes-era">${esc(String(k.year))} • ${esc(KEY_ERA_LABELS[keyEraOf(k.year)])}</span></p>
+    <p class="key-notes-head">🗝️ WHAT'S IN THIS ${manga ? "VOLUME" : "BOOK"}</p>
+    <p class="key-notes-meta"><span class="badge key">🗝️ KEY ${manga ? "VOLUME" : "ISSUE"}</span><span class="key-type ${esc(k.type)}">${esc(KEY_TYPE_LABELS[k.type] || k.type)}</span><span class="key-notes-era">${esc(String(k.year))} • ${manga ? "Manga" : esc(KEY_ERA_LABELS[keyEraOf(k.year)])}</span></p>
     <ul>${notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>
     ${withVaultLink ? `<button type="button" class="btn btn-ghost btn-sm" data-action="open-key" data-key="${esc(k.id)}">SEE IT IN THE KEY VAULT →</button>` : ""}
   </div>`;
@@ -6357,10 +6557,15 @@ function keyNotesSectionHtml(c) {
 function filteredKeys() {
   const q = vaultSearch.trim().toLowerCase();
   return keyItems().filter((k) => {
-    if (vaultFilter === "first" || vaultFilter === "origin" || vaultFilter === "cover" || vaultFilter === "solo" || vaultFilter === "event") {
-      if (k.type !== vaultFilter) return false;
+    if (vaultFilter === "manga") {
+      if (keyCategoryOf(k) !== "manga") return false;
+    } else if (vaultFilter === "first" || vaultFilter === "origin" || vaultFilter === "cover" || vaultFilter === "solo" || vaultFilter === "event") {
+      // The type and era chips are the comics vault's own — manga
+      // keys live behind their own chip, so the comics filters
+      // behave exactly as they did before the wing opened.
+      if (keyCategoryOf(k) !== "comic" || k.type !== vaultFilter) return false;
     } else if (vaultFilter !== "all") {
-      if (keyEraOf(k.year) !== vaultFilter) return false;
+      if (keyCategoryOf(k) !== "comic" || keyEraOf(k.year) !== vaultFilter) return false;
     }
     if (!q) return true;
     return (k.title || "").toLowerCase().includes(q)
@@ -6370,12 +6575,14 @@ function filteredKeys() {
 }
 function vaultCardHtml(k) {
   const owned = myOwnedCopyOf(k);
+  const manga = keyCategoryOf(k) === "manga";
   return `<article class="card key-card">
     <button type="button" class="cover-btn" data-action="open-key" data-key="${esc(k.id)}" aria-label="Open the vault file on ${esc(k.title)} ${esc(k.issue)}">${coverHtml(keyCoverComic(k))}</button>
     <div class="card-body">
       <p class="title">${esc(k.title)} ${esc(k.issue)}</p>
-      <p class="key-meta">${esc(String(k.year))} • ${esc(KEY_ERA_LABELS[keyEraOf(k.year)])}</p>
+      <p class="key-meta">${esc(String(k.year))} • ${manga ? "Manga" : esc(KEY_ERA_LABELS[keyEraOf(k.year)])}</p>
       <span class="key-type ${esc(k.type)}">${esc(KEY_TYPE_LABELS[k.type] || k.type)}</span>
+      ${manga ? `<span class="key-type manga">Manga</span>` : ""}
       ${owned ? `<p class="key-own">🗝️ YOU OWN THIS KEY</p>` : ""}
     </div>
   </article>`;
@@ -6388,7 +6595,7 @@ function vaultEntryHtml() {
     <div class="vault-entry-flex">
       <div class="grow">
         <h2 class="heat-title">🗝️ THE KEY VAULT</h2>
-        <p class="view-sub">${keys.length} landmark issues — first appearances, origins and iconic covers — catalogued in the vault.${myProfile
+        <p class="view-sub">${keys.length} landmark issues and volumes — first appearances, origins and iconic covers — catalogued in the vault, the Manga Wing's shelf included.${myProfile
           ? ` Books that match a key wear a 🗝️ KEY badge, and ${mine} of the vault's keys ${mine === 1 ? "is" : "are"} already on your shelf.`
           : " Join the Hub to see which keys are already on your shelf — and hunt the rest."}</p>
         <div class="row-actions"><button type="button" class="btn btn-pink" data-action="goto-vault">ENTER THE VAULT →</button></div>
@@ -6411,11 +6618,12 @@ function viewVaultHtml() {
     ["silver", "Silver Age"],
     ["bronze", "Bronze Age"],
     ["modern", "Modern Age"],
+    ["manga", "🌸 Manga"],
   ];
   return `<section class="block vault">
     <button type="button" class="btn btn-ghost btn-sm" data-action="vault-back">← BACK TO THE EXHIBIT HALL</button>
     <h2 class="heat-title vault-title">🗝️ THE KEY VAULT</h2>
-    <p class="view-sub">The hobby's crown jewels — the first appearances, origins and landmark issues every collector should know. Open a key to read what's inside it, check which keys are already on your shelf, and file the rest on your Want List.</p>
+    <p class="view-sub">The hobby's crown jewels — the first appearances, origins and landmark issues every collector should know, and now the Manga Wing's landmark volumes beside them. Open a key to read what's inside it, check which keys are already on your shelf, and file the rest on your Want List.</p>
     <div class="toolbar">
       <label class="sr-only" for="vault-search" style="position:absolute;left:-9999px">Search the Key Vault</label>
       <input id="vault-search" class="input grow" type="search" placeholder="Search titles or characters — try “Wolverine”…" value="${esc(vaultSearch)}" />
@@ -6460,7 +6668,9 @@ function renderKeyModal(k) {
       <div class="detail-meta">
         <p><span class="k">Publisher</span>${esc(k.publisher)}</p>
         <p><span class="k">Year</span>${esc(String(k.year))}</p>
-        <p><span class="k">Era</span>${esc(KEY_ERA_LABELS[keyEraOf(k.year)])}</p>
+        ${keyCategoryOf(k) === "manga"
+          ? `<p><span class="k">Wing</span>🌸 Manga</p>`
+          : `<p><span class="k">Era</span>${esc(KEY_ERA_LABELS[keyEraOf(k.year)])}</p>`}
         <p><span class="k">Key type</span>${esc(KEY_TYPE_LABELS[k.type] || k.type)}</p>
         <p><span class="k">Featuring</span>${esc(k.characters)}</p>
         <p class="key-desc">${esc(k.desc)}</p>
@@ -6487,6 +6697,9 @@ async function addKeyToWantList(keyId) {
       variant: "", grade: "", is_signed: false,
       status: "wishlist", asking_price_cents: null,
       cover_color: pickTileColor(),
+      // A manga key files a manga want, so it lands in the Manga
+      // Wing of the member's shelf, not the Comics Hall.
+      category: keyCategoryOf(k), format: "", edition: "",
     };
     const { data, error } = await sb.from("comics").insert({ ...payload, collector_id: myProfile.id }).select("id").single();
     if (error) throw error;
@@ -6699,6 +6912,7 @@ document.addEventListener("click", (e) => {
       });
       break;
     case "gallery-filter": galleryFilter = el.dataset.filter; render(); break;
+    case "gallery-wing": galleryWing = el.dataset.wing || "all"; render(); break;
     case "heat-prev": heatStep(-1); break;
     case "heat-next": heatStep(1); break;
     case "heat-goto": heatIndex = Number(el.dataset.idx) || 0; showHeatSlide(heatIndex); break;
@@ -6706,6 +6920,7 @@ document.addEventListener("click", (e) => {
     case "upc-next": upcStep(1); break;
     case "upc-goto": upcIndex = Number(el.dataset.idx) || 0; showUpcomingSlide(upcIndex); break;
     case "shelf-filter": shelfFilter = el.dataset.filter; render(); break;
+    case "shelf-wing": shelfWing = el.dataset.wing || "all"; render(); break;
     case "open-detail": openDetail(id); break;
     case "toggle-like": toggleLike(id); break;
     case "toggle-grail": toggleGrail(id); break;
@@ -6770,7 +6985,8 @@ document.addEventListener("click", (e) => {
     case "open-key": openKeyDetail(el.dataset.key); break;
     case "key-want": addKeyToWantList(el.dataset.key); break;
     case "shirt-request-submit": submitShirtRequest(); break;
-    case "add-book": openComicForm(null); break;
+    case "add-book": openAddChooser(); break;
+    case "add-category": openComicForm(null, null, el.dataset.category); break;
     case "edit-book": openComicForm(id); break;
     case "delete-book": deleteBook(id); break;
   }

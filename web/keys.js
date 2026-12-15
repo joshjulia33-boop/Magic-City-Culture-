@@ -16,7 +16,16 @@
    short factual notes about what's IN the issue, our words),
    coverUrl (null until verified). Era is derived from the year in
    app.js: Golden ≤1955, Silver 1956–1969, Bronze 1970–1984,
-   Modern 1985+. */
+   Modern 1985+.
+
+   MANGA KEYS (Phase 1 of the fandom expansion, 2026-12-15) carry
+   category: "manga" (comic keys simply have no category field, and
+   app.js treats that as "comic"). Same honesty rule: real landmark
+   volumes only, every word our own, no prices, coverUrl null. For a
+   manga key, issue is the volume ("Vol. 1") and year is the year
+   the volume/series first appeared in Japan. A member's manga
+   matches a key on title + volume number, exactly the way a comic
+   matches on title + issue. */
 window.MCC_KEYS = {
   updatedAt: "2026-12-12T18:30:00Z",
   items: [
@@ -575,6 +584,175 @@ window.MCC_KEYS = {
         "Her hooded costume design became an instant fan favourite",
       ],
       coverUrl: null,
+    },
+
+    /* ---------------- Manga Keys ----------------
+       The Manga Wing's landmark volumes (category: "manga").
+       Facts only, our own words, no prices — the vault's rule. */
+    {
+      id: "astro-boy-vol-1", title: "Astro Boy", issue: "Vol. 1", year: 1952,
+      publisher: "Kobunsha", type: "first", characters: "Astro Boy · Osamu Tezuka",
+      desc: "Osamu Tezuka's robot boy switches on — the stories that set the template for post-war manga.",
+      keyNotes: [
+        "First appearance of Astro Boy, the robot boy built with a human heart",
+        "Tezuka's cinematic panel layouts reshaped how manga stories are told",
+        "Astro Boy went on to star in Japan's first major TV anime series",
+      ],
+      coverUrl: null, category: "manga",
+    },
+    {
+      id: "lone-wolf-and-cub-vol-1", title: "Lone Wolf and Cub", issue: "Vol. 1", year: 1970,
+      publisher: "Futabasha", type: "first", characters: "Ogami Ittō · Daigorō",
+      desc: "A disgraced executioner walks the assassin's road, his infant son riding in a wooden cart.",
+      keyNotes: [
+        "First appearance of Ogami Ittō and his son Daigorō",
+        "Kazuo Koike and Goseki Kojima's gekiga landmark — manga made for grown-ups",
+        "Its storytelling famously influenced Western creators, Frank Miller among them",
+      ],
+      coverUrl: null, category: "manga",
+    },
+    {
+      id: "nausicaa-vol-1", title: "Nausicaä of the Valley of the Wind", issue: "Vol. 1", year: 1982,
+      publisher: "Tokuma Shoten", type: "first", characters: "Nausicaä · Hayao Miyazaki",
+      desc: "A princess of a small valley kingdom glides over a poisoned world in Hayao Miyazaki's own manga epic.",
+      keyNotes: [
+        "Written and drawn by Hayao Miyazaki himself",
+        "Nausicaä's story ran in Animage magazine for more than a decade",
+        "The celebrated 1984 film adapts only the manga's opening chapters",
+      ],
+      coverUrl: null, category: "manga",
+    },
+    {
+      id: "akira-vol-1", title: "Akira", issue: "Vol. 1", year: 1984,
+      publisher: "Kodansha", type: "first", characters: "Kaneda · Tetsuo · Katsuhiro Otomo",
+      desc: "Neo-Tokyo's biker gangs stumble onto a military secret named Akira — cyberpunk's defining epic begins.",
+      keyNotes: [
+        "First collected volume of Katsuhiro Otomo's landmark series",
+        "Kaneda and Tetsuo's friendship begins its long fall toward Akira",
+        "The manga — and the film Otomo drew from it — carried manga to the West",
+      ],
+      coverUrl: null, category: "manga",
+    },
+    {
+      id: "dragon-ball-vol-1", title: "Dragon Ball", issue: "Vol. 1", year: 1985,
+      publisher: "Shueisha", type: "first", characters: "Goku · Bulma · Akira Toriyama",
+      desc: "A monkey-tailed boy and a capsule-toting girl set off after seven wish-granting balls.",
+      keyNotes: [
+        "First appearance of Goku and Bulma",
+        "The quest for the Dragon Balls begins — gather all seven and a wish is granted",
+        "Akira Toriyama's series became one of the best-selling manga of all time",
+      ],
+      coverUrl: null, category: "manga",
+    },
+    {
+      id: "berserk-vol-1", title: "Berserk", issue: "Vol. 1", year: 1990,
+      publisher: "Hakusensha", type: "first", characters: "Guts · Kentaro Miura",
+      desc: "A lone swordsman with an iron hand and an impossible blade hunts demons through a broken world.",
+      keyNotes: [
+        "First collected volume of Kentaro Miura's dark-fantasy landmark",
+        "Guts, the Black Swordsman, is introduced in his demon-hunting years",
+        "Miura's densely detailed art set a benchmark manga artists still chase",
+      ],
+      coverUrl: null, category: "manga",
+    },
+    {
+      id: "sailor-moon-vol-1", title: "Sailor Moon", issue: "Vol. 1", year: 1992,
+      publisher: "Kodansha", type: "first", characters: "Sailor Moon · Naoko Takeuchi",
+      desc: "Clumsy crybaby Usagi Tsukino meets a talking cat and becomes the guardian of love and justice.",
+      keyNotes: [
+        "First appearance of Sailor Moon and Tuxedo Mask",
+        "Naoko Takeuchi's series defined the modern magical-girl team",
+        "A cornerstone of the 1990s manga boom in the West",
+      ],
+      coverUrl: null, category: "manga",
+    },
+    {
+      id: "one-piece-vol-1", title: "One Piece", issue: "Vol. 1", year: 1997,
+      publisher: "Shueisha", type: "first", characters: "Monkey D. Luffy · Eiichiro Oda",
+      desc: "A rubber boy in a straw hat sets sail to find the One Piece and become King of the Pirates.",
+      keyNotes: [
+        "First appearance of Monkey D. Luffy",
+        "The volume opens with 'Romance Dawn', the story the series grew from",
+        "One Piece went on to become the best-selling manga series in history",
+      ],
+      coverUrl: null, category: "manga",
+    },
+    {
+      id: "naruto-vol-1", title: "Naruto", issue: "Vol. 1", year: 2000,
+      publisher: "Shueisha", type: "first", characters: "Naruto Uzumaki · Masashi Kishimoto",
+      desc: "The village outcast with a fox demon sealed inside him vows to become Hokage.",
+      keyNotes: [
+        "First appearance of Naruto Uzumaki, Sasuke Uchiha and Sakura Haruno",
+        "Naruto's graduation exam opens Masashi Kishimoto's ninja epic",
+        "One of the 'Big Three' series that carried shōnen manga worldwide in the 2000s",
+      ],
+      coverUrl: null, category: "manga",
+    },
+    {
+      id: "bleach-vol-1", title: "Bleach", issue: "Vol. 1", year: 2002,
+      publisher: "Shueisha", type: "first", characters: "Ichigo Kurosaki · Tite Kubo",
+      desc: "A teenager who can see ghosts takes a wounded Soul Reaper's powers — and her job along with them.",
+      keyNotes: [
+        "First appearance of Ichigo Kurosaki and Rukia Kuchiki",
+        "Ichigo becomes a substitute Soul Reaper",
+        "Tite Kubo's series stood with Naruto and One Piece in Jump's 'Big Three'",
+      ],
+      coverUrl: null, category: "manga",
+    },
+    {
+      id: "fullmetal-alchemist-vol-1", title: "Fullmetal Alchemist", issue: "Vol. 1", year: 2002,
+      publisher: "Square Enix", type: "first", characters: "Edward & Alphonse Elric · Hiromu Arakawa",
+      desc: "Two brothers who paid for forbidden alchemy with their bodies hunt the Philosopher's Stone.",
+      keyNotes: [
+        "First appearance of Edward and Alphonse Elric",
+        "The brothers' search for the Philosopher's Stone opens in the desert city of Liore",
+        "Hiromu Arakawa's series is a perennial pick for the greatest manga ever made",
+      ],
+      coverUrl: null, category: "manga",
+    },
+    {
+      id: "death-note-vol-1", title: "Death Note", issue: "Vol. 1", year: 2004,
+      publisher: "Shueisha", type: "first", characters: "Light Yagami · L · Tsugumi Ohba & Takeshi Obata",
+      desc: "A top student picks up a notebook that kills anyone whose name is written in it.",
+      keyNotes: [
+        "First appearance of Light Yagami, the shinigami Ryuk and the detective L",
+        "Light's first killings draw the world's greatest detective into the game",
+        "A cat-and-mouse thriller told almost entirely through talk and deduction",
+      ],
+      coverUrl: null, category: "manga",
+    },
+    {
+      id: "attack-on-titan-vol-1", title: "Attack on Titan", issue: "Vol. 1", year: 2010,
+      publisher: "Kodansha", type: "first", characters: "Eren Yeager · Hajime Isayama",
+      desc: "Humanity hides behind walls from man-eating giants — until the biggest one yet kicks a hole in the gate.",
+      keyNotes: [
+        "The Colossal Titan breaches Wall Maria in the opening chapters",
+        "Eren Yeager swears to wipe out every last Titan",
+        "Hajime Isayama's series led manga's global wave in the 2010s",
+      ],
+      coverUrl: null, category: "manga",
+    },
+    {
+      id: "my-hero-academia-vol-1", title: "My Hero Academia", issue: "Vol. 1", year: 2014,
+      publisher: "Shueisha", type: "first", characters: "Izuku Midoriya · Kohei Horikoshi",
+      desc: "In a world where almost everyone has a superpower, one powerless boy inherits the greatest hero's gift.",
+      keyNotes: [
+        "First appearance of Izuku Midoriya and All Might",
+        "All Might passes his power, One For All, to the boy who would be Deku",
+        "Kohei Horikoshi built the series as a love letter to American superhero comics",
+      ],
+      coverUrl: null, category: "manga",
+    },
+    {
+      id: "demon-slayer-vol-1", title: "Demon Slayer: Kimetsu no Yaiba", issue: "Vol. 1", year: 2016,
+      publisher: "Shueisha", type: "first", characters: "Tanjiro Kamado · Nezuko · Koyoharu Gotouge",
+      desc: "A kind-hearted charcoal seller comes home to a slaughter — and a sister who is no longer human.",
+      keyNotes: [
+        "First appearance of Tanjiro and Nezuko Kamado",
+        "Tanjiro sets out to join the Demon Slayer Corps and cure his sister",
+        "Koyoharu Gotouge's series grew into a record-breaking publishing phenomenon",
+      ],
+      coverUrl: null, category: "manga",
     },
   ],
 };

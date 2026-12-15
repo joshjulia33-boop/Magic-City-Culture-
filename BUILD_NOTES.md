@@ -3838,3 +3838,97 @@ standing permission reaffirmed. Scope of this step: Phase 0
   every earlier migration in these notes, held stricter here
   because the wing is structural, not an optional column the
   form can drop and retry.
+
+## Expansion Phase 0 + 1 — the front end: category-first Add, wing shelves, the Manga Key Vault (2026-12-15)
+
+The migration above has since been run on the live project and
+verified by REST (existing rows return `category: "comic"`), so the
+front end ships now, against live columns. Same scope: Phase 0
+(foundation) + Phase 1 (Manga Wing). `MCC_MARKET_OPEN` untouched;
+`signings.js`, the founder files and Stripe code untouched; no
+stored comic data changed.
+
+- **Category-first Add (`web/app.js`)**: "+ ADD A BOOK" now opens a
+  chooser — "What are you adding?" — with Comic Book and Manga each
+  in its own bordered box (Joshua's standing form rule). The comic
+  path is the exact form the site has always had: photo ID, Signed +
+  Signed-by type-ahead, Has a remark, COA, Graded with typed
+  1.0–10.0, the 23 cover types, up to 5 photos, no Current value
+  box. The form carries its wing on `data-category`; the save writes
+  `category` / `format` / `edition`, which joined
+  `OPTIONAL_COMIC_COLUMNS`, so a save degrades gracefully by the
+  house pattern if a column is ever missing. **Category is fixed on
+  edit** — switching would orphan the comic-only fields (variant,
+  cover types); a manga save instead preserves whatever those
+  columns already hold rather than wiping them.
+- **The manga form**: Series (title), Volume (the `issue` column,
+  "Vol. 3"), Format (Tankōbon / Omnibus / Box Set / Hardcover /
+  Single Issue → `format`), publisher as a text box with a manga
+  publisher list (Viz Media, Kodansha Comics, Yen Press, Seven
+  Seas, Dark Horse Manga, Vertical, Denpa, Square Enix Manga,
+  Other), Edition / language (`edition`, free text with English /
+  Japanese / 1st Edition / Deluxe suggestions). Shared with comics:
+  photos (up to 5), Signed + Signed-by, Has a remark, COA, Graded,
+  Status, and the private numbers (paid / date / source / notes →
+  `comic_values`, the same estimator/value store comics use — there
+  is no separate manga value path). No Variant box, no cover types.
+  A manga cover photo sets the cover only: the identifier is
+  trained on comic covers, so it never runs for the wing — a wrong
+  auto-fill is worse than none.
+- **Shelves by wing**: Exhibit Hall gains wing tabs (All wings /
+  Comics / Manga, with counts) above the existing filter chips;
+  gallery search also matches format and edition. My Shelf gains
+  the same wing tabs; on All wings a two-wing shelf reads as two
+  rooms — 📚 THE COMICS HALL, then 🌸 THE MANGA WING — each under
+  its own heading, and the private values panel gains per-wing
+  Books-or-Volumes / Total paid / Current value rows in the same
+  speech-bubble style when the shelf spans both wings (owner-only,
+  exactly as private as the combined numbers; public surfaces show
+  no manga values either — a public profile groups its shelf into
+  Comics / Manga sections with counts only). My Stats gains a BY
+  WING group once manga is owned. Manga cards wear a sakura MANGA
+  badge and a format • edition line; the detail page shows Wing /
+  Format / Edition rows. No photo → the same random-colour
+  placeholder tile as comics.
+- **The floor map** gains a tenth door, THE MANGA WING, which opens
+  the Exhibit Hall filtered to manga and scrolls to Fresh on the
+  Floor — the wing lives inside the hall, under the same roof.
+- **Manga Key Vault (`web/keys.js`, `web/app.js`)**: 15 landmark
+  volumes join the 50 comic keys, each with `category: "manga"`,
+  our own words, 1–3 factual notes, `coverUrl: null` — Astro Boy
+  Vol. 1, Lone Wolf and Cub Vol. 1, Nausicaä Vol. 1, Akira Vol. 1,
+  Dragon Ball Vol. 1, Berserk Vol. 1, Sailor Moon Vol. 1, One Piece
+  Vol. 1, Naruto Vol. 1, Bleach Vol. 1, Fullmetal Alchemist
+  Vol. 1, Death Note Vol. 1, Attack on Titan Vol. 1, My Hero
+  Academia Vol. 1, Demon Slayer Vol. 1 (year = first appearance in
+  Japan). Matching is **wing-locked**: a key only matches an item of
+  its own category, so a comic named "One Piece #1" can never claim
+  the manga key and vice versa; the 50 comic keys behave exactly as
+  before. The vault gains a 🌸 Manga chip; the type/era chips stay
+  comics-only, and "All" shows all 65. A manga key's panel reads
+  WHAT'S IN THIS VOLUME / KEY VOLUME, its vault card and modal say
+  Manga instead of an era, YOU OWN THIS KEY / WANT IT work as for
+  comics, and WANT IT files the want with `category: "manga"` so it
+  lands in the right wing.
+- **Styles (`web/styles.css`)**: `.badge.manga` (sakura), the
+  `.wing-meta` line, `.wing-tabs` (the house chips), the chooser's
+  bordered `.wing-choice` boxes (two across, stacking to one under
+  480px), `.key-type.manga`. Everything wraps — no fixed widths, no
+  horizontal scroll at phone widths.
+- **Verified locally (2026-12-15)**: `node --check` clean on both
+  JS files, plus a DOM-stubbed runtime harness that loads the real
+  `config.js` + `keys.js` + `app.js`, runs `initIntro()` and
+  `boot()` to settlement, and asserts behaviour end to end —
+  **41/41 checks**: market still closed; 65 keys (50 + 15, all
+  manga keys coverless with notes); wing-locked key matching both
+  directions; comic key matching and panel wording unchanged;
+  vault filters (manga = 15, all = 65, type chips comics-only);
+  floor-map Manga Wing door and its navigation; gallery wing tabs
+  filtering both ways with badge + format line; shelf wing
+  sections, per-wing private totals and wing tabs; BY WING stats;
+  public profile grouping with no value leak; manga form fields
+  present/absent as specified and the comic form byte-for-byte the
+  old furniture; and a full manga submit whose captured insert
+  payload carries `category: "manga"`, `format`, `edition`, the
+  shared fields, and a `comic_values` row for the paid price.
+  Served-file verification follows the push, as always.
