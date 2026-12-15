@@ -95,9 +95,9 @@ window.MCC_SIGNINGS = {
       startDate: "2027-02-19",
       endDate: "2027-02-21",
       url: "https://www.pensacon.com/",
-      artists: ["Larry Hama", "Pat Broderick", "Michael Golden", "Arthur Suydam", "Greg Land"],
-      artistsNote: "Florida show with a deep veteran lineup — Larry Hama (G.I. Joe, Wolverine) headlines. Lineup per the official site; worth re-confirming closer to the show.",
-      source: "Official site — pensacon.com (checked Dec 14, 2026)",
+      artists: ["Greg Land", "Roland Paris", "Tony Kordos", "Mark Maddox"],
+      artistsNote: "Florida show — Greg Land headlines the comic creators on the official 2027 guest list, with inkers Roland Paris and Tony Kordos and artist Mark Maddox. Corrected Dec 14, 2026: Larry Hama, Pat Broderick, Michael Golden and Arthur Suydam are NOT on the official 2027 guest list — they were Pensacon 2025 guests, so they were removed.",
+      source: "Official 2027 guest list — pensacon.com/guests/2027-guest/ (checked Dec 14, 2026)",
     },
     {
       id: "beyond-comicon-2027",
