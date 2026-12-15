@@ -2197,7 +2197,7 @@ function shopPriceLabel(p) {
 }
 function shopCardHtml(p) {
   const img = (p.images || [])[0];
-  return `<a class="card shop-card" href="${SHOP_BASE}/products/${esc(p.handle)}" target="_blank" rel="noopener" aria-label="Buy ${esc(p.title)} in the Magic City Culture shop">
+  return `<a class="card shop-card" href="${SHOP_BASE}/products/${esc(p.handle)}" target="_blank" rel="noopener" aria-label="Buy ${esc(p.title)} in the Magic City Fandom shop">
     <span class="shop-img">${img ? `<img src="${esc(img.src)}" alt="" loading="lazy" decoding="async" />` : ""}</span>
     <span class="card-body">
       <span class="title">${esc(p.title)}</span>
@@ -2223,7 +2223,7 @@ function viewShopHtml() {
   }
   return `<section class="block">
     <h2 class="view-title neon-text">THE DEALERS ROOM</h2>
-    <p class="view-sub">Official Magic City Culture merch — tees and caps at The Founder's own tables. Prices are pulled live from the shop; tap a product to open its page there and check out.</p>
+    <p class="view-sub">Official Magic City Fandom merch — tees and caps at The Founder's own tables. Prices are pulled live from the shop; tap a product to open its page there and check out.</p>
     ${body}
     ${shirtRequestPanelHtml()}
   </section>`;
@@ -4426,7 +4426,7 @@ function viewPrivacyHtml() {
       <h3>WHAT'S PUBLIC, WHAT'S PRIVATE</h3>
       <p>Your profile, your shelf, and your books' cover photos are public — that's the point of a shared gallery. Your values are private unless you turn on sharing in your profile, and even then only a book's current value shows; what you paid never shows. Direct messages are private to the two people in the conversation — not even The Founder can read a chat he isn't part of.</p>
       <h3>WHERE IT LIVES</h3>
-      <p>Accounts, shelves and messages live in the site's database (Supabase), and photos live in its photo storage. The site itself is hosted on Vercel. Merch is different: when you buy a shirt or cap, that order happens in the Magic City Culture Shopify shop, under Shopify's own privacy policy.</p>
+      <p>Accounts, shelves and messages live in the site's database (Supabase), and photos live in its photo storage. The site itself is hosted on Vercel. Merch is different: when you buy a shirt or cap, that order happens in the Magic City Fandom Shopify shop, under Shopify's own privacy policy.</p>
       <h3>COOKIES</h3>
       <p>The site uses only the sign-in cookie — the one that keeps you logged in between visits. There are no advertising cookies and no trackers following you around the internet.</p>
       <h3>EMAIL</h3>
@@ -5324,7 +5324,7 @@ async function onProfileSubmit(e) {
         if (/duplicate|unique/i.test(error.message)) throw new Error("That handle is taken — try another.");
         throw error;
       }
-      setNotice("Profile created — welcome to Magic City Culture! Add your first book from your shelf.");
+      setNotice("Profile created — welcome to Magic City Fandom! Add your first book from your shelf.");
     }
     closeModal();
     await refreshAll();

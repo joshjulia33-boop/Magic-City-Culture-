@@ -4243,3 +4243,7 @@ throughout: a wrong cover is worse than none.
   market still closed, meta-line ordering and detail rows,
   and no money on a cosplay detail page. Served-file
   verification follows the push, as always.
+
+## Site renamed: Magic City Fandom (2026-12-15)
+
+At Joshua's direction, the site's public name changed from **Magic City Culture** to **Magic City Fandom** — it now reads "Magic City Fandom presents The Collector's Hub." Every user-visible occurrence was renamed: the masthead and "PRESENTS" line, the page <title> and meta/og/twitter descriptions, the footer line, the Dealers Room merch copy and shop aria-label, the Privacy Policy's shop reference, and the join welcome notice (web/index.html, web/app.js). Deliberately unchanged: the web address (magic-city-culture.vercel.app), the GitHub repo name, all code identifiers and MCC_* constants, "The Collector's Hub," the tagline, and the market switch (still closed). Names baked into image artwork were not text-editable: the hero logo's lettering (web/logo.js) still reads MAGIC CITY CULTURE, and one alt text keeps the words "MAGIC CITY CULTURE in pink comic lettering" because it describes that artwork literally; The Founder's portrait/video banners already say THE COLLECTOR'S HUB and were untouched. Code header comments and this log's older entries keep the old name as the historical record.
