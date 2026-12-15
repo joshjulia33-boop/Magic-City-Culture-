@@ -4166,3 +4166,80 @@ throughout: a wrong cover is worse than none.
   640x800, ~57 s, h264 + aac; `web/config.js` untouched with
   `MCC_MARKET_OPEN` still `false`. Served-file verification
   follows the push, as always.
+
+## Per-wing collector fields — every wing asks its own questions (2026-12-15)
+
+- **Why.** Joshua's direction, the same day as the wing
+  restructure: the site was built for comics, so every wing's
+  Add form must ask the questions a collector of THAT item
+  expects, the way the big catalog sites do — his own example
+  was a figure's release year and universe (Marvel / DC /
+  somewhere else). The design lives in the website goal's
+  `hidden_files/wing-fields-design-2026-12-15.md`; the
+  migration is `supabase/add-wing-fields.sql` (nine new
+  columns on `public.comics`, folded into `schema.sql`, views
+  rebuilt with the nine appended last against the live
+  definitions). Most fields ride columns that already existed,
+  relabelled per wing; only the nine with no honest home are
+  new.
+- **Manga** (CLZ Books / MyAnimeList): Creator (author /
+  artist, learned datalist) on `creator`; Demographic
+  (Shōnen / Seinen / Shōjo / Josei / Kids) on `line`; Light
+  Novel joins the Format list; Release year.
+- **Cards** (PSA identification guidance, TCGplayer/TCGdex):
+  Release year; Rarity (Common … Secret Rare, Promo) on
+  `rarity`; Parallel / variant on `variant` (the serial print
+  run rides the same box); raw Condition on the TCGplayer
+  scale (Near Mint … Damaged) on `condition`, shown only
+  while Graded is unticked; Grading company (PSA / CGC / BGS
+  / SGC / TAG / Other) on `grader` and Cert number on
+  `cert_number`, both inside the existing Graded row and
+  shown only while it is ticked.
+- **Figures** (hobbyDB / ActionFigure411): Universe (Marvel,
+  DC Comics, Star Wars, …) on `franchise` — the pick Joshua
+  asked for by name; Release year; Scale (1:4 … 1:18, Funko
+  Pop! vinyl, Mini / Blind Box) on `scale`; Condition gains
+  Mint on Card and Loose — Complete.
+- **Games** (PriceCharting / GameValueNow): Release year;
+  Format grows to PriceCharting's states (Loose, Game + Box,
+  Game + Manual, Complete in Box, Sealed, Box Only, Manual
+  Only); Edition / variant (First Print, Greatest Hits,
+  Player's Choice, …) on `variant`; Grading company (Wata /
+  VGA / CGC / Other) + Cert number in the Graded row.
+- **Cosplay** (Cosplay.com / WorldCosplay): How it was made
+  (Handmade by me … Mix of made & bought) on `variant`;
+  Build story — a public textarea on `description`, the parts
+  list, made-vs-bought, events worn at, photo credits; Build
+  stage gains Retired. Showcase-only stands untouched: no
+  price, paid, graded or signed field, the submit still
+  forces `asking_price_cents: null` and never writes a
+  `comic_values` row.
+- **Display.** Detail view gains one row per new field, only
+  when non-empty (Creator, Release year, Universe, Scale,
+  Rarity, Grading company, Cert #, Condition; the variant row
+  wears the wing's own name — Parallel / variant, Edition /
+  variant, How it was made; the Build story shows publicly on
+  a costume's page). Card meta lines: figures lead with
+  Universe • Year, manga slips its year after the format,
+  cards and games append the year.
+- **Untouched, by design.** The comic form and the comic
+  submit payload are exactly as they were (the payload keeps
+  its original key set — the nine columns ride non-comic
+  saves only); values stay private (no new column touches
+  `comic_values`); the Market stays closed (`config.js`
+  untouched); a wing stays fixed on edit; non-comic photos
+  still never run the comic-cover identifier. The nine
+  columns joined `OPTIONAL_COMIC_COLUMNS`, so a pre-migration
+  save would have dropped just the new fields.
+- **Verified locally (2026-12-15)**: `node --check` clean on
+  `web/app.js` (the only web file changed). Runtime harness
+  (`hidden_files/wing-fields-test/harness.js` in the website
+  goal): **68/68 assertions pass** — per-wing form fields and
+  option lists against the design, per-wing submit payloads
+  (year as a number, grader + cert together, the no-wipe
+  fallback on edits), the comic payload's key set unchanged,
+  cosplay's forced-null price and missing values row, the
+  Graded tick swapping raw Condition for the slab fields,
+  market still closed, meta-line ordering and detail rows,
+  and no money on a cosplay detail page. Served-file
+  verification follows the push, as always.

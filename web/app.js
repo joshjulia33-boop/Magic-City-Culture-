@@ -65,7 +65,7 @@ function coverTypesOf(c) {
 // no prices, no values, no graded, no signed — anywhere, ever.
 const WINGS = {
   comic:   { name: "Comics", tab: "COMICS", hall: "THE COMICS HALL", hallName: "the Comics Hall", emoji: "\u{1F4DA}", badge: "", itemNoun: "book", itemsNoun: "Books", addTitle: "ADD A BOOK", editTitle: "EDIT BOOK", titleError: "The book needs a title.", lineLabel: null, formatLabel: "Format", editionLabel: "Edition", panelNoun: "BOOK", badgeNoun: "ISSUE", vaultTitle: "THE KEY VAULT" },
-  manga:   { name: "Manga", tab: "MANGA", hall: "THE MANGA WING", hallName: "the Manga Wing", emoji: "\u{1F338}", badge: "MANGA", itemNoun: "volume", itemsNoun: "Volumes", addTitle: "ADD A MANGA", editTitle: "EDIT VOLUME", titleError: "The volume needs a series name.", lineLabel: null, formatLabel: "Format", editionLabel: "Edition", panelNoun: "VOLUME", badgeNoun: "VOLUME", vaultTitle: "THE MANGA KEY VAULT" },
+  manga:   { name: "Manga", tab: "MANGA", hall: "THE MANGA WING", hallName: "the Manga Wing", emoji: "\u{1F338}", badge: "MANGA", itemNoun: "volume", itemsNoun: "Volumes", addTitle: "ADD A MANGA", editTitle: "EDIT VOLUME", titleError: "The volume needs a series name.", lineLabel: "Demographic", formatLabel: "Format", editionLabel: "Edition", panelNoun: "VOLUME", badgeNoun: "VOLUME", vaultTitle: "THE MANGA KEY VAULT" },
   cards:   { name: "Cards", tab: "CARDS", hall: "THE CARD VAULT", hallName: "the Card Vault", emoji: "\u{1F0CF}", badge: "CARD", itemNoun: "card", itemsNoun: "Cards", addTitle: "ADD A CARD", editTitle: "EDIT CARD", titleError: "The card needs a name.", lineLabel: "Set", formatLabel: "Finish", editionLabel: "Edition", panelNoun: "CARD", badgeNoun: "CARD", vaultTitle: "KEY CARDS" },
   figures: { name: "Figures", tab: "FIGURES", hall: "THE FIGURE FLOOR", hallName: "the Figure Floor", emoji: "\u{1F9B8}", badge: "FIGURE", itemNoun: "figure", itemsNoun: "Figures", addTitle: "ADD A FIGURE", editTitle: "EDIT FIGURE", titleError: "The figure needs a name.", lineLabel: "Line", formatLabel: "Condition", editionLabel: "Exclusive / variant", panelNoun: "FIGURE", badgeNoun: "FIGURE", vaultTitle: "GRAIL FIGURES" },
   games:   { name: "Games", tab: "GAMES", hall: "THE GAME VAULT", hallName: "the Game Vault", emoji: "\u{1F3AE}", badge: "GAME", itemNoun: "game", itemsNoun: "Games", addTitle: "ADD A GAME", editTitle: "EDIT GAME", titleError: "The game needs a title.", lineLabel: "Platform", formatLabel: "Format", editionLabel: "Region", panelNoun: "GAME", badgeNoun: "GAME", vaultTitle: "KEY GAMES" },
@@ -74,26 +74,47 @@ const WINGS = {
 const WING_ORDER = ["comic", "manga", "cards", "figures", "games", "cosplay"];
 function categoryOf(c) { const cat = c && c.category; return Object.prototype.hasOwnProperty.call(WINGS, cat) ? cat : "comic"; }
 function wingOf(c) { return WINGS[categoryOf(c)]; }
-const MANGA_FORMATS = ["Tank\u014dbon", "Omnibus", "Box Set", "Hardcover", "Single Issue"];
+const MANGA_FORMATS = ["Tank\u014dbon", "Omnibus", "Box Set", "Hardcover", "Single Issue", "Light Novel"];
 const MANGA_PUBLISHERS = ["Viz Media", "Kodansha Comics", "Yen Press", "Seven Seas", "Dark Horse Manga", "Vertical", "Denpa", "Square Enix Manga", "Other"];
+const MANGA_DEMOGRAPHICS = ["Sh\u014dnen", "Seinen", "Sh\u014djo", "Josei", "Kids"];
 const CARDS_FORMATS = ["Holo", "Reverse Holo", "Non-Holo", "Foil", "Other"];
 const CARDS_FRANCHISES = ["Pok\u00e9mon", "Magic: The Gathering", "Yu-Gi-Oh!", "Sports", "Movie/TV", "Other"];
 const CARDS_SETS = ["Base Set", "Jungle", "Fossil", "Team Rocket", "Neo Genesis", "Limited Edition Alpha", "Limited Edition Beta", "Unlimited", "Revised Edition", "Legend of Blue Eyes White Dragon", "Topps", "Fleer", "O-Pee-Chee", "Other"];
-const FIGURES_FORMATS = ["Mint in Box", "Loose", "Statue", "Bust"];
+const CARDS_RARITIES = ["Common", "Uncommon", "Rare", "Holo Rare", "Ultra Rare", "Secret Rare", "Promo", "Other"];
+const CARDS_CONDITIONS = ["Near Mint", "Lightly Played", "Moderately Played", "Heavily Played", "Damaged"];
+const CARDS_GRADERS = ["PSA", "CGC", "BGS", "SGC", "TAG", "Other"];
+const FIGURES_FORMATS = ["Mint in Box", "Mint on Card", "Loose \u2014 Complete", "Loose", "Statue", "Bust"];
 const FIGURES_MAKERS = ["Hasbro", "Mattel", "NECA", "Funko", "Hot Toys", "Bandai", "McFarlane Toys", "Diamond Select", "Other"];
 const FIGURES_LINES = ["Marvel Legends", "Star Wars The Black Series", "Transformers", "G.I. Joe", "Masters of the Universe", "ThunderCats", "Teenage Mutant Ninja Turtles", "Funko Pop!", "Other"];
-const GAMES_FORMATS = ["Loose", "Complete in Box", "Sealed"];
+const FIGURES_UNIVERSES = ["Marvel", "DC Comics", "Star Wars", "Transformers", "G.I. Joe", "Masters of the Universe", "Teenage Mutant Ninja Turtles", "Anime & Manga", "Disney", "Video Games", "Horror", "Other"];
+const FIGURES_SCALES = ["1:4 (18 in)", "1:6 (12 in)", "1:12 (6 in)", "1:18 (3.75 in)", "Funko Pop! vinyl", "Mini / Blind Box", "Other"];
+const GAMES_FORMATS = ["Loose", "Game + Box", "Game + Manual", "Complete in Box", "Sealed", "Box Only", "Manual Only"];
 const GAMES_PLATFORMS = ["NES", "Super NES", "Nintendo 64", "GameCube", "Wii", "Wii U", "Switch", "Game Boy", "Game Boy Advance", "Nintendo DS/3DS", "Genesis", "Saturn", "Dreamcast", "PlayStation", "PS2", "PS3", "PS4", "PS5", "Xbox", "Xbox 360", "Xbox One", "Xbox Series X", "PC", "Other"];
 const GAMES_PUBLISHERS = ["Nintendo", "Sega", "Sony", "Microsoft", "Square Enix", "Capcom", "Konami", "Bandai Namco", "Atari", "Other"];
 const GAMES_REGIONS = ["NTSC", "PAL", "Japan"];
-const COSPLAY_FORMATS = ["Planning", "Building", "Finished"];
+const GAMES_VARIANTS = ["First Print", "Greatest Hits", "Player's Choice", "Limited Edition", "Collector's Edition", "Not for Resale", "Bundle Copy"];
+const GAMES_GRADERS = ["Wata", "VGA", "CGC", "Other"];
+const COSPLAY_FORMATS = ["Planning", "Building", "Finished", "Retired"];
 const COSPLAY_SOURCES = ["Marvel", "DC Comics", "Star Wars", "Anime & Manga", "Video Games", "Disney", "Movies & TV", "Original Character", "Other"];
+const COSPLAY_MADE = ["Handmade by me", "Made for me (commission)", "Bought & altered by me", "Bought ready-made", "Mix of made & bought"];
 // The small line / format / edition line under a non-comic
 // item's title on its cards. Comics never show it (their line,
-// format and edition stay empty).
+// format and edition stay empty). With the per-wing fields
+// (2026-12-15), a figure leads with its universe and year, a
+// manga slips its year in after the format, and a card or game
+// appends its year at the end — kept short, it's a phone.
 function wingMetaLineHtml(c) {
-  if (categoryOf(c) === "comic") return "";
-  const bits = [c.line, c.format, c.edition].map((s) => String(s || "").trim()).filter(Boolean);
+  const cat = categoryOf(c);
+  if (cat === "comic") return "";
+  const year = c.release_year ? String(c.release_year) : "";
+  const seq = cat === "figures"
+    ? [c.franchise, year, c.line, c.format, c.edition]
+    : cat === "manga"
+      ? [c.line, c.format, year, c.edition]
+      : cat === "cards" || cat === "games"
+        ? [c.line, c.format, c.edition, year]
+        : [c.line, c.format, c.edition];
+  const bits = seq.map((s) => String(s || "").trim()).filter(Boolean);
   return bits.length ? `<p class="wing-meta">${esc(bits.join(" \u2022 "))}</p>` : "";
 }
 /* ---------------- the wing tab bar ----------------
@@ -4923,6 +4944,9 @@ async function toggleGrail(comicId) {
 }
 function renderDetailModal(c) {
   const mine = myProfile && c.collector_id === myProfile.id;
+  // The variant column wears each wing's own name on the detail
+  // page, the way it does in that wing's form.
+  const detailVariantLabel = { cards: "Parallel / variant", games: "Edition / variant", cosplay: "How it was made" }[categoryOf(c)] || "Variant";
   openModal(`
     ${modalHead(`${c.title} ${c.issue}`)}
     <div class="detail-grid">
@@ -4934,13 +4958,22 @@ function renderDetailModal(c) {
         ${c.line ? `<p><span class="k">${esc(wingOf(c).lineLabel || "Line")}</span>${esc(c.line)}</p>` : ""}
         ${c.format ? `<p><span class="k">${esc(wingOf(c).formatLabel)}</span>${esc(c.format)}</p>` : ""}
         ${c.edition ? `<p><span class="k">${esc(wingOf(c).editionLabel)}</span>${esc(c.edition)}</p>` : ""}
-        ${c.variant ? `<p><span class="k">Variant</span>${esc(c.variant)}</p>` : ""}
+        ${c.creator ? `<p><span class="k">Creator</span>${esc(c.creator)}</p>` : ""}
+        ${c.release_year ? `<p><span class="k">Release year</span>${esc(c.release_year)}</p>` : ""}
+        ${c.franchise ? `<p><span class="k">Universe</span>${esc(c.franchise)}</p>` : ""}
+        ${c.scale ? `<p><span class="k">Scale</span>${esc(c.scale)}</p>` : ""}
+        ${c.rarity ? `<p><span class="k">Rarity</span>${esc(c.rarity)}</p>` : ""}
+        ${c.variant ? `<p><span class="k">${esc(detailVariantLabel)}</span>${esc(c.variant)}</p>` : ""}
         ${c.grade ? `<p><span class="k">Grade</span>${esc(c.grade)}</p>` : ""}
+        ${c.grader ? `<p><span class="k">Grading company</span>${esc(c.grader)}</p>` : ""}
+        ${c.cert_number ? `<p><span class="k">Cert #</span>${esc(c.cert_number)}</p>` : ""}
+        ${c.condition ? `<p><span class="k">Condition</span>${esc(c.condition)}</p>` : ""}
         ${categoryOf(c) !== "cosplay" ? `<p><span class="k">Signed</span>${c.is_signed ? "Yes" : "No"}</p>
         ${c.signed_by ? `<p><span class="k">Signed by</span>${esc(c.signed_by)}</p>` : ""}
         <p><span class="k">Certificate of Authenticity</span>${c.has_coa ? "Yes" : "No"}</p>
         <p><span class="k">Remark</span>${c.has_remark ? "Yes" : "No"}</p>` : ""}
         ${coverTypesOf(c).length ? `<p><span class="k">Cover</span>${esc(coverTypesOf(c).join(", "))}</p>` : ""}
+        ${categoryOf(c) === "cosplay" && c.description ? `<div class="build-story"><p style="margin:0"><span class="k">Build story</span></p><p style="white-space:pre-wrap;margin:.3rem 0 0">${esc(c.description)}</p></div>` : ""}
         <p><span class="k">Collector</span><button type="button" class="owner-link" data-action="goto-profile" data-id="${c.collector_id}">${esc(shownOwnerName(c))}</button></p>
         ${likesReady ? `<div class="like-row">${likeButtonHtml(c)}<span class="like-note">${likeCountFor(c.id) === 1 ? `1 collector likes this ${wingOf(c).itemNoun}` : `${likeCountFor(c.id)} collectors like this ${wingOf(c).itemNoun}`}</span></div>` : ""}
         ${c.current_value_cents != null && categoryOf(c) !== "cosplay" ? `<p><span class="k">Current value (shared by the collector)</span>${esc(money(c.current_value_cents))}</p>` : ""}
@@ -5315,17 +5348,30 @@ async function onProfileSubmit(e) {
    line and its build stage rides format. Cosplay is
    showcase-only: no graded, no signed, no sell section, no
    private numbers — and the submit never writes a values row
-   for it. */
+   for it. The per-wing collector fields (2026-12-15, modelled
+   on the big catalog sites — CLZ/MyAnimeList, PSA/TCGplayer,
+   hobbyDB/ActionFigure411, PriceCharting, Cosplay.com) add the
+   questions each wing's collectors actually ask: a manga's
+   creator and demographic, a card's rarity, parallel, raw
+   condition and slab company + cert, a figure's universe,
+   scale and year, a game's edition and slab company, a
+   costume's made/bought pick and public build story. Most ride
+   columns that were already there (demographic on line, the
+   parallel / edition / made picks on variant); the rest ride
+   the nine columns of supabase/add-wing-fields.sql. The comic
+   config below is untouched — the comic form is the original. */
 function wingFormConfig(cat) {
   switch (cat) {
     case "manga": return {
       finder: "photo", photoLabel: "Cover photo",
       titleLabel: "Series *", issueLabel: "Volume", issuePlaceholder: "Vol. 3",
-      lineField: null,
+      creatorField: { label: "Creator (author / artist)", placeholder: "Eiichiro Oda" },
+      lineField: { label: "Demographic", placeholder: "Sh\u014dnen", list: MANGA_DEMOGRAPHICS },
       formatLabel: "Format", formatOptions: MANGA_FORMATS,
       editionLabel: "Edition / language", editionPlaceholder: "English",
       editionList: ["English", "Japanese", "1st Edition", "Deluxe Edition"],
       publisherMode: "datalist", publisherLabel: "Publisher", publisherList: MANGA_PUBLISHERS, publisherPlaceholder: "Viz Media",
+      yearField: true,
       variantField: false, coverTypes: false, graded: true, signed: true, privateNumbers: true,
     };
     case "cards": return {
@@ -5336,16 +5382,24 @@ function wingFormConfig(cat) {
       editionLabel: "Edition", editionPlaceholder: "1st Edition",
       editionList: ["1st Edition", "Unlimited", "Shadowless", "Promo"],
       publisherMode: "datalist", publisherLabel: "Game / franchise", publisherList: CARDS_FRANCHISES, publisherPlaceholder: "Pokémon",
-      variantField: false, coverTypes: false, graded: true, signed: true, privateNumbers: true,
+      yearField: true,
+      rarityField: { label: "Rarity", placeholder: "Holo Rare", list: CARDS_RARITIES },
+      variantField: true, variantLabel: "Parallel / variant", variantPlaceholder: "Gold Refractor \u2014 042/149", variantList: [],
+      conditionField: { label: "Condition", options: CARDS_CONDITIONS },
+      graders: CARDS_GRADERS,
+      coverTypes: false, graded: true, signed: true, privateNumbers: true,
     };
     case "figures": return {
       finder: "photo", photoLabel: "Figure photo",
       titleLabel: "Figure / character *", issueLabel: null, issuePlaceholder: "",
+      franchiseField: { label: "Universe", placeholder: "Marvel", list: FIGURES_UNIVERSES },
       lineField: { label: "Line / series", placeholder: "Marvel Legends", list: FIGURES_LINES },
       formatLabel: "Condition", formatOptions: FIGURES_FORMATS,
       editionLabel: "Exclusive / variant", editionPlaceholder: "SDCC Exclusive",
       editionList: ["SDCC Exclusive", "Convention Exclusive", "Store Exclusive", "Chase"],
       publisherMode: "datalist", publisherLabel: "Maker", publisherList: FIGURES_MAKERS, publisherPlaceholder: "Hasbro",
+      yearField: true,
+      scaleField: { label: "Scale", options: FIGURES_SCALES },
       variantField: false, coverTypes: false, graded: false, signed: true, privateNumbers: true,
     };
     case "games": return {
@@ -5356,7 +5410,10 @@ function wingFormConfig(cat) {
       editionLabel: "Region", editionPlaceholder: "NTSC",
       editionList: GAMES_REGIONS,
       publisherMode: "datalist", publisherLabel: "Publisher", publisherList: GAMES_PUBLISHERS, publisherPlaceholder: "Nintendo",
-      variantField: false, coverTypes: false, graded: true, signed: true, privateNumbers: true,
+      yearField: true,
+      variantField: true, variantLabel: "Edition / variant", variantPlaceholder: "First Print", variantList: GAMES_VARIANTS,
+      graders: GAMES_GRADERS,
+      coverTypes: false, graded: true, signed: true, privateNumbers: true,
     };
     case "cosplay": return {
       finder: "photo", photoLabel: "Costume photos",
@@ -5366,6 +5423,8 @@ function wingFormConfig(cat) {
       editionLabel: "Version", editionPlaceholder: "Classic suit",
       editionList: [],
       publisherMode: "none", publisherLabel: "Publisher", publisherList: [], publisherPlaceholder: "",
+      variantSelect: { label: "How it was made", options: COSPLAY_MADE },
+      descriptionField: { label: "Build story", placeholder: "The parts, what you made and what you bought, the events you've worn it to, photo credits\u2026" },
       variantField: false, coverTypes: false, graded: false, signed: false, privateNumbers: false,
     };
     default: return {
@@ -5409,6 +5468,16 @@ function comicFormHtml(c, prefill = null, category = null) {
   // book that isn't in the list, so nothing a member picked ever vanishes.
   const coverTypeSel = c ? coverTypesOf(c) : coverTypesOf(prefill);
   const coverTypeList = [...COVER_TYPES, ...coverTypeSel.filter((t) => !COVER_TYPES.includes(t))];
+  // The per-wing fields' saved picks, with the same rule as the
+  // format list: a saved value that isn't in the stock list stays
+  // on the list, so nothing a member picked ever vanishes.
+  const creatorList = [...new Set([...gallery, ...myComics].map((x) => String(x?.creator || "").trim()).filter(Boolean))].sort();
+  const withSaved = (options, saved) => [...options, ...(saved && !options.includes(saved) ? [saved] : [])];
+  const variantSel = c?.variant || "";
+  const scaleList = cfg.scaleField ? withSaved(cfg.scaleField.options, c?.scale || "") : [];
+  const graderList = cfg.graders ? withSaved(cfg.graders, c?.grader || "") : [];
+  const conditionList = cfg.conditionField ? withSaved(cfg.conditionField.options, c?.condition || "") : [];
+  const madeList = cfg.variantSelect ? withSaved(cfg.variantSelect.options, variantSel) : [];
   return `
     ${prefill ? `<p class="scan-status" style="margin:0 0 .75rem">Pre-filled from Book Search — check it over, then save.</p>` : ""}
     ${!isComic ? `<p class="form-note" style="margin:0 0 .75rem">${W.emoji} ${c ? `This ${W.itemNoun} lives in <strong>${W.hallName}</strong> — its wing stays fixed on edit.` : `Adding to <strong>${W.hallName}</strong>.`}</p>` : ""}
@@ -5443,6 +5512,12 @@ function comicFormHtml(c, prefill = null, category = null) {
       <input class="input" id="cf-title" required maxlength="160" value="${esc(c?.title || prefill?.title || "")}" /></div>
     ${cfg.issueLabel ? `<div class="field"><label class="label" for="cf-issue">${cfg.issueLabel}</label>
       <input class="input" id="cf-issue" maxlength="30" value="${esc(c?.issue || prefill?.issue || "")}" placeholder="${esc(cfg.issuePlaceholder)}" /></div>` : ""}
+    ${cfg.creatorField ? `<div class="field"><label class="label" for="cf-creator">${cfg.creatorField.label}</label>
+      <input class="input" id="cf-creator" maxlength="120" list="cf-creator-list" placeholder="${esc(cfg.creatorField.placeholder)}" value="${esc(c?.creator || "")}" autocomplete="off" />
+      ${creatorList.length ? `<datalist id="cf-creator-list">${creatorList.map((x) => `<option value="${esc(x)}"></option>`).join("")}</datalist>` : ""}</div>` : ""}
+    ${cfg.franchiseField ? `<div class="field"><label class="label" for="cf-franchise">${cfg.franchiseField.label}</label>
+      <input class="input" id="cf-franchise" maxlength="120" list="cf-franchise-list" placeholder="${esc(cfg.franchiseField.placeholder)}" value="${esc(c?.franchise || "")}" />
+      <datalist id="cf-franchise-list">${cfg.franchiseField.list.map((x) => `<option value="${esc(x)}"></option>`).join("")}</datalist></div>` : ""}
     ${cfg.lineField ? `<div class="field"><label class="label" for="cf-line">${cfg.lineField.label}</label>
       <input class="input" id="cf-line" maxlength="120" list="cf-line-list" placeholder="${esc(cfg.lineField.placeholder)}" value="${esc(c?.line || "")}" />
       <datalist id="cf-line-list">${cfg.lineField.list.map((x) => `<option value="${esc(x)}"></option>`).join("")}</datalist></div>` : ""}
@@ -5456,11 +5531,31 @@ function comicFormHtml(c, prefill = null, category = null) {
     : cfg.publisherMode === "datalist" ? `<div class="field"><label class="label" for="cf-publisher">${cfg.publisherLabel}</label>
       <input class="input" id="cf-publisher" maxlength="120" list="cf-pub-list" placeholder="${esc(cfg.publisherPlaceholder)}" value="${esc(c?.publisher || "")}" />
       <datalist id="cf-pub-list">${cfg.publisherList.map((p) => `<option value="${esc(p)}"></option>`).join("")}</datalist></div>` : ""}
-    ${cfg.variantField ? `<div class="field"><label class="label" for="cf-variant">Variant / edition</label>
-      <input class="input" id="cf-variant" maxlength="200" value="${esc(c?.variant || prefill?.variant || "")}" /></div>` : ""}
+    ${cfg.yearField ? `<div class="field"><label class="label" for="cf-year">Release year</label>
+      <input class="input" id="cf-year" type="number" min="1800" max="2100" step="1" inputmode="numeric" placeholder="1997" value="${esc(c?.release_year ?? "")}" /></div>` : ""}
+    ${cfg.scaleField ? `<div class="field"><label class="label" for="cf-scale">${cfg.scaleField.label}</label>
+      <select class="input" id="cf-scale"><option value="" ${!c?.scale ? "selected" : ""}>—</option>${scaleList.map((s) => `<option value="${esc(s)}" ${s === (c?.scale || "") ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></div>` : ""}
+    ${cfg.rarityField ? `<div class="field"><label class="label" for="cf-rarity">${cfg.rarityField.label}</label>
+      <input class="input" id="cf-rarity" maxlength="60" list="cf-rarity-list" placeholder="${esc(cfg.rarityField.placeholder)}" value="${esc(c?.rarity || "")}" />
+      <datalist id="cf-rarity-list">${cfg.rarityField.list.map((x) => `<option value="${esc(x)}"></option>`).join("")}</datalist></div>` : ""}
+    ${cfg.variantField ? `<div class="field"><label class="label" for="cf-variant">${cfg.variantLabel || "Variant / edition"}</label>
+      <input class="input" id="cf-variant" maxlength="200" ${cfg.variantPlaceholder ? `placeholder="${esc(cfg.variantPlaceholder)}"` : ""} ${cfg.variantList && cfg.variantList.length ? `list="cf-variant-list"` : ""} value="${esc(c?.variant || prefill?.variant || "")}" />
+      ${cfg.variantList && cfg.variantList.length ? `<datalist id="cf-variant-list">${cfg.variantList.map((x) => `<option value="${esc(x)}"></option>`).join("")}</datalist>` : ""}</div>` : ""}
+    ${cfg.variantSelect ? `<div class="field"><label class="label" for="cf-variant">${cfg.variantSelect.label}</label>
+      <select class="input" id="cf-variant"><option value="" ${!variantSel ? "selected" : ""}>—</option>${madeList.map((s) => `<option value="${esc(s)}" ${s === variantSel ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></div>` : ""}
+    ${cfg.descriptionField ? `<div class="field"><label class="label" for="cf-description">${cfg.descriptionField.label}</label>
+      <textarea class="input" id="cf-description" rows="4" maxlength="2000" placeholder="${esc(cfg.descriptionField.placeholder)}">${esc(c?.description || "")}</textarea>
+      <p class="form-note" style="margin:.35rem 0 0">Public — this story shows on your costume's page for everyone to read.</p></div>` : ""}
+    ${cfg.conditionField ? `<div class="field" id="cf-condition-wrap" ${gradeNum ? 'style="display:none"' : ""}><label class="label" for="cf-condition">${cfg.conditionField.label}</label>
+      <select class="input" id="cf-condition"><option value="" ${!c?.condition ? "selected" : ""}>—</option>${conditionList.map((s) => `<option value="${esc(s)}" ${s === (c?.condition || "") ? "selected" : ""}>${esc(s)}</option>`).join("")}</select>
+      <p class="form-note" style="margin:.35rem 0 0">For a raw card — tick Graded below instead if it's in a slab.</p></div>` : ""}
     ${cfg.graded ? `<div class="field"><label class="check"><input type="checkbox" id="cf-graded" ${gradeNum ? "checked" : ""} /> Graded</label>
       <div id="cf-grade-wrap" ${gradeNum ? "" : 'style="display:none"'} style="margin-top:.45rem"><label class="label" for="cf-grade">Grade (1.0 to 10.0)</label>
-        <input class="input" id="cf-grade" type="number" min="1" max="10" step="0.1" inputmode="decimal" placeholder="9.8" list="cf-grade-steps" value="${esc(gradeNum)}" ${gradeNum ? "" : "disabled"} /></div>
+        <input class="input" id="cf-grade" type="number" min="1" max="10" step="0.1" inputmode="decimal" placeholder="9.8" list="cf-grade-steps" value="${esc(gradeNum)}" ${gradeNum ? "" : "disabled"} />
+        ${cfg.graders ? `<div style="margin-top:.45rem"><label class="label" for="cf-grader">Grading company</label>
+          <select class="input" id="cf-grader"><option value="" ${!c?.grader ? "selected" : ""}>—</option>${graderList.map((s) => `<option value="${esc(s)}" ${s === (c?.grader || "") ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></div>
+        <div style="margin-top:.45rem"><label class="label" for="cf-cert">Cert number</label>
+          <input class="input" id="cf-cert" maxlength="60" value="${esc(c?.cert_number || "")}" placeholder="The number on the slab label" /></div>` : ""}</div>
       <datalist id="cf-grade-steps">${GRADE_STEPS.map((g) => `<option value="${esc(g)}"></option>`).join("")}</datalist></div>` : ""}
     ${cfg.signed ? `<div class="field" style="display:flex;gap:1.25rem;flex-wrap:wrap"><label class="check"><input type="checkbox" id="cf-signed" ${c?.is_signed ? "checked" : ""} /> Signed</label><label class="check"><input type="checkbox" id="cf-remark" ${c?.has_remark ? "checked" : ""} /> Has a remark</label></div>
     <div class="field" id="cf-signedby-wrap" ${c?.is_signed ? "" : 'style="display:none"'}><label class="label" for="cf-signedby">Signed by (artist name)</label>
@@ -5584,6 +5679,11 @@ function openComicForm(comicId = null, prefill = null, category = null) {
     const on = e.target.checked;
     $("#cf-grade-wrap").style.display = on ? "" : "none";
     $("#cf-grade").disabled = !on;
+    // A card's raw Condition pick and its slab fields trade places
+    // with the tick: raw shows the condition, graded shows the
+    // grade, company and cert (all inside the grade wrap above).
+    const condWrap = $("#cf-condition-wrap");
+    if (condWrap) condWrap.style.display = on ? "none" : "";
     if (on) $("#cf-grade").focus();
   });
   const signedByInput = $("#cf-signedby");
@@ -5648,10 +5748,11 @@ async function uploadCover(file, comicId) {
 // supabase/add-has-remark.sql, cover_type via supabase/add-cover-type.sql,
 // signed_by via supabase/add-signed-by.sql, extra_photos + has_coa via
 // supabase/add-extra-photos-coa.sql, payment_methods + payment_other +
-// open_to_trades via supabase/add-market-trades.sql).
+// open_to_trades via supabase/add-market-trades.sql, and the nine
+// per-wing collector columns via supabase/add-wing-fields.sql).
 // Until that SQL runs, PostgREST answers PGRST204 and names the column in
 // the message — the save then drops just that field and goes through.
-const OPTIONAL_COMIC_COLUMNS = ["extra_photos", "has_coa", "cover_type", "signed_by", "has_remark", "payment_methods", "payment_other", "open_to_trades", "category", "format", "edition", "line"];
+const OPTIONAL_COMIC_COLUMNS = ["extra_photos", "has_coa", "cover_type", "signed_by", "has_remark", "payment_methods", "payment_other", "open_to_trades", "category", "format", "edition", "line", "release_year", "creator", "franchise", "scale", "rarity", "grader", "cert_number", "condition", "description"];
 function missingColumnOf(error, payload) {
   if (!error) return null;
   const msg = error.message || "";
@@ -5716,11 +5817,13 @@ async function onComicSubmit(e) {
       format: val("#cf-format") !== null ? val("#cf-format") : (prior?.format || ""),
       edition: val("#cf-edition") !== null ? val("#cf-edition").trim() : (prior?.edition || ""),
       line: val("#cf-line") !== null ? val("#cf-line").trim() : (prior?.line || ""),
-      // The Variant box and the cover-type chips are comics-only
-      // furniture and aren't in the other wings' forms at all — a
-      // non-comic save keeps whatever those columns already hold,
-      // never wipes them.
-      variant: isComicForm ? val("#cf-variant").trim() : (prior?.variant || ""),
+      // The variant box reads wherever the wing's form has it —
+      // a comic's Variant / edition, a card's Parallel, a game's
+      // Edition, a costume's How-it-was-made pick — and where a
+      // form has no such box (manga, figures) the save keeps
+      // whatever the column already holds, never wipes it. The
+      // cover-type chips are comics-only furniture.
+      variant: val("#cf-variant") !== null ? val("#cf-variant").trim() : (prior?.variant || ""),
       grade,
       is_signed: chk("#cf-signed"),
       signed_by: chk("#cf-signed") ? val("#cf-signedby").trim() : "",
@@ -5746,6 +5849,34 @@ async function onComicSubmit(e) {
       // a new item just gets one from the palette.
       cover_color: comicId ? (myComics.find((x) => x.id === comicId)?.cover_color || pickTileColor()) : pickTileColor(),
     };
+    // The per-wing collector fields (add-wing-fields.sql) ride
+    // non-comic saves only — the comic payload stays exactly the
+    // key set it has always been. Each read tolerates the wing's
+    // form not having the element and falls back to what the item
+    // already holds, so a wing save can't wipe another wing's
+    // columns; until the SQL runs, OPTIONAL_COMIC_COLUMNS drops
+    // any of these the database doesn't know yet, one by one.
+    if (!isComicForm) {
+      const yearRaw = val("#cf-year");
+      if (yearRaw !== null && yearRaw.trim() !== "") {
+        const y = Number(yearRaw);
+        if (!Number.isInteger(y) || y < 1800 || y > 2100) throw new Error("Release year needs to be a year between 1800 and 2100 — or leave it blank.");
+        fields.release_year = y;
+      } else {
+        fields.release_year = yearRaw !== null ? null : (prior?.release_year ?? null);
+      }
+      fields.creator = val("#cf-creator") !== null ? val("#cf-creator").trim() : (prior?.creator || "");
+      fields.franchise = val("#cf-franchise") !== null ? val("#cf-franchise").trim() : (prior?.franchise || "");
+      fields.scale = val("#cf-scale") !== null ? val("#cf-scale") : (prior?.scale || "");
+      fields.rarity = val("#cf-rarity") !== null ? val("#cf-rarity").trim() : (prior?.rarity || "");
+      fields.grader = val("#cf-grader") !== null ? val("#cf-grader") : (prior?.grader || "");
+      fields.cert_number = val("#cf-cert") !== null ? val("#cf-cert").trim() : (prior?.cert_number || "");
+      fields.condition = val("#cf-condition") !== null ? val("#cf-condition") : (prior?.condition || "");
+      // The build story is written for cosplay only — it's the
+      // one public text a costume has. Every other wing keeps
+      // whatever the column holds (always empty today).
+      fields.description = isCosplay ? (val("#cf-description") ?? "") : (prior?.description || "");
+    }
     if (!fields.title) throw new Error(W.titleError);
     let id = comicId;
     let payload = { ...fields };

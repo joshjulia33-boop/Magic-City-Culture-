@@ -320,13 +320,42 @@ create table if not exists public.comics (
   -- finish, a figure's condition, a game's completeness, a
   -- costume's build stage); edition is edition / language /
   -- region / version note, free text; line is the wing's set /
-  -- line / platform / source series. A manga's volume number and
-  -- a card's number ride the issue column ("Vol. 3", "#4").
+  -- line / platform / source series (and a manga's demographic).
+  -- A manga's volume number and a card's number ride the issue
+  -- column ("Vol. 3", "#4"); a card's parallel and a game's
+  -- edition ride variant.
   category            text not null default 'comic'
                       check (category in ('comic', 'manga', 'cards', 'figures', 'games', 'cosplay')),
   format              text not null default '',
   edition             text not null default '',
   line                text not null default '',
+  -- Per-wing collector fields (see add-wing-fields.sql): the
+  -- questions a collector of that item expects, modeled on the big
+  -- catalog sites. All public-safe shelf data; none of it is money
+  -- or purchase detail. Comics write none of them — the comic form
+  -- is unchanged.
+  --   release_year — the year the item itself came out (figures,
+  --     cards, games, manga). NULL = not stated.
+  --   creator — a manga's author / artist.
+  --   franchise — a figure's universe (Marvel, DC Comics, …).
+  --   scale — a figure's scale (1:6, 1:12, …).
+  --   rarity — a card's rarity (Common, Secret Rare, …).
+  --   grader / cert_number — the grading company and the slab's
+  --     certification number for graded cards and games (the grade
+  --     itself stays in grade).
+  --   condition — a raw card's condition (TCGplayer scale).
+  --   description — a costume's public build story (cosplay has no
+  --     private text anywhere else; it writes no values row).
+  release_year        integer
+                      check (release_year is null or release_year between 1800 and 2100),
+  creator             text not null default '',
+  franchise           text not null default '',
+  scale               text not null default '',
+  rarity              text not null default '',
+  grader              text not null default '',
+  cert_number         text not null default '',
+  condition           text not null default '',
+  description         text not null default '',
   status              text not null default 'owned'
                       check (status in ('owned', 'for_sale', 'sold', 'wishlist')),
   cover_color         text not null default '#FF2E88',
@@ -1352,7 +1381,16 @@ select cm.id,
        cm.category,
        cm.format,
        cm.edition,
-       cm.line
+       cm.line,
+       cm.release_year,
+       cm.creator,
+       cm.franchise,
+       cm.scale,
+       cm.rarity,
+       cm.grader,
+       cm.cert_number,
+       cm.condition,
+       cm.description
 from public.comics cm
 join public.collectors col on col.id = cm.collector_id
 left join public.comic_values cv on cv.comic_id = cm.id;
@@ -1381,7 +1419,16 @@ select cm.id as comic_id,
        cm.category,
        cm.format,
        cm.edition,
-       cm.line
+       cm.line,
+       cm.release_year,
+       cm.creator,
+       cm.franchise,
+       cm.scale,
+       cm.rarity,
+       cm.grader,
+       cm.cert_number,
+       cm.condition,
+       cm.description
 from public.comics cm
 join public.collectors col on col.id = cm.collector_id
 where cm.status = 'for_sale';
