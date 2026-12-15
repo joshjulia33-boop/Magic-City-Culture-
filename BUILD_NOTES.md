@@ -4286,3 +4286,38 @@ At Joshua's direction, the site's public name changed from **Magic City Culture*
   gone too. The redrawn MAGIC CITY FANDOM artwork (commit `57547cce`)
   is what currently sits in `logo.js`, so the backdrop shows the new
   name's art, not the old CULTURE lettering.
+
+## New-look PREVIEW page (2026-12-15)
+
+- Joshua asked to judge the proposed new colour scheme on the **real,
+  live site** rather than in mockup pictures (the picture mockups read
+  as "too cartoony"). So the new look ships as a separate preview page,
+  `web/preview.html`, that loads the exact same app and data as
+  `index.html` — same scripts, same Supabase — with the new design
+  applied only there. The live homepage is byte-unchanged.
+- The design is one override sheet, `web/preview.css`, linked after
+  `styles.css` by `preview.html` only (styles.css and app.js are not
+  edited): deep navy ground/panels (#101c33 / #18294a), warm cream
+  cards (#f7efdc, ink #1d2a33), sunny yellow (#ffc72c) for the masthead
+  brand and the KEY/grail badges, comic red (#e01f26) for primary
+  buttons, the pressed nav tab, the active COMICS wing tab and the hot
+  badges, and bright blue (#2d7ff9) + teal (#0f766e) alternating on the
+  other pressed wing tabs. A red "★ PREVIEW — NEW LOOK ★" banner sits
+  at the very top of the page so it can't be mistaken for the homepage.
+- The backdrop changes too: `web/preview-backdrop.js` carries the
+  photorealistic convention-floor photo (re-encoded from
+  `backdrop-options/` at 1600px wide, WebP, ~199 KB) as
+  `window.MCC_PREVIEW_BACKDROP`, and a small inline script in
+  `preview.html` sets it on `#site-backdrop` after app.js's branding
+  init puts the logo art there (a MutationObserver re-applies it for
+  the first seconds). `preview.css` raises the backdrop opacity from
+  0.07 to 0.18 with a slight dim, so the photo reads behind the page
+  while the navy ground tints it and text stays readable.
+- Verified before the push at phone width (390px, headless Chrome,
+  real data): palette computed values match the blend, the backdrop is
+  the photo (not the logo), document width equals the viewport — no
+  horizontal scroll — and the cream cards / navy panels stay readable
+  through the hero, The Counter and Cover Battle.
+- If Joshua approves the look, the promotion path is mechanical: fold
+  `preview.css`'s rules into `styles.css`, point the backdrop swap at
+  `index.html`, and retire the preview files.

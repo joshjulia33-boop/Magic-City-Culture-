@@ -1,0 +1,272 @@
+/* ==========================================================================
+   PREVIEW ONLY — the new-look override sheet (2026-12-15)
+   Loaded ONLY by preview.html, after styles.css. The live index.html
+   never links this file, so the real homepage keeps the noir skin.
+   The blend Joshua approved from the samples: a deep navy ground, warm
+   cream cards, sunny yellow for the brand and the key badges, comic red
+   for the primary buttons and the hot badges, and bright blue + teal
+   taking turns on the wing tabs. Layout is untouched — this sheet only
+   repaints. The convention photo backdrop is preview-backdrop.js,
+   applied by the inline script at the foot of preview.html.
+   ========================================================================== */
+
+/* ---------- the preview banner ---------- */
+.preview-banner {
+  background: #e01f26; color: #fff;
+  border-bottom: 3px solid #ffc72c;
+  text-align: center; padding: 0.5rem 0.75rem;
+  font-family: var(--font-display); font-size: 13px; font-weight: 600;
+  letter-spacing: 0.22em;
+}
+
+/* ---------- the palette ---------- */
+:root {
+  --bg: #101c33;
+  --surface: #18294a;
+  --surface-alt: #21365e;
+  --text: #f7efdc;
+  --dim: #b7c5da;
+  --dimmer: #7e93b3;
+  --border: #33507e;
+  --accent: #e01f26;
+  --accent-soft: #ff8a75;
+  --blue: #2d7ff9;
+  --orange: #ffc72c;
+  --ink: #0a1322;
+  --gold-line: #ffc72c;
+  --narr: #e9dfc6;
+}
+
+/* ---------- the ground & the photo backdrop ----------
+   The pink bloom over the old ground becomes a warm yellow glow, and
+   the backdrop photo rides a little stronger than the logo art did
+   (0.07 -> 0.18), cooled and dimmed a touch so the cream text stays
+   readable over it; the navy ground shows through it as the tint. */
+body {
+  background-image: radial-gradient(120% 55% at 50% -8%, rgba(255, 199, 44, 0.10), rgba(255, 199, 44, 0) 60%);
+}
+.site-backdrop {
+  opacity: 0.18;
+  filter: brightness(0.82) saturate(1.05);
+}
+
+/* ---------- masthead ---------- */
+header.site {
+  background: rgba(13, 23, 43, 0.96);
+  border-bottom: 2px solid #ffc72c;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
+}
+.masthead {
+  color: #ffc72c;
+  -webkit-text-stroke: 1.5px #0a1322;
+  text-shadow: 0 0 22px rgba(255, 199, 44, 0.35), 0 2px 0 rgba(0, 0, 0, 0.55);
+}
+.issue-box { border-color: #33507e; color: var(--dim); }
+.issue-box .ib-dot { background: #e01f26; }
+
+/* ---------- nav & controls ---------- */
+.nav-btn {
+  background: #18294a; border-color: #33507e; color: var(--dim);
+  box-shadow: none;
+}
+.nav-btn[aria-pressed="true"] {
+  background: #e01f26; color: #fff; border-color: #ffc72c;
+  box-shadow: inset 0 -2px 0 #ffc72c;
+}
+.btn-pink { background: #e01f26; color: #fff; border-color: #a3121a; }
+.btn-blue { background: rgba(45, 127, 249, 0.14); color: #8dbcff; border-color: #2d7ff9; }
+.btn-ghost { background: #21365e; color: var(--text); border-color: #33507e; }
+.btn-danger { background: rgba(224, 31, 38, 0.12); color: #ffb3ab; border-color: #8c2b2b; }
+.chip { background: #18294a; border-color: #33507e; color: var(--dim); box-shadow: none; }
+.chip[aria-pressed="true"] {
+  background: #e01f26; color: #fff; border-color: #ffc72c; box-shadow: none;
+}
+.tabs button { background: #18294a; border-color: #33507e; color: var(--dim); box-shadow: none; }
+.tabs button[aria-pressed="true"] {
+  background: #e01f26; color: #fff; border-color: #ffc72c; box-shadow: none;
+}
+.msg-font-chip[aria-pressed="true"] { box-shadow: 0 0 8px rgba(255, 199, 44, 0.45); }
+.input { background: #0d1830; border-color: #33507e; color: var(--text); }
+.input:focus { border-color: #ffc72c; box-shadow: 0 0 0 1px rgba(255, 199, 44, 0.45); }
+#radar-artist { background: #0d1830; border-color: #33507e; color: var(--text); }
+#radar-artist:focus { border-color: #ffc72c; box-shadow: 0 0 0 1px rgba(255, 199, 44, 0.45); }
+
+/* ---------- the entrance ---------- */
+.hero {
+  border-color: #ffc72c;
+  background: linear-gradient(180deg, rgba(255, 199, 44, 0.10), rgba(45, 127, 249, 0.06) 55%, rgba(45, 127, 249, 0) 80%), var(--surface);
+}
+.hero-bulbs {
+  background-image: linear-gradient(90deg, rgba(255, 199, 44, 0), rgba(255, 199, 44, 0.75) 30%, rgba(224, 31, 38, 0.75) 70%, rgba(255, 199, 44, 0));
+}
+.neon-text { color: #f7efdc; text-shadow: 0 0 16px rgba(255, 199, 44, 0.35); }
+.hero .presents { color: #ffc72c; }
+.hero .tagline {
+  background: #f7efdc; color: #1d2a33;
+  border-color: #d8c896; border-left: 3px solid #e01f26;
+}
+.hero .tagline .blue { color: #1663d9; }
+.hero .hero-energy { color: #ffc72c; }
+.btn-marquee {
+  background: #e01f26; color: #fff; border-color: #ffc72c;
+}
+.btn-marquee:hover { background: #b8151c; }
+.stat-chips span { background: #21365e; border-color: #33507e; color: var(--text); }
+.intro-card {
+  background: linear-gradient(180deg, rgba(255, 199, 44, 0.06), rgba(45, 127, 249, 0.03) 55%, rgba(45, 127, 249, 0) 80%), #18294a;
+  border-color: #33507e;
+}
+.intro-kicker { color: #ffc72c; }
+.intro-frame, .founder-frame {
+  border-color: #33507e; background: #0d1830;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5), 0 0 22px rgba(255, 199, 44, 0.14);
+}
+.intro-video, .founder-video { background: #0d1830; }
+.intro-close { border-color: #33507e; background: rgba(13, 23, 43, 0.85); color: var(--text); }
+.founder-panel-tag { background: #0d1830; color: #ffc72c; border-color: #ffc72c; }
+.founder-play-icon { background: rgba(13, 23, 43, 0.72); border-color: #ffc72c; }
+.founder-play-label { background: rgba(13, 23, 43, 0.85); border-color: #33507e; }
+@keyframes intro-enter-pulse {
+  50% { transform: translateY(-3px) scale(1.04); box-shadow: 0 0 22px rgba(255, 199, 44, 0.5); }
+}
+
+/* ---------- navy panels ---------- */
+.main-stage {
+  border-color: #33507e;
+  background: linear-gradient(180deg, rgba(255, 199, 44, 0.05), rgba(255, 199, 44, 0) 60%), var(--surface);
+}
+.stage-sign::before, footer.site::before, .market-closed::before {
+  background-image: linear-gradient(90deg, rgba(255, 199, 44, 0), rgba(255, 199, 44, 0.55) 30%, rgba(224, 31, 38, 0.55) 70%, rgba(255, 199, 44, 0));
+}
+.stage-card { background: #16263f; border-color: #33507e; }
+.stage-tag { background: #0d1830; color: #ffc72c; border-color: #8a6d1f; }
+.stage-tag.hot { background: #e01f26; color: #fff; border-color: #a3121a; }
+.stage-tag.gold, .stage-tag.blue { background: #0d1830; color: #ffc72c; border-color: #8a6d1f; }
+.stage-thumb { border-color: #33507e; }
+.fm-plaque { background: #18294a; border-color: #33507e; color: var(--text); }
+.fm-card.alt .fm-plaque { background: #18294a; border-color: rgba(255, 199, 44, 0.45); }
+.fm-card:hover .fm-plaque, .fm-card:focus-visible .fm-plaque { border-color: #ffc72c; }
+.fm-kicker { color: #ffc72c; }
+.fm-host-img, .vault-host-img, .founder-shelf-img { border-color: #33507e; background: #0d1830; }
+.badge-card { background: #18294a; border-color: #33507e; color: var(--text); }
+.badge-card .bc-band { color: #ffc72c; border-color: #ffc72c; }
+.counter { border-color: #33507e; }
+.counter-panel { background: #16263f; border-color: #2b4470; }
+.counter-head { border-bottom-color: #2b4470; }
+.counter-row { background: #1d3157; border-color: #2b4470; color: var(--text); }
+a.counter-row:hover, a.counter-row:focus-visible { border-color: #ffc72c; }
+.counter-more { color: #ff8a75; }
+.counter-more:hover, .counter-more:focus-visible { color: #ffc72c; }
+.wall { border-color: #ffc72c; }
+.wall-sign { color: #ffc72c; }
+.founder-word { background: #16263f; border-color: #33507e; }
+.fw-img { border-color: #33507e; }
+.fw-tag { color: #ffc72c; }
+.first-book { background: #16263f; }
+.door-btn { background: #18294a; border-color: #33507e; color: var(--text); }
+.door-btn:hover, .door-btn:focus-visible { border-color: #ffc72c; background: rgba(255, 199, 44, 0.08); }
+.wing-room-head { background: #16263f; }
+.wing-choice { background: #16263f; }
+.wing-choice:hover, .wing-choice:focus-visible { border-color: #ffc72c; }
+.values-panel { border-color: #33507e; }
+.values-panel .vp-tag { background: #0d1830; border-color: #33507e; color: #ffc72c; }
+.values-grid > div { background: #16263f; border-color: #33507e; }
+.qr-wrap { border-color: #33507e; }
+.ff-group-title, .stat-group-title { background: #16263f; border-color: #33507e; }
+.friend-item, .msg-row, .pick-row, .want-row, .admin-row,
+.report-row, .offer-side, .extra-photo-item { border-color: #2b4470; }
+.extra-photos, .sell-trade { border-color: #33507e; }
+.import-row { border-color: #2b4470; }
+.poll-panel { border-color: #33507e; }
+.poll-opt { background: #16263f; border-color: #33507e; }
+.poll-opt.mine { border-color: #e01f26; }
+.onthisday-card { border-color: #33507e; border-left-color: #2d7ff9; }
+.reads-panel, .reads-card { border-color: #33507e; }
+.reads-cover { border-color: #33507e; }
+.modal { background: #16263f; border-color: #33507e; }
+.modal-backdrop { background: rgba(5, 9, 18, 0.82); }
+.detail-photo-main { background: #0d1830; border-color: #33507e; }
+.photo-thumb[aria-pressed="true"] { box-shadow: 0 0 0 1px #ffc72c; }
+.notice { background: #2a1215; }
+.market-closed { border-color: #33507e; }
+.target-card[aria-pressed="true"] { border-color: #2d7ff9; box-shadow: 0 0 0 1px #2d7ff9; }
+
+/* ---------- boards, signings, grails, the vault ---------- */
+.heat, .upc { border-color: #33507e; }
+.heat-cover, .upc-cover { border-color: #33507e; }
+.heat-arrow, .upc-arrow { background: rgba(16, 28, 51, 0.92); border-color: #33507e; color: var(--text); }
+.heat-badge { background: #e01f26; color: #fff; border-color: #a3121a; }
+.upc-badge { background: #0d1830; color: #8dbcff; border-color: #2d7ff9; }
+.upc-date { color: #ffc72c; border-color: #8a6d1f; }
+.radar-card { border-color: #33507e; }
+.radar-alerts { background: #241c0c; border-color: #8a6d1f; }
+.grail-week, .key-notes, .key-own-banner, .vault-entry { border-color: #ffc72c; }
+.key-type { border-color: #33507e; }
+.key-desc { color: #f0e9d6; }
+
+/* ---------- people, shelves, small furniture ---------- */
+.avatar { border-color: #33507e; }
+.table-line {
+  border-color: rgba(255, 199, 44, 0.5);
+  background: rgba(255, 199, 44, 0.08); color: #ffc72c;
+}
+.founder-mystery { color: #c9cfda; }
+.founder-tag { background: #241c0c; border-color: #8a6d1f; color: #ffc72c; }
+.group-head { border-bottom-color: #2b4470; }
+.battle-champ { background: #241c0c; color: #ffc72c; }
+.cover { background: #0d1830; }
+.shop-img { background: #0d1830; }
+
+/* ---------- cream cards ----------
+   The collector cards leave the navy and sit on warm cream paper,
+   dark ink on top — the covers pop against it and the text stays
+   readable at a glance. Links inside go deep blue, prices and
+   for-sale lines go comic red, quiet lines go warm grey. */
+.card, .collector-card, .order-card, .offer-card, .target-card,
+.pull-card, .battle-side, .reads-card {
+  background: #f7efdc; color: #1d2a33; border-color: #d8c896;
+}
+.card .owner-link, .card .worth, .card .pay-line { color: #1663d9; }
+.card .shop-cta { color: #1663d9; }
+.card .forsale, .card .shop-price { color: #e01f26; }
+.card .sold-tag { color: #6b6250; }
+.card .wing-meta { color: #5c5340; }
+.shop-card { color: #1d2a33; }
+.pull-card { box-shadow: none; }
+.pull-card:hover, .pull-card:focus-visible { border-color: #e01f26; }
+.pull-owner { color: #1663d9; }
+.battle-meta { color: #6b6250; }
+.battle-pct { color: #1d2a33; }
+.battle-bar { background: #e0d3a8; }
+.battle-voted { color: #1663d9; }
+.battle-side.mine { border-color: #e01f26; }
+
+/* ---------- badges ----------
+   Key and grail badges wear the sunny yellow; the hot and sale
+   badges wear the comic red. (Category badges keep their own
+   colours — they already pop.) */
+.badge.key { background: #ffc72c; color: #231600; border: none; }
+.badge.grail { background: #ffc72c; color: #231600; border-color: #a3121a; }
+.badge.sale { background: #e01f26; color: #fff; }
+.friend-state.hot { background: #ffc72c; color: #231600; border-color: #8a6d1f; }
+.radar-card.hot { border-color: #ffc72c; }
+
+/* ---------- the wing tab bar ----------
+   Every wing keeps its bordered box; the wing you're standing in
+   fills with colour — COMICS in comic red, blue and teal taking
+   turns down the row, each rimmed in sunny yellow. */
+.wing-tab { background: #18294a; border-color: #33507e; color: var(--text); }
+.wing-tab:hover, .wing-tab:focus-visible { border-color: #ffc72c; }
+.wing-tab-count { background: #0d1830; color: var(--text); }
+.wing-tab[aria-pressed="true"] { border-color: #ffc72c; color: #fff; }
+.wing-tab[data-wing="comic"][aria-pressed="true"] { background: #e01f26; }
+.wing-tab[data-wing="manga"][aria-pressed="true"] { background: #0f766e; }
+.wing-tab[data-wing="cards"][aria-pressed="true"] { background: #2d7ff9; }
+.wing-tab[data-wing="figures"][aria-pressed="true"] { background: #0f766e; }
+.wing-tab[data-wing="games"][aria-pressed="true"] { background: #2d7ff9; }
+.wing-tab[data-wing="cosplay"][aria-pressed="true"] { background: #0f766e; }
+.wing-tab[aria-pressed="true"] .wing-tab-count { background: rgba(10, 19, 34, 0.55); color: #fff; }
+
+/* ---------- footer ---------- */
+footer.site { border-top-color: #33507e; }
+.footer-links button { background: #18294a; border-color: #33507e; color: var(--text); box-shadow: none; }
