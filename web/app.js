@@ -2168,7 +2168,7 @@ function offerCardHtml(o) {
       <div style="flex:1;min-width:12rem">
         <p class="of-title" style="font-weight:800;margin:0">${sentByMe ? `Your offer for ${esc(targetTitle)}` : `${esc(other ? shownName(other) : "A member")} wants ${esc(targetTitle)}`}</p>
         <p class="of-meta">${sentByMe ? `To ${esc(other ? shownName(other) : "—")}` : `From ${esc(other ? shownName(other) : "—")}`} • ${esc(orderDateLabel(o.created_at))}${o.parent_offer_id ? " • Counter-offer" : ""}</p>
-        ${o.message ? `<p class="of-meta" style="color:#c9c5ef">“${esc(o.message)}”</p>` : ""}
+        ${o.message ? `<p class="of-meta" style="color:#e3d5ff">“${esc(o.message)}”</p>` : ""}
       </div>
       <span class="order-status ${o.status}">${o.status.toUpperCase()}</span>
     </div>
@@ -3075,7 +3075,7 @@ function viewProfileHtml(collectorId) {
         ${profilePagesReady && p.collecting_since ? `<p class="collecting-line">🧭 Collecting since ${esc(String(p.collecting_since))}</p>` : ""}
         <p class="table-line">🎨 ARTIST ALLEY — ${p.is_founder ? "THE FOUNDER'S TABLE" : "THIS COLLECTOR'S TABLE"}</p>
         ${p.is_founder ? `<p class="founder-mystery">The Founder sees all.</p>` : ""}
-        ${p.bio ? `<p style="margin:.4rem 0 0;font-size:14px;color:#c9c5ef">${esc(p.bio)}</p>` : ""}
+        ${p.bio ? `<p style="margin:.4rem 0 0;font-size:14px;color:#e3d5ff">${esc(p.bio)}</p>` : ""}
       </div>
       ${p.is_founder ? `<img class="founder-shelf-img" src="${window.MCC_FOUNDER_PORTRAIT || ""}" alt="The Founder" loading="lazy" />` : ""}
     </div>
@@ -4879,7 +4879,7 @@ function commentsSectionHtml(c) {
     const mine = !!myProfile && cm.author_id === myProfile.id;
     const canDelete = mine || !!myProfile?.is_founder;
     return `<div class="comment-row">
-      ${a ? avatarHtml(a, "sm") : `<span class="avatar sm" style="background:#55517e" aria-hidden="true">?</span>`}
+      ${a ? avatarHtml(a, "sm") : `<span class="avatar sm" style="background:#2a1542" aria-hidden="true">?</span>`}
       <div class="comment-main">
         <p class="comment-meta">${a ? `<button type="button" class="owner-link" data-action="goto-profile" data-id="${a.id}">${esc(shownName(a))}</button> <span class="comment-handle">@${esc(a.handle)}</span>` : `<span class="comment-handle">A collector</span>`} <span class="comment-when">${esc(msgWhen(cm.created_at))}</span></p>
         <p class="comment-body">${esc(cm.body)}</p>

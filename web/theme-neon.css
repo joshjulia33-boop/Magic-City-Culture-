@@ -272,3 +272,65 @@ a.counter-row:hover, a.counter-row:focus-visible { border-color: #ff9e00; }
 /* ---------- footer ---------- */
 footer.site { border-top-color: #3a1f5d; }
 .footer-links button { background: #1e0f30; border-color: #3a1f5d; color: var(--text); box-shadow: none; }
+
+/* ---------- whole-site rollout (2026-12-16) ----------
+   The corners the first neon pass didn't reach: surfaces that
+   only exist past the front page (the book detail modal, the
+   vault's key notes, order and status pills in the Dealers Room
+   and Admin, the Pre-Show's own ground) plus a few stragglers
+   the base sheet painted in the old golds and lavenders. Same
+   palette, same roles: amber for gold's old jobs, teal for the
+   "done / go" states, deep plum for the muted ones, soft
+   lavender wherever the old lavender text sat. (Per-item data
+   colours — cover tiles, member avatars, message bubbles — and
+   the key-type / cover-type category colours keep their own
+   colours by design, exactly as in the sheets before this one.) */
+
+/* the Pre-Show's ground itself */
+.intro { background: #12081c; }
+
+/* heat board prices & signing alerts: the old pale gold goes neon amber */
+.heat-price { color: #ff9e00; }
+.radar-alerts p { color: #ff9e00; }
+
+/* the vault's key notes panel */
+.key-notes {
+  background: linear-gradient(180deg, rgba(255, 158, 0, 0.10), rgba(255, 158, 0, 0.02) 60%), var(--surface);
+}
+.key-notes-head { color: #ff9e00; }
+.key-own { color: #ff9e00; }
+.key-own-banner { background: rgba(255, 158, 0, 0.13); color: #ff9e00; }
+
+/* badges & status pills: COA joins the key badges in amber;
+   sold goes quiet plum; trade and the done-states go neon teal;
+   shipped rides amber; the cancelled family goes muted plum */
+.badge.coa { background: #ff9e00; color: #231600; }
+.badge.sold { background: #3a1f5d; color: #e3d5ff; }
+.badge.trade { background: #00ffd0; color: #12081c; }
+.order-status.shipped { background: #ff9e00; color: #231600; }
+.order-status.received, .order-status.completed, .order-status.accepted { background: #00ffd0; color: #12081c; }
+.order-status.cancelled, .order-status.declined, .order-status.withdrawn { background: #3a1f5d; color: #e3d5ff; }
+.friend-state.ok { background: #00ffd0; border-color: #00ffd0; color: #12081c; }
+
+/* milestone chips on the featured-member card */
+.milestone-badge { background: #150a26; }
+.milestone-badge.graded { border-color: #ff9e00; color: #ff9e00; }
+
+/* quiet text that still wore the old lavender */
+.collector-card .cbio { color: #e3d5ff; }
+.report-row .report-reason { color: #e3d5ff; }
+
+/* thumb wells in the detail modal, pickers and admin rows */
+.photo-thumb, .lp-thumb { background: #150a26; }
+.pick-row img, .admin-row img { background: #150a26; }
+
+/* hairlines & frames */
+#app h3.sub-title { border-bottom-color: #331b52; }
+.find-book { border-color: #8a5a00; }
+.badge-bars span.on { background: #ff9e00; }
+
+/* a member with no banner photo gets a Miami sunset instead of
+   the old violet sweep */
+.profile-banner-default {
+  background: linear-gradient(120deg, #ff6b00 0%, #ff2975 55%, #00ffd0 100%);
+}

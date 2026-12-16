@@ -4476,3 +4476,74 @@ At Joshua's direction, the site's public name changed from **Magic City Culture*
   `web/preview-neon.css` and `web/preview-shop-backdrop.js` are
   deleted. Their contents live on as `web/backdrop.js` (the shop
   photo) and `web/theme-neon.css` (the neon sheet).
+
+## 2026-12-16 — Neon look rolled out across the whole site
+
+Joshua approved the live look ("Looks good lets update the whole
+website"), so every view was audited at phone width (390×844) with a
+computed-style scan for the two retired palettes (the noir charcoal /
+pink and the navy / cream blend). Most views were already covered —
+theme-neon.css had repainted theme.css role for role, and the base
+sheet's own later sections run on the same CSS variables. The fixes
+below are all in a new "whole-site rollout" section at the foot of
+`web/theme-neon.css`; styles.css and theme.css are untouched, and
+nothing about layout, content or behaviour changed — colors only.
+
+Fixed (were still wearing old-palette colors):
+
+- **Pre-Show** — the intro overlay's own ground was the noir black
+  (#0B0B10); now the neon ground #12081c. (Card, frame and Founder
+  portrait were already neon.)
+- **Exhibit Hall / front page** — Heat Monitor price lines
+  (.heat-price) were the old pale gold #ffd9a3; now neon amber.
+  The COA badge wore the old gold #f5c542; it now matches the key
+  badges in neon amber.
+- **Key Vault** — the key-notes panel kept its old-gold wash and
+  pale-gold heading; both now amber, as are the "you own this key"
+  line and banner (their borders were already amber).
+- **Book detail modal** — photo thumb wells sat on the old deep
+  purple #0d0b24; now the neon well #150a26 (same for the trade
+  pick rows and admin row thumbs).
+- **Profile pages** — the bio paragraph's color was hardcoded in
+  app.js markup in the old lavender #c9c5ef; now #e3d5ff (see the
+  app.js note below). A member with no banner photo now gets a
+  Miami-sunset gradient (orange → pink → teal) instead of the old
+  violet sweep. Collector-card bios and admin report reasons also
+  moved from the old lavender to #e3d5ff.
+- **Signings** — deadline-alert text was pale gold; now amber
+  (the alert box itself was already repainted).
+- **Dealers Room / orders & status pills** — order statuses wore
+  the old violet, blue and mint (#b537f2 / #0090FF / #00e5a0 /
+  #55517e): shipped is now amber, received / completed / accepted
+  are neon teal, cancelled / declined / withdrawn are muted plum.
+  Same treatment for the SOLD badge (quiet plum), the TRADE badge
+  (neon teal) and the friends "ok" state (neon teal).
+- **My Badge** — the badge-card "signal bars" lit up in the old
+  ivory #e8e2d4; now amber. Milestone chips (featured-member card)
+  sat on the old deep purple with an old-gold graded variant; now
+  the neon well with an amber graded variant.
+- **Admin / section heads** — the #app sub-title hairline was the
+  noir charcoal #232327; now plum #331b52. The Find-a-Book panel's
+  dark-gold border (#57481a) is now the sheet's gold-line #8a5a00.
+
+Already covered, verified with no changes needed: all six wing
+tabs of the Exhibit Hall, Market and Trade (closed panels), My
+Badge sign-in gate, Messages gate, Admin gate, Privacy / Terms /
+Guidelines / Contact pages, the Join / Sign-in modal, the footer,
+Cover Battle, Up & Coming, Free Reads, polls and the floor map.
+
+app.js — three one-token color swaps, the only hardcoded inline
+colors that CSS cannot reach (an inline style beats any stylesheet
+rule): the profile bio and the trade-offer message (#c9c5ef →
+#e3d5ff), and the Admin unknown-member avatar fallback (#55517e →
+#2a1542). No behaviour changed.
+
+Left alone by design, as in both sheets before this one: per-item
+data colors (each book's cover-tile color, each member's avatar and
+message-bubble colors) and the key-type / cover-type category
+colors, which are a color code of their own.
+
+Verified: rendered audit of every view at 390×844 against live
+data — after the fixes, the only old-palette values left on screen
+are those by-design data colors; no horizontal scroll anywhere;
+zero JS exceptions. config.js untouched; the market stays closed.
