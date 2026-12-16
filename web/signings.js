@@ -17,7 +17,7 @@
 // Lakewood Ranch / Sarasota, FL — the distance shown is to CGC HQ,
 // and the UI labels these clearly as mail-ins.
 window.MCC_SIGNINGS = {
-  dataUpdated: "2026-12-14",
+  dataUpdated: "2026-12-16",
   events: [
     {
       id: "florida-supercon-2027",
@@ -47,9 +47,9 @@ window.MCC_SIGNINGS = {
       startDate: "2027-05-20",
       endDate: "2027-05-23",
       url: "https://fanexpohq.com/megaconorlando/comic-creators/",
-      artists: [],
-      artistsNote: "No 2027 comic guests announced yet — the official page currently shows past guests only. Guest lists circulating on other sites are recycled 2026 names.",
-      source: "Official guest page — fanexpohq.com (checked Dec 14, 2026)",
+      artists: ["Greg Capullo", "David Finch", "Arthur Adams", "Amanda Conner", "Jeph Loeb", "Michael Golden", "Greg Land"],
+      artistsNote: "First announced 2027 comic creators include Greg Capullo, David Finch and Arthur Adams (all named on the official comic creators page), plus Amanda Conner, Jeph Loeb, Michael Golden and Greg Land; more guests are on the page and more are expected.",
+      source: "Official comic creators page — fanexpohq.com/megaconorlando/comic-creators/ (checked Dec 16, 2026)",
     },
     {
       id: "tampa-bay-comic-convention-2027",
