@@ -4367,3 +4367,30 @@ At Joshua's direction, the site's public name changed from **Magic City Culture*
   `backdrop.js`, `styles.css`, `app.js` and `config.js` are all
   byte-identical. The live backdrop stays the convention photo
   until Joshua gives his verdict on the shop photo.
+
+## Preview: Sample C "Miami sunset neon" colors (2026-12-15)
+
+- Joshua found the blended live palette a bit dull and asked to
+  pep it up with Miami neon colors. From the chat samples he
+  picked Sample C — "Miami sunset": a deep purple-black ground
+  (#12081c), dark plum panels and cards (#1e0f30 — the cards go
+  dark in this scheme, not cream), a neon amber (#ff9e00) masthead
+  and key badges, neon orange (#ff6b00) leading the wing-tab
+  cycle, hot pink (#ff2975) on the primary buttons, hot badges
+  and active nav, and neon teal (#00ffd0) on card borders and
+  secondary accents. Wing tabs cycle orange / pink / teal / amber;
+  text is white with soft lavender (#e3d5ff) underneath.
+- `web/preview-neon.css` is the repaint: it mirrors `theme.css`
+  role for role (palette variables, ground and backdrop, masthead,
+  nav and controls, entrance, panels, boards, cards, badges, wing
+  tabs, footer) and adds a tight neon glow — `box-shadow` /
+  `text-shadow` — on the masthead, the lit wing tab, and the
+  primary buttons, kept subtle so all text stays fully readable.
+- `web/preview.html` is the only page that loads it: a `<link>`
+  to `preview-neon.css` after `theme.css`, and the banner now
+  reads "★ PREVIEW — NEW COLORS + BACKGROUND ★". The comic-shop
+  backdrop (`preview-shop-backdrop.js`, 0.18 opacity) is exactly
+  as it was, so Joshua judges colors and background together.
+- The live site is unchanged: `index.html`, `theme.css`,
+  `backdrop.js`, `styles.css`, `app.js` and `config.js` are all
+  untouched, pending Joshua's verdict on the preview.
