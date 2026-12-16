@@ -1,0 +1,274 @@
+/* ==========================================================================
+   The Miami sunset neon theme (2026-12-16) — "Sample C."
+   Loaded by index.html AFTER theme.css; it only repaints, never
+   re-lays-out. The palette Joshua picked from the chat samples and
+   approved live on Dec 16: a deep purple-black ground, dark plum
+   panels and cards, neon amber for the masthead and the key badges,
+   neon orange leading the wing tabs, hot pink on the primary
+   buttons and hot badges, and neon teal on the card borders and
+   secondary accents. A soft neon glow rides the masthead, the lit
+   wing tab, and the primary buttons — kept tight so every word
+   stays readable. Promoted from preview-neon.css, where it ran on
+   preview.html from Dec 15 until the preview was retired.
+   ========================================================================== */
+
+/* ---------- the palette ---------- */
+:root {
+  --bg: #12081c;
+  --surface: #1e0f30;
+  --surface-alt: #2a1542;
+  --text: #ffffff;
+  --dim: #e3d5ff;
+  --dimmer: #a58fc7;
+  --border: #3a1f5d;
+  --accent: #ff2975;
+  --accent-soft: #ff6b9d;
+  --blue: #00ffd0;
+  --orange: #ff9e00;
+  --ink: #12081c;
+  --gold-line: #ff9e00;
+  --narr: #e3d5ff;
+}
+
+/* ---------- the ground & the photo backdrop ----------
+   The warm yellow bloom becomes a sunset bloom — amber melting
+   into pink — and the shop photo keeps the live backdrop's 0.18
+   opacity, dimmed a touch so the white text stays readable. */
+body {
+  background-image: radial-gradient(120% 55% at 50% -8%, rgba(255, 158, 0, 0.12), rgba(255, 41, 117, 0.05) 45%, rgba(255, 41, 117, 0) 65%);
+}
+.site-backdrop {
+  opacity: 0.18;
+  filter: brightness(0.8) saturate(1.1);
+}
+
+/* ---------- masthead ---------- */
+header.site {
+  background: rgba(16, 5, 27, 0.96);
+  border-bottom: 2px solid #ff9e00;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3), 0 4px 18px rgba(255, 158, 0, 0.18);
+}
+.masthead {
+  color: #ff9e00;
+  -webkit-text-stroke: 1.5px #20073a;
+  text-shadow: 0 0 10px rgba(255, 158, 0, 0.55), 0 0 26px rgba(255, 158, 0, 0.35), 0 2px 0 rgba(0, 0, 0, 0.55);
+}
+.issue-box { border-color: #3a1f5d; color: var(--dim); }
+.issue-box .ib-dot { background: #ff2975; box-shadow: 0 0 8px rgba(255, 41, 117, 0.8); }
+
+/* ---------- nav & controls ---------- */
+.nav-btn {
+  background: #1e0f30; border-color: #3a1f5d; color: var(--dim);
+  box-shadow: none;
+}
+.nav-btn[aria-pressed="true"] {
+  background: #ff2975; color: #fff; border-color: #ff9e00;
+  box-shadow: inset 0 -2px 0 #ff9e00, 0 0 12px rgba(255, 41, 117, 0.45);
+}
+.btn-pink {
+  background: #ff2975; color: #fff; border-color: #a11247;
+  box-shadow: 0 0 12px rgba(255, 41, 117, 0.4);
+}
+.btn-blue { background: rgba(0, 255, 208, 0.10); color: #7dffec; border-color: #00ffd0; }
+.btn-ghost { background: #2a1542; color: var(--text); border-color: #3a1f5d; }
+.btn-danger { background: rgba(255, 41, 117, 0.12); color: #ffb3c9; border-color: #8c2b4b; }
+.chip { background: #1e0f30; border-color: #3a1f5d; color: var(--dim); box-shadow: none; }
+.chip[aria-pressed="true"] {
+  background: #ff2975; color: #fff; border-color: #ff9e00; box-shadow: 0 0 10px rgba(255, 41, 117, 0.4);
+}
+.tabs button { background: #1e0f30; border-color: #3a1f5d; color: var(--dim); box-shadow: none; }
+.tabs button[aria-pressed="true"] {
+  background: #ff2975; color: #fff; border-color: #ff9e00; box-shadow: 0 0 10px rgba(255, 41, 117, 0.4);
+}
+.msg-font-chip[aria-pressed="true"] { box-shadow: 0 0 8px rgba(255, 158, 0, 0.5); }
+.input { background: #150a26; border-color: #3a1f5d; color: var(--text); }
+.input:focus { border-color: #00ffd0; box-shadow: 0 0 0 1px rgba(0, 255, 208, 0.45), 0 0 10px rgba(0, 255, 208, 0.25); }
+#radar-artist { background: #150a26; border-color: #3a1f5d; color: var(--text); }
+#radar-artist:focus { border-color: #00ffd0; box-shadow: 0 0 0 1px rgba(0, 255, 208, 0.45); }
+
+/* ---------- the entrance ---------- */
+.hero {
+  border-color: #ff9e00;
+  background: linear-gradient(180deg, rgba(255, 158, 0, 0.10), rgba(255, 41, 117, 0.06) 55%, rgba(255, 41, 117, 0) 80%), var(--surface);
+}
+.hero-bulbs {
+  background-image: linear-gradient(90deg, rgba(255, 158, 0, 0), rgba(255, 158, 0, 0.8) 30%, rgba(255, 41, 117, 0.8) 70%, rgba(255, 158, 0, 0));
+}
+.neon-text { color: #ffffff; text-shadow: 0 0 10px rgba(255, 158, 0, 0.45), 0 0 20px rgba(255, 41, 117, 0.3); }
+.hero .presents { color: #ff9e00; }
+.hero .tagline {
+  background: #1e0f30; color: #ffffff;
+  border-color: #3a1f5d; border-left: 3px solid #ff2975;
+}
+.hero .tagline .blue { color: #00ffd0; }
+.hero .hero-energy { color: #ff9e00; }
+.btn-marquee {
+  background: #ff2975; color: #fff; border-color: #ff9e00;
+  box-shadow: 0 0 16px rgba(255, 41, 117, 0.5);
+}
+.btn-marquee:hover { background: #d81b60; }
+.stat-chips span { background: #2a1542; border-color: #3a1f5d; color: var(--text); }
+.intro-card {
+  background: linear-gradient(180deg, rgba(255, 158, 0, 0.06), rgba(255, 41, 117, 0.03) 55%, rgba(255, 41, 117, 0) 80%), #1e0f30;
+  border-color: #3a1f5d;
+}
+.intro-kicker { color: #ff9e00; }
+.intro-frame, .founder-frame {
+  border-color: #3a1f5d; background: #150a26;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5), 0 0 22px rgba(255, 158, 0, 0.16);
+}
+.intro-video, .founder-video { background: #150a26; }
+.intro-close { border-color: #3a1f5d; background: rgba(16, 5, 27, 0.85); color: var(--text); }
+.founder-panel-tag { background: #150a26; color: #ff9e00; border-color: #ff9e00; }
+.founder-play-icon { background: rgba(16, 5, 27, 0.72); border-color: #ff9e00; }
+.founder-play-label { background: rgba(16, 5, 27, 0.85); border-color: #3a1f5d; }
+@keyframes intro-enter-pulse {
+  50% { transform: translateY(-3px) scale(1.04); box-shadow: 0 0 22px rgba(255, 41, 117, 0.55); }
+}
+
+/* ---------- plum panels ---------- */
+.main-stage {
+  border-color: #3a1f5d;
+  background: linear-gradient(180deg, rgba(255, 158, 0, 0.05), rgba(255, 158, 0, 0) 60%), var(--surface);
+}
+.stage-sign::before, footer.site::before, .market-closed::before {
+  background-image: linear-gradient(90deg, rgba(255, 158, 0, 0), rgba(255, 158, 0, 0.6) 30%, rgba(255, 41, 117, 0.6) 70%, rgba(255, 158, 0, 0));
+}
+.stage-card { background: #251239; border-color: #3a1f5d; }
+.stage-tag { background: #150a26; color: #ff9e00; border-color: #8a5a00; }
+.stage-tag.hot { background: #ff2975; color: #fff; border-color: #a11247; box-shadow: 0 0 10px rgba(255, 41, 117, 0.45); }
+.stage-tag.gold, .stage-tag.blue { background: #150a26; color: #ff9e00; border-color: #8a5a00; }
+.stage-thumb { border-color: #3a1f5d; }
+.fm-plaque { background: #1e0f30; border-color: #3a1f5d; color: var(--text); }
+.fm-card.alt .fm-plaque { background: #1e0f30; border-color: rgba(255, 158, 0, 0.45); }
+.fm-card:hover .fm-plaque, .fm-card:focus-visible .fm-plaque { border-color: #ff9e00; }
+.fm-kicker { color: #ff9e00; }
+.fm-host-img, .vault-host-img, .founder-shelf-img { border-color: #3a1f5d; background: #150a26; }
+.badge-card { background: #1e0f30; border-color: #3a1f5d; color: var(--text); }
+.badge-card .bc-band { color: #ff9e00; border-color: #ff9e00; }
+.counter { border-color: #3a1f5d; }
+.counter-panel { background: #251239; border-color: #331b52; }
+.counter-head { border-bottom-color: #331b52; }
+.counter-row { background: #2d1747; border-color: #331b52; color: var(--text); }
+a.counter-row:hover, a.counter-row:focus-visible { border-color: #ff9e00; }
+.counter-more { color: #ff6b9d; }
+.counter-more:hover, .counter-more:focus-visible { color: #ff9e00; }
+.wall { border-color: #ff9e00; }
+.wall-sign { color: #ff9e00; text-shadow: 0 0 12px rgba(255, 158, 0, 0.4); }
+.founder-word { background: #251239; border-color: #3a1f5d; }
+.fw-img { border-color: #3a1f5d; }
+.fw-tag { color: #ff9e00; }
+.first-book { background: #251239; }
+.door-btn { background: #1e0f30; border-color: #3a1f5d; color: var(--text); }
+.door-btn:hover, .door-btn:focus-visible { border-color: #ff9e00; background: rgba(255, 158, 0, 0.08); }
+.wing-room-head { background: #251239; }
+.wing-choice { background: #251239; }
+.wing-choice:hover, .wing-choice:focus-visible { border-color: #ff9e00; }
+.values-panel { border-color: #3a1f5d; }
+.values-panel .vp-tag { background: #150a26; border-color: #3a1f5d; color: #ff9e00; }
+.values-grid > div { background: #251239; border-color: #3a1f5d; }
+.qr-wrap { border-color: #3a1f5d; }
+.ff-group-title, .stat-group-title { background: #251239; border-color: #3a1f5d; }
+.friend-item, .msg-row, .pick-row, .want-row, .admin-row,
+.report-row, .offer-side, .extra-photo-item { border-color: #331b52; }
+.extra-photos, .sell-trade { border-color: #3a1f5d; }
+.import-row { border-color: #331b52; }
+.poll-panel { border-color: #3a1f5d; }
+.poll-opt { background: #251239; border-color: #3a1f5d; }
+.poll-opt.mine { border-color: #ff2975; }
+.onthisday-card { border-color: #3a1f5d; border-left-color: #00ffd0; }
+.reads-panel, .reads-card { border-color: #3a1f5d; }
+.reads-cover { border-color: #3a1f5d; }
+.modal { background: #251239; border-color: #3a1f5d; }
+.modal-backdrop { background: rgba(7, 2, 14, 0.82); }
+.detail-photo-main { background: #150a26; border-color: #3a1f5d; }
+.photo-thumb[aria-pressed="true"] { box-shadow: 0 0 0 1px #ff9e00; }
+.notice { background: #2b0a1c; }
+.market-closed { border-color: #3a1f5d; }
+.target-card[aria-pressed="true"] { border-color: #00ffd0; box-shadow: 0 0 0 1px #00ffd0; }
+
+/* ---------- boards, signings, grails, the vault ---------- */
+.heat, .upc { border-color: #3a1f5d; }
+.heat-cover, .upc-cover { border-color: #3a1f5d; }
+.heat-arrow, .upc-arrow { background: rgba(18, 8, 28, 0.92); border-color: #3a1f5d; color: var(--text); }
+.heat-badge { background: #ff2975; color: #fff; border-color: #a11247; box-shadow: 0 0 10px rgba(255, 41, 117, 0.45); }
+.upc-badge { background: #150a26; color: #7dffec; border-color: #00ffd0; }
+.upc-date { color: #ff9e00; border-color: #8a5a00; }
+.radar-card { border-color: #3a1f5d; }
+.radar-alerts { background: #2b1a05; border-color: #8a5a00; }
+.grail-week, .key-notes, .key-own-banner, .vault-entry { border-color: #ff9e00; }
+.key-type { border-color: #3a1f5d; }
+.key-desc { color: #f3ecff; }
+
+/* ---------- people, shelves, small furniture ---------- */
+.avatar { border-color: #3a1f5d; }
+.table-line {
+  border-color: rgba(255, 158, 0, 0.5);
+  background: rgba(255, 158, 0, 0.08); color: #ff9e00;
+}
+.founder-mystery { color: #d9cdf2; }
+.founder-tag { background: #2b1a05; border-color: #8a5a00; color: #ff9e00; }
+.group-head { border-bottom-color: #331b52; }
+.battle-champ { background: #2b1a05; color: #ff9e00; }
+.cover { background: #150a26; }
+.shop-img { background: #150a26; }
+
+/* ---------- dark plum cards ----------
+   In this scheme the collector cards stay dark — deep plum paper,
+   white ink, neon teal rims. Links inside go teal, prices and
+   for-sale lines go hot pink, quiet lines go soft lavender. */
+.card, .collector-card, .order-card, .offer-card, .target-card,
+.pull-card, .battle-side, .reads-card {
+  background: #1e0f30; color: #ffffff; border-color: rgba(0, 255, 208, 0.5);
+}
+.card .owner-link, .card .worth, .card .pay-line { color: #00ffd0; }
+.card .shop-cta { color: #00ffd0; }
+.card .forsale, .card .shop-price { color: #ff2975; }
+.card .sold-tag { color: #a58fc7; }
+.card .wing-meta { color: #c9b8e8; }
+.shop-card { color: #ffffff; }
+.pull-card { box-shadow: none; }
+.pull-card:hover, .pull-card:focus-visible { border-color: #ff2975; }
+.pull-owner { color: #00ffd0; }
+.battle-meta { color: #a58fc7; }
+.battle-pct { color: #ffffff; }
+.battle-bar { background: #3a1f5d; }
+.battle-voted { color: #00ffd0; }
+.battle-side.mine { border-color: #ff2975; }
+
+/* ---------- badges ----------
+   Key and grail badges wear the neon amber; the hot and sale
+   badges wear the hot pink. (Category badges keep their own
+   colours — they already pop.) */
+.badge.key { background: #ff9e00; color: #231600; border: none; box-shadow: 0 0 8px rgba(255, 158, 0, 0.45); }
+.badge.grail { background: #ff9e00; color: #231600; border-color: #a11247; }
+.badge.sale { background: #ff2975; color: #fff; }
+.friend-state.hot { background: #ff9e00; color: #231600; border-color: #8a5a00; }
+.radar-card.hot { border-color: #ff9e00; }
+
+/* ---------- the wing tab bar ----------
+   Every wing keeps its bordered box, rimmed in its own neon from
+   the sample's cycle — orange, pink, teal, amber — and the wing
+   you're standing in fills with that colour and glows. Teal and
+   amber fills take dark ink so the label stays readable. */
+.wing-tab { background: #1e0f30; border-color: #3a1f5d; color: var(--text); }
+.wing-tab:hover, .wing-tab:focus-visible { border-color: #ff9e00; }
+.wing-tab-count { background: #150a26; color: var(--text); }
+.wing-tab[data-wing="comic"] { border-color: rgba(255, 107, 0, 0.65); }
+.wing-tab[data-wing="manga"] { border-color: rgba(255, 41, 117, 0.65); }
+.wing-tab[data-wing="cards"] { border-color: rgba(0, 255, 208, 0.65); }
+.wing-tab[data-wing="figures"] { border-color: rgba(255, 158, 0, 0.65); }
+.wing-tab[data-wing="games"] { border-color: rgba(255, 107, 0, 0.65); }
+.wing-tab[data-wing="cosplay"] { border-color: rgba(255, 41, 117, 0.65); }
+.wing-tab[aria-pressed="true"] { color: #fff; }
+.wing-tab[data-wing="comic"][aria-pressed="true"] { background: #ff6b00; border-color: #ff6b00; box-shadow: 0 0 14px rgba(255, 107, 0, 0.55); }
+.wing-tab[data-wing="manga"][aria-pressed="true"] { background: #ff2975; border-color: #ff2975; box-shadow: 0 0 14px rgba(255, 41, 117, 0.55); }
+.wing-tab[data-wing="cards"][aria-pressed="true"] { background: #00ffd0; border-color: #00ffd0; color: #12081c; box-shadow: 0 0 14px rgba(0, 255, 208, 0.5); }
+.wing-tab[data-wing="figures"][aria-pressed="true"] { background: #ff9e00; border-color: #ff9e00; color: #12081c; box-shadow: 0 0 14px rgba(255, 158, 0, 0.5); }
+.wing-tab[data-wing="games"][aria-pressed="true"] { background: #ff6b00; border-color: #ff6b00; box-shadow: 0 0 14px rgba(255, 107, 0, 0.55); }
+.wing-tab[data-wing="cosplay"][aria-pressed="true"] { background: #ff2975; border-color: #ff2975; box-shadow: 0 0 14px rgba(255, 41, 117, 0.55); }
+.wing-tab[aria-pressed="true"] .wing-tab-count { background: rgba(10, 4, 20, 0.55); color: #fff; }
+
+/* ---------- footer ---------- */
+footer.site { border-top-color: #3a1f5d; }
+.footer-links button { background: #1e0f30; border-color: #3a1f5d; color: var(--text); box-shadow: none; }

@@ -4459,3 +4459,20 @@ At Joshua's direction, the site's public name changed from **Magic City Culture*
   styles.css, app.js and config.js are untouched — the live colors
   stay the blended theme, and the neon Sample C remains preview-only
   on preview.html.
+
+## 2026-12-16 — Miami sunset neon colors live; preview retired
+
+- Sample C ("Miami sunset neon") promoted from preview to the live
+  site at Joshua's approval: `web/theme-neon.css` (the preview-neon
+  sheet under a permanent name and header) is now linked in
+  `web/index.html` right after `theme.css`. Deep purple-black ground
+  (#12081c), dark plum cards (#1e0f30), neon amber masthead
+  (#ff9e00), neon orange active wing tab (#ff6b00), hot pink primary
+  buttons (#ff2975), neon teal borders. Colors only — theme.css,
+  styles.css, app.js and config.js untouched; the market stays
+  closed.
+- With both Dec 16 changes live (the comic-shop backdrop and the
+  neon colors), the preview is retired: `web/preview.html`,
+  `web/preview-neon.css` and `web/preview-shop-backdrop.js` are
+  deleted. Their contents live on as `web/backdrop.js` (the shop
+  photo) and `web/theme-neon.css` (the neon sheet).
