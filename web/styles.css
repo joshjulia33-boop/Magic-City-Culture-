@@ -2688,3 +2688,79 @@ a.counter-row:hover, a.counter-row:focus-visible { border-color: var(--accent); 
 .key-type.cards { background: #ffd23f; color: #000; }
 .key-type.figures { background: #7fd4ff; color: #000; }
 .key-type.games { background: #8aff80; color: #000; }
+
+/* ---------------- member profile pages (2026-12-16) ----------------
+   The profile header pieces from add-profile-pages.sql: banner,
+   collecting-since line, "What I collect" chips, member links, the
+   TOP SHELF row, and the Edit Profile extras (banner preview,
+   interest checkboxes, link rows, Top Shelf picker). Everything is
+   built on the theme variables so the live theme (and any preview
+   theme) repaints it with the rest of the page. No badges section
+   and no activity feed exist on the profile — by direction. */
+.profile-banner {
+  border: 1px solid var(--border); border-radius: var(--radius);
+  overflow: hidden; margin-bottom: 1rem; background: var(--surface);
+}
+.profile-banner img { display: block; width: 100%; height: 150px; object-fit: cover; }
+.profile-banner-default {
+  height: 110px;
+  background: linear-gradient(120deg, var(--accent) 0%, #7b2ff7 55%, var(--blue) 100%);
+}
+@media (min-width: 640px) {
+  .profile-banner img { height: 200px; }
+  .profile-banner-default { height: 140px; }
+}
+.collecting-line { font-size: 13px; color: var(--dim); font-weight: 700; margin-top: 0.15rem; }
+.interest-block { margin-top: 0.9rem; }
+.interest-label {
+  font-family: var(--font-display); font-size: 11px; letter-spacing: 0.12em; color: var(--dim);
+}
+.interest-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.4rem; }
+.interest-chips span {
+  border-radius: 9999px; background: var(--surface); border: 1px solid var(--border);
+  padding: 0.3rem 0.7rem; font-size: 12.5px; font-weight: 700;
+}
+.profile-links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.7rem; }
+.profile-links a {
+  color: var(--blue); font-size: 13px; font-weight: 700; text-decoration: none;
+  border: 1px solid var(--border); border-radius: 9999px; padding: 0.3rem 0.7rem;
+  background: var(--surface); overflow-wrap: anywhere;
+}
+.profile-links a:hover, .profile-links a:focus-visible { border-color: var(--blue); }
+.top-shelf { margin-top: 1.4rem; }
+.top-shelf-title { font-family: var(--font-display); font-size: 17px; margin: 0 0 0.6rem; }
+.showcase-row {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 0.75rem;
+}
+.showcase-card { min-width: 0; }
+.showcase-title { font-size: 13px; font-weight: 700; margin: 0.4rem 0 0; overflow-wrap: break-word; }
+.showcase-note { font-size: 12.5px; color: var(--dim); font-style: italic; margin: 0.15rem 0 0; overflow-wrap: break-word; }
+.pf-banner-preview {
+  border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 0.6rem;
+}
+.pf-banner-preview img { display: block; width: 100%; height: 110px; object-fit: cover; }
+.pf-banner-preview .profile-banner-default { height: 80px; }
+.pf-interests { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; }
+.pf-link-row { display: grid; grid-template-columns: 1fr; gap: 0.4rem; margin-bottom: 0.5rem; }
+@media (min-width: 560px) { .pf-link-row { grid-template-columns: 2fr 3fr; } }
+.top-shelf-picker { margin: 0 0 1rem; }
+.pf-pick-row {
+  display: grid; grid-template-columns: 1fr; gap: 0.35rem;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 0.45rem; margin-bottom: 0.45rem; background: var(--surface);
+}
+.pf-pick-row.picked { border-color: var(--accent); }
+.pf-pick-toggle {
+  display: flex; align-items: center; gap: 0.6rem; width: 100%;
+  background: none; border: none; color: var(--text); cursor: pointer;
+  font: inherit; text-align: left; padding: 0;
+}
+.pf-pick-cover { flex: none; width: 34px; height: 48px; border-radius: 4px; overflow: hidden; display: block; }
+.pf-pick-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pf-pick-tile {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; height: 100%; font-family: var(--font-display); font-size: 12px; color: #fff;
+}
+.pf-pick-name { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 700; overflow-wrap: break-word; }
+.pf-pick-order { flex: none; font-family: var(--font-display); font-size: 11px; color: var(--accent); }
+.pf-pick-note { font-size: 13px; }

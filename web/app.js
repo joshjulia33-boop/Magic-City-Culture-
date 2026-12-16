@@ -309,6 +309,9 @@ let battlesReady = true;         // false until the cover_battle_votes table exi
 let grailsReady = true;          // false until comics.is_grail exists (add-grail.sql)
 let avatarReady = true;          // false until collectors.avatar_url exists (add-avatar.sql)
 let msgStyleReady = true;        // false until collectors.msg_color/msg_font exist (add-message-style.sql)
+let profilePagesReady = true;    // false until the profile-page columns exist (add-profile-pages.sql)
+let showcaseReady = true;        // false until the showcase_items table exists (add-profile-pages.sql)
+let allShowcase = [];            // showcase_items rows — public, drives every Top Shelf
 let notificationsReady = true;   // false until collectors.notifications_seen_at exists (add-notifications.sql)
 let myBookComments = [];         // comments on MY books — feeds Notifications (feature 7)
 let paymentsOn = false;          // true once stripe-config says the Stripe keys exist
@@ -612,8 +615,23 @@ async function loadPublic() {
   // exactly like the other one-time updates' missing fields.
   const grailSample = gallery[0] || listings[0];
   if (grailSample) grailsReady = "is_grail" in grailSample;
+  // Until add-profile-pages.sql runs, public_profiles rows have no
+  // banner_url key at all — the profile-page extras (banner,
+  // collecting since, interests, links) then stay off the page,
+  // exactly like the other one-time updates' missing fields.
+  profilePagesReady = !profiles.length || "banner_url" in profiles[0];
   await loadBookSocial();
   await loadBattles();
+  await loadShowcase();
+}
+// Top Shelf picks load with the public data too (they are public
+// show-off data — see ../supabase/add-profile-pages.sql) and never
+// break it: until that SQL runs, the table doesn't exist and no
+// Top Shelf renders anywhere.
+async function loadShowcase() {
+  const { data, error } = await sb.from("showcase_items").select("*").order("position", { ascending: true }).limit(5000);
+  if (error) { showcaseReady = false; allShowcase = []; }
+  else { showcaseReady = true; allShowcase = data || []; }
 }
 // Cover Battle votes load with the public data too (the tally is
 // public community data — see ../supabase/add-cover-battles.sql) and
@@ -681,6 +699,9 @@ async function resolveMyProfile() {
   // they exist, the Edit Profile Message style section stays hidden
   // and every bubble wears the site defaults.
   msgStyleReady = !myProfile || ("msg_color" in myProfile && "msg_font" in myProfile);
+  // Same for the profile-page columns (add-profile-pages.sql):
+  // until they exist, the new Edit Profile sections stay hidden.
+  if (myProfile) profilePagesReady = "banner_url" in myProfile;
   // Same for the notifications watermark (add-notifications.sql):
   // until it exists, the NOTIFICATIONS panel stays hidden. It is a
   // private field — it never rides public_profiles.
@@ -2973,7 +2994,54 @@ function wireMessages() {
   msgTimer = setInterval(refreshMessagesTick, 15000);
 }
 
-/* ---------------- public profile ---------------- */
+/* ---------------- public profile ----------------
+   The member profile page (2026-12-16, add-profile-pages.sql):
+   banner, bio, location, "Collecting since" (the member's own
+   year — separate from Member since), "What I collect" chips, up
+   to 3 links, the stat strip, and the member's TOP SHELF above
+   their full shelf. At Joshua's direction there is deliberately
+   NO badges section and NO activity feed on this page. Nothing
+   here ever shows a price or a value: the only money line is the
+   pre-existing shelf total a member chose to share themselves. */
+function profileBannerHtml(p) {
+  if (!profilePagesReady) return "";
+  return `<div class="profile-banner">${p.banner_url
+    ? `<img src="${esc(p.banner_url)}" alt="" loading="lazy" />`
+    : `<div class="profile-banner-default" aria-hidden="true"></div>`}</div>`;
+}
+function interestChipsHtml(p) {
+  if (!profilePagesReady || !Array.isArray(p.interests) || !p.interests.length) return "";
+  const chips = p.interests.map((i) => Object.prototype.hasOwnProperty.call(WINGS, i)
+    ? `<span>${WINGS[i].emoji} ${esc(WINGS[i].name)}</span>`
+    : `<span>${esc(i)}</span>`).join("");
+  return `<div class="interest-block"><span class="interest-label">WHAT I COLLECT</span><div class="interest-chips">${chips}</div></div>`;
+}
+function profileLinksHtml(p) {
+  if (!profilePagesReady || !Array.isArray(p.links)) return "";
+  const links = p.links.filter((l) => l && typeof l.url === "string" && /^https?:\/\//i.test(l.url)).slice(0, 3);
+  if (!links.length) return "";
+  return `<div class="profile-links">${links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">🔗 ${esc(l.label || l.url)}</a>`).join("")}</div>`;
+}
+function showcaseFor(collectorId) {
+  return allShowcase.filter((s) => s.collector_id === collectorId)
+    .sort((a, b) => a.position - b.position);
+}
+function topShelfHtml(p) {
+  if (!showcaseReady || !profilePagesReady) return "";
+  const picks = showcaseFor(p.id);
+  if (!picks.length) return "";
+  const cards = picks.map((s) => {
+    const c = gallery.find((x) => x.id === s.comic_id);
+    if (!c) return "";
+    return `<article class="showcase-card">
+      <button type="button" class="cover-btn" data-action="open-detail" data-id="${c.id}" aria-label="View ${esc(c.title)} ${esc(c.issue)}">${coverHtml(c)}</button>
+      <p class="showcase-title">${esc(c.title)} ${esc(c.issue)}</p>
+      ${s.note ? `<p class="showcase-note">${esc(s.note)}</p>` : ""}
+    </article>`;
+  }).join("");
+  if (!cards) return "";
+  return `<div class="top-shelf"><h3 class="top-shelf-title">⭐ TOP SHELF</h3><div class="showcase-row">${cards}</div></div>`;
+}
 function viewProfileHtml(collectorId) {
   const p = profileById(collectorId);
   if (!p) return `<section class="block"><p class="empty">That collector isn't here anymore.</p></section>`;
@@ -2998,17 +3066,21 @@ function viewProfileHtml(collectorId) {
     ? books.reduce((sum, c) => sum + (categoryOf(c) === "cosplay" ? 0 : (c.current_value_cents || 0)), 0)
     : null;
   return `<section class="block">
+    ${profileBannerHtml(p)}
     <div class="shelf-head">
       ${avatarHtml(p, "lg")}
       <div class="grow">
         <h2>${esc(shownName(p).toUpperCase())}</h2>
-        <p class="handle-line">@${esc(p.handle)}${p.city ? ` • ${esc(p.city)}` : ""} • Joined ${esc(joinedLabel(p.created_at))}</p>
+        <p class="handle-line">@${esc(p.handle)}${p.city ? ` • ${esc(p.city)}` : ""} • Member since ${esc(joinedLabel(p.created_at))}</p>
+        ${profilePagesReady && p.collecting_since ? `<p class="collecting-line">🧭 Collecting since ${esc(String(p.collecting_since))}</p>` : ""}
         <p class="table-line">🎨 ARTIST ALLEY — ${p.is_founder ? "THE FOUNDER'S TABLE" : "THIS COLLECTOR'S TABLE"}</p>
         ${p.is_founder ? `<p class="founder-mystery">The Founder sees all.</p>` : ""}
         ${p.bio ? `<p style="margin:.4rem 0 0;font-size:14px;color:#c9c5ef">${esc(p.bio)}</p>` : ""}
       </div>
       ${p.is_founder ? `<img class="founder-shelf-img" src="${window.MCC_FOUNDER_PORTRAIT || ""}" alt="The Founder" loading="lazy" />` : ""}
     </div>
+    ${interestChipsHtml(p)}
+    ${profileLinksHtml(p)}
     <div class="stat-chips" style="justify-content:flex-start">
       <span>${books.length} items</span>${WING_ORDER.filter((w) => counts[w] > 0).map((w) => `<span>${counts[w]} ${WINGS[w].itemsNoun.toLowerCase()}</span>`).join("")}<span>${signed} signed</span><span>${remarqued} remarqued</span>
       ${followsReady ? `<span>${followCountLabel(followerCountFor(collectorId), "follower")}</span><span>${followingCountFor(collectorId)} following</span>` : ""}
@@ -3016,10 +3088,10 @@ function viewProfileHtml(collectorId) {
       ${exposedTotal !== null ? `<span>Shelf value ${esc(money(exposedTotal))} — shared by choice</span>` : `<span>Values private</span>`}
     </div>
     ${wingTabBarHtml(counts)}
-    ${milestoneBadgesHtml(publicCountsForBooks(books))}
     ${friendButtonHtml(p)}
     ${followButtonHtml(p)}
     ${messageButtonHtml(p)}
+    ${topShelfHtml(p)}
     ${user && myProfile && p.id !== myProfile.id && adminReady ? `<div class="row-actions"><button type="button" class="btn btn-ghost btn-sm" data-action="report-member" data-id="${p.id}">REPORT THIS MEMBER</button></div>` : ""}
     ${heatCarouselHtml()}
     ${upcomingCarouselHtml()}
@@ -5097,10 +5169,25 @@ function openProfileForm() {
         <input class="input" id="pf-name" required maxlength="60" value="${esc(p?.display_name || "")}" placeholder="e.g. ComicFan305" /></div>
       ${p ? "" : `<div class="field"><label class="label" for="pf-handle">Handle (your @name, lowercase)</label>
         <input class="input" id="pf-handle" required maxlength="30" pattern="[a-z0-9_]+" title="Lowercase letters, numbers and underscores only" placeholder="e.g. comicfan305" /></div>`}
-      <div class="field"><label class="label" for="pf-city">City</label>
+      <div class="field"><label class="label" for="pf-city">Location</label>
         <input class="input" id="pf-city" maxlength="60" value="${esc(p?.city || "")}" placeholder="Miami, FL" /></div>
       <div class="field"><label class="label" for="pf-bio">Bio</label>
-        <textarea class="input" id="pf-bio" rows="3" maxlength="280" placeholder="What do you collect?">${esc(p?.bio || "")}</textarea></div>
+        <textarea class="input" id="pf-bio" rows="4" maxlength="${profilePagesReady ? 1000 : 280}" placeholder="What do you collect?">${esc(p?.bio || "")}</textarea>
+        ${profilePagesReady ? `<p class="form-note" style="margin:.3rem 0 0"><span id="pf-bio-count">${(p?.bio || "").length}</span> / 1,000 characters</p>` : ""}</div>
+      ${p && profilePagesReady ? `<div class="field"><label class="label" for="pf-since">Collecting since (the year you started collecting)</label>
+        <input class="input" id="pf-since" type="number" inputmode="numeric" min="1950" max="${new Date().getFullYear()}" step="1" value="${p.collecting_since || ""}" placeholder="e.g. 1998" /></div>
+      <div class="field"><span class="label">What I collect</span>
+        <div class="pf-interests">
+          ${WING_ORDER.map((w) => `<label class="check"><input type="checkbox" class="pf-interest" value="${w}" ${Array.isArray(p.interests) && p.interests.includes(w) ? "checked" : ""} /> ${WINGS[w].emoji} ${WINGS[w].name}</label>`).join("")}
+        </div>
+        <label class="label" for="pf-interests-other" style="margin-top:.6rem">Anything else? (up to 3, separated by commas)</label>
+        <input class="input" id="pf-interests-other" maxlength="120" value="${esc(Array.isArray(p.interests) ? p.interests.filter((i) => !Object.prototype.hasOwnProperty.call(WINGS, i)).join(", ") : "")}" placeholder="e.g. Vinyl, Lego, Movie props" /></div>
+      <div class="field"><span class="label">My links (up to 3 — Instagram, YouTube, your website…)</span>
+        ${[0, 1, 2].map((i) => { const l = Array.isArray(p.links) ? (p.links[i] || {}) : {}; return `<div class="pf-link-row">
+          <input class="input" id="pf-link-label-${i}" maxlength="40" value="${esc(l.label || "")}" placeholder="Label — e.g. Instagram" aria-label="Link ${i + 1} label" />
+          <input class="input" id="pf-link-url-${i}" maxlength="300" value="${esc(l.url || "")}" placeholder="https://…" aria-label="Link ${i + 1} web address" />
+        </div>`; }).join("")}
+        <p class="form-note" style="margin:.3rem 0 0">Web addresses need to start with https:// — leave a row empty to skip it.</p></div>` : ""}
       <div class="field"><span class="label">Avatar colour</span>${swatchesHtml("pf-color", p?.avatar_color || "#FF2E88")}</div>
       ${p && avatarReady ? `<section class="profile-photo" aria-labelledby="pf-photo-label">
         <span class="label" id="pf-photo-label">Profile photo</span>
@@ -5116,6 +5203,34 @@ function openProfileForm() {
         <input class="photo-input" id="pf-photo-pick" type="file" accept="image/*" />
         ${p.avatar_url ? `<button type="button" class="btn btn-ghost btn-sm" id="pf-photo-remove" style="margin-top:.6rem">REMOVE PHOTO</button>` : ""}
         <p class="scan-status" id="pf-photo-status" role="status" hidden></p>
+      </section>` : ""}
+      ${p && profilePagesReady ? `<section class="profile-photo" aria-labelledby="pf-banner-label">
+        <span class="label" id="pf-banner-label">Profile banner</span>
+        <div class="pf-banner-preview">${p.banner_url ? `<img src="${esc(p.banner_url)}" alt="" />` : `<div class="profile-banner-default" aria-hidden="true"></div>`}</div>
+        <p class="form-note" style="margin:.4rem 0 0">The wide picture across the top of your profile page. No banner? Your page wears the site's colours instead.</p>
+        <div class="photo-actions">
+          <label class="btn btn-pink photo-btn" for="pf-banner-camera">📷 Take a photo</label>
+          <label class="btn btn-blue photo-btn" for="pf-banner-pick">Pick a photo</label>
+        </div>
+        <input class="photo-input" id="pf-banner-camera" type="file" accept="image/*" capture="environment" />
+        <input class="photo-input" id="pf-banner-pick" type="file" accept="image/*" />
+        ${p.banner_url ? `<button type="button" class="btn btn-ghost btn-sm" id="pf-banner-remove" style="margin-top:.6rem">REMOVE BANNER</button>` : ""}
+        <p class="scan-status" id="pf-banner-status" role="status" hidden></p>
+      </section>
+      <section class="top-shelf-picker" aria-labelledby="pf-shelf-label">
+        <span class="label" id="pf-shelf-label">Top Shelf — up to 8 favourites on your profile</span>
+        ${showcaseReady ? (myComics.length ? `<p class="form-note" style="margin:.3rem 0 .6rem">Tap an item to add it — the order you tap is the order it shows. Tap again to take it off. Add a short note to any pick if you like.</p>
+        <div id="pf-showcase-list">
+          ${myComics.map((c) => `<div class="pf-pick-row" data-pick-row="${c.id}">
+            <button type="button" class="pf-pick-toggle" data-pick-toggle="${c.id}" aria-pressed="false">
+              <span class="pf-pick-cover">${c.cover_url ? `<img src="${esc(c.cover_url)}" alt="" loading="lazy" />` : `<span class="pf-pick-tile" style="background:${esc(c.cover_color || "#FF2E88")}">${esc(initialsOf(c.title))}</span>`}</span>
+              <span class="pf-pick-name">${esc(c.title)} ${esc(c.issue)}</span>
+              <span class="pf-pick-order" data-pick-order="${c.id}"></span>
+            </button>
+            <input class="input pf-pick-note" data-pick-note="${c.id}" maxlength="140" placeholder="Short note (optional)" aria-label="Note for ${esc(c.title)} ${esc(c.issue)}" />
+          </div>`).join("")}
+        </div>
+        <p class="scan-status" id="pf-shelf-status" role="status" hidden></p>` : `<p class="form-note" style="margin:.3rem 0 0">Your shelf is empty — add some items first, then come back and pick your favourites.</p>`) : `<p class="form-note" style="margin:.3rem 0 0">Top Shelf picks are being switched on — check back shortly.</p>`}
       </section>` : ""}
       ${p && msgStyleReady ? `<section class="msg-style" aria-labelledby="pf-msg-label">
         <span class="label" id="pf-msg-label">Message style</span>
@@ -5148,6 +5263,9 @@ function openProfileForm() {
   wireSwatches(document);
   wireProfilePhoto();
   wireMsgStyle();
+  wireBioCount();
+  wireBannerPhoto();
+  initTopShelfPicker();
   $("#profile-form").addEventListener("submit", onProfileSubmit);
 }
 /* ---------------- message style picker ----------------
@@ -5287,6 +5405,148 @@ function wireProfilePhoto() {
   const remove = $("#pf-photo-remove");
   if (remove) remove.addEventListener("click", onProfilePhotoRemove);
 }
+/* ---------------- profile page extras (2026-12-16) ----------------
+   The bio counter, the banner upload and the Top Shelf picker in
+   the Edit Profile form (add-profile-pages.sql). The banner works
+   exactly like the profile photo: it uploads the moment it's
+   picked, to the 'profile-media' bucket under the member's own
+   collector-id folder, and the public URL lands on
+   collectors.banner_url. The picker keeps its picks in pfPicks —
+   tap order is show order — and the picks save with the profile
+   form (see onProfileSubmit). Until the SQL runs, none of these
+   sections render (profilePagesReady / showcaseReady). */
+let pfPicks = []; // [{ comic_id, note }] in show order, at most 8
+function wireBioCount() {
+  const bio = $("#pf-bio");
+  const count = $("#pf-bio-count");
+  if (!bio || !count) return;
+  bio.addEventListener("input", () => { count.textContent = String(bio.value.length); });
+}
+let bannerBusy = false;
+function setPfBannerStatus(text) {
+  const s = $("#pf-banner-status");
+  if (s) { s.hidden = false; s.textContent = text; }
+}
+async function uploadBannerPhoto(file) {
+  let blob = file;
+  let contentType = file.type || "image/jpeg";
+  try {
+    const dataUrl = await photoDataUrl(file);
+    if (dataUrl) {
+      blob = await (await fetch(dataUrl)).blob();
+      contentType = "image/jpeg";
+    }
+  } catch { /* the browser couldn't convert it — send the raw file */ }
+  const path = `${myProfile.id}/banner-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+  const { error } = await sb.storage.from("profile-media").upload(path, blob, { upsert: true, contentType });
+  if (error) throw error;
+  const { data } = sb.storage.from("profile-media").getPublicUrl(path);
+  return data.publicUrl;
+}
+async function onBannerPhotoChosen(file) {
+  if (!file || !myProfile || bannerBusy) return;
+  bannerBusy = true;
+  setPfBannerStatus("Uploading your banner…");
+  try {
+    const url = await uploadBannerPhoto(file);
+    const { error } = await sb.from("collectors").update({ banner_url: url }).eq("id", myProfile.id);
+    if (error) throw error;
+    myProfile = { ...myProfile, banner_url: url };
+    const pub = profiles.find((x) => x.id === myProfile.id);
+    if (pub) pub.banner_url = url;
+    const prev = $(".pf-banner-preview");
+    if (prev) prev.innerHTML = `<img src="${esc(url)}" alt="" />`;
+    setPfBannerStatus("Banner saved — it's live on your profile page.");
+    render();
+  } catch {
+    setPfBannerStatus("That banner didn't save — try again in a moment.");
+  } finally {
+    bannerBusy = false;
+  }
+}
+async function onBannerRemove() {
+  if (!myProfile || bannerBusy) return;
+  bannerBusy = true;
+  setPfBannerStatus("Removing your banner…");
+  try {
+    const { error } = await sb.from("collectors").update({ banner_url: null }).eq("id", myProfile.id);
+    if (error) throw error;
+    myProfile = { ...myProfile, banner_url: null };
+    const pub = profiles.find((x) => x.id === myProfile.id);
+    if (pub) pub.banner_url = null;
+    const prev = $(".pf-banner-preview");
+    if (prev) prev.innerHTML = `<div class="profile-banner-default" aria-hidden="true"></div>`;
+    const btn = $("#pf-banner-remove");
+    if (btn) btn.remove();
+    setPfBannerStatus("Banner removed — the site colours are back.");
+    render();
+  } catch {
+    setPfBannerStatus("That didn't work — try again in a moment.");
+  } finally {
+    bannerBusy = false;
+  }
+}
+function wireBannerPhoto() {
+  const cam = $("#pf-banner-camera");
+  const pick = $("#pf-banner-pick");
+  if (!cam || !pick) return;
+  const onPick = (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (file) onBannerPhotoChosen(file);
+  };
+  cam.addEventListener("change", onPick);
+  pick.addEventListener("change", onPick);
+  const remove = $("#pf-banner-remove");
+  if (remove) remove.addEventListener("click", onBannerRemove);
+}
+function setPfShelfStatus(text) {
+  const s = $("#pf-shelf-status");
+  if (s) { s.hidden = false; s.textContent = text; }
+}
+function updatePfPickRows() {
+  document.querySelectorAll("[data-pick-row]").forEach((row) => {
+    const idx = pfPicks.findIndex((x) => x.comic_id === row.dataset.pickRow);
+    const btn = row.querySelector("[data-pick-toggle]");
+    const ord = row.querySelector("[data-pick-order]");
+    if (btn) btn.setAttribute("aria-pressed", String(idx >= 0));
+    if (ord) ord.textContent = idx >= 0 ? `#${idx + 1} OF 8` : "";
+    row.classList.toggle("picked", idx >= 0);
+  });
+}
+function initTopShelfPicker() {
+  const list = $("#pf-showcase-list");
+  pfPicks = [];
+  if (!list || !myProfile) return;
+  pfPicks = showcaseFor(myProfile.id).map((s) => ({ comic_id: s.comic_id, note: s.note || "" }));
+  pfPicks.forEach((pk) => {
+    const inp = list.querySelector(`[data-pick-note="${pk.comic_id}"]`);
+    if (inp) inp.value = pk.note;
+  });
+  updatePfPickRows();
+  list.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-pick-toggle]");
+    if (!btn) return;
+    const id = btn.dataset.pickToggle;
+    const i = pfPicks.findIndex((x) => x.comic_id === id);
+    if (i >= 0) {
+      pfPicks.splice(i, 1);
+    } else if (pfPicks.length >= 8) {
+      setPfShelfStatus("That's 8 — your Top Shelf is full. Tap a pick to take it off before adding another.");
+      return;
+    } else {
+      const inp = list.querySelector(`[data-pick-note="${id}"]`);
+      pfPicks.push({ comic_id: id, note: inp ? inp.value : "" });
+    }
+    updatePfPickRows();
+  });
+  list.addEventListener("input", (e) => {
+    const inp = e.target.closest("[data-pick-note]");
+    if (!inp) return;
+    const pk = pfPicks.find((x) => x.comic_id === inp.dataset.pickNote);
+    if (pk) pk.note = inp.value;
+  });
+}
 async function onProfileSubmit(e) {
   e.preventDefault();
   if (busy) return;
@@ -5310,10 +5570,63 @@ async function onProfileSubmit(e) {
       const msgFontEl = $("#pf-msg-font");
       fields.msg_font = msgFontEl && MSG_FONTS.some((f) => f.key === msgFontEl.value) ? msgFontEl.value : null;
     }
+    // Profile-page fields ride this same save, but only when their
+    // sections were rendered — an existing profile and the
+    // add-profile-pages.sql columns in place. Collecting since is
+    // a plain year; links are capped at 3 by the form itself and
+    // re-checked here so a bad address never reaches the page.
+    const sinceEl = $("#pf-since");
+    if (myProfile && sinceEl) {
+      const yearNow = new Date().getFullYear();
+      const sinceRaw = sinceEl.value.trim();
+      if (sinceRaw) {
+        const yr = parseInt(sinceRaw, 10);
+        if (!Number.isInteger(yr) || yr < 1950 || yr > yearNow) {
+          throw new Error(`Collecting since needs to be a year between 1950 and ${yearNow} — or leave it empty.`);
+        }
+        fields.collecting_since = yr;
+      } else {
+        fields.collecting_since = null;
+      }
+      const wingPicks = [...document.querySelectorAll(".pf-interest:checked")].map((x) => x.value);
+      const otherPicks = ($("#pf-interests-other")?.value || "")
+        .split(",").map((s) => s.trim()).filter(Boolean).slice(0, 3);
+      fields.interests = [...wingPicks, ...otherPicks];
+      const links = [];
+      for (let i = 0; i < 3; i++) {
+        const label = ($(`#pf-link-label-${i}`)?.value || "").trim();
+        const url = ($(`#pf-link-url-${i}`)?.value || "").trim();
+        if (!url) continue;
+        if (!/^https?:\/\//i.test(url)) {
+          throw new Error("Links need to start with https:// — check the web addresses and try again.");
+        }
+        links.push({ label: label || url, url });
+      }
+      fields.links = links;
+    }
     if (!fields.display_name) throw new Error("Give your shelf a display name.");
     if (myProfile) {
       const { error } = await sb.from("collectors").update(fields).eq("id", myProfile.id);
       if (error) throw error;
+      // The Top Shelf picks save with the form: replace my rows
+      // with the current picks, in tap order. Only when the picker
+      // was rendered (showcase table in place, profile is mine).
+      if (showcaseReady && $("#pf-showcase-list")) {
+        const { error: delErr } = await sb.from("showcase_items").delete().eq("collector_id", myProfile.id);
+        if (delErr) throw delErr;
+        if (pfPicks.length) {
+          const rows = pfPicks.map((pk, i) => ({
+            collector_id: myProfile.id,
+            comic_id: pk.comic_id,
+            position: i + 1,
+            note: (pk.note || "").trim() || null,
+          }));
+          const { error: insErr } = await sb.from("showcase_items").insert(rows);
+          if (insErr) throw insErr;
+        }
+        allShowcase = [...allShowcase.filter((s) => s.collector_id !== myProfile.id),
+          ...pfPicks.map((pk, i) => ({ collector_id: myProfile.id, comic_id: pk.comic_id, position: i + 1, note: (pk.note || "").trim() || null }))];
+      }
       setNotice("Profile saved.");
     } else {
       const handle = $("#pf-handle").value.trim().toLowerCase();

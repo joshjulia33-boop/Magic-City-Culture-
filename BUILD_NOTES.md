@@ -4394,3 +4394,54 @@ At Joshua's direction, the site's public name changed from **Magic City Culture*
 - The live site is unchanged: `index.html`, `theme.css`,
   `backdrop.js`, `styles.css`, `app.js` and `config.js` are all
   untouched, pending Joshua's verdict on the preview.
+
+## Member profile pages (2026-12-16)
+
+- Joshua's direction: every member gets a real profile page with
+  a bio and more — and, at his direction, NO badges section and NO
+  recent-activity feed on it. (The milestone badges that used to
+  render under the profile header were removed from the profile
+  page for exactly that reason; they still show on the front-page
+  featured-member card.) Nothing here touches the market or
+  auctions; the market stays closed.
+- `supabase/add-profile-pages.sql` is the one-time update, written
+  against the live schema and folded into `supabase/schema.sql`:
+  collectors gains `collecting_since` (the year the member started
+  collecting — separate from Member since; no other collector
+  platform separates the two), `banner_url`, `interests` (text[])
+  and `links` (jsonb, at most 3), plus a 1,000-character cap on
+  the existing `bio` (the `city` column doubles as Location; both
+  already existed). New `public.showcase_items` table — the TOP
+  SHELF: up to 8 of a member's own items, in their order, with an
+  optional 140-character note each; public read, owner-only write,
+  and the write policies check the item belongs to the writer.
+  New public `profile-media` storage bucket for banners, mirroring
+  the covers/avatars folder-per-member pattern. The founder-feature
+  guard freezes the new columns cross-member, and public_profiles
+  is recreated from its live definition with the new fields
+  appended. The migration also dresses the @alfred TEST account
+  (bio, collecting since 2015, interests, one link, a banner
+  borrowed from one of its own covers, a 4-item Top Shelf) purely
+  so the build can be verified; The Founder's fields are untouched
+  — no bio invented for him.
+- The profile page (`?collector=<handle>`) now opens with the
+  banner (member photo, or a tasteful gradient when none), then
+  the existing header — avatar, name, @handle, Location, "Member
+  since" — plus a distinct "Collecting since YYYY" line, the bio,
+  "WHAT I COLLECT" chips (the six wings, plus free picks), up to
+  3 links (noopener, http(s) only), the stat strip (items,
+  followers, following — no values; the only money line anywhere
+  is the pre-existing shelf total a member chose to share), and
+  the TOP SHELF cover row with notes above the full shelf.
+- Edit Profile gains: the bio at 1,000 characters with a live
+  count, Location (the city field, relabelled), Collecting since
+  (year), What I collect checkboxes (the plain word "checkbox"
+  pattern — labelled picks for the six wings plus a free-picks
+  line), a 3-row links editor, a banner upload/remove that works
+  exactly like the profile photo, and a Top Shelf picker — tap
+  items in order (numbered as you go, tap again to remove, 8 max)
+  with a note field per pick, saved with the form.
+- Until the SQL runs, everything degrades the way the other
+  one-time updates do: `profilePagesReady` / `showcaseReady`
+  probes keep the new sections hidden and the profile renders
+  exactly as before. `web/config.js` is untouched.

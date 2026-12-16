@@ -100,7 +100,10 @@ create table if not exists public.collectors (
   display_name          text not null,
   handle                text not null unique check (handle = lower(handle)),
   city                  text not null default '',
-  bio                   text not null default '',
+  -- Bio (see add-profile-pages.sql): plain text, capped at 1,000
+  -- characters. The city column above doubles as the profile's
+  -- Location line. Both ride public_profiles below.
+  bio                   text not null default '' check (char_length(bio) <= 1000),
   avatar_color          text not null default '#FF2E88',
   -- Profile photo (see add-avatar.sql): a public storage URL in the
   -- 'avatars' bucket, or NULL for the coloured-initial avatar. Public
@@ -114,6 +117,21 @@ create table if not exists public.collectors (
   -- both ride public_profiles below, like avatar_url.
   msg_color             text,
   msg_font              text,
+  -- Profile pages (see add-profile-pages.sql): the year the member
+  -- started collecting (their own pick — deliberately separate from
+  -- created_at, the "Member since" date), the banner photo (a
+  -- public storage URL in the 'profile-media' bucket, or NULL for
+  -- the default gradient), "What I collect" interest picks (wing
+  -- keys plus short free picks), and up to 3 external links as
+  -- [{label, url}, ...]. All public by design — they ARE the
+  -- profile page — so all ride public_profiles below.
+  collecting_since      int check (collecting_since is null
+    or (collecting_since >= 1950
+        and collecting_since <= extract(year from current_date)::int)),
+  banner_url            text,
+  interests             text[] not null default '{}',
+  links                 jsonb not null default '[]'::jsonb
+    check (jsonb_typeof(links) = 'array' and jsonb_array_length(links) <= 3),
   -- Notifications watermark (see add-notifications.sql): when the
   -- member last pressed "Mark all seen" on My Shelf. PRIVATE by
   -- design — deliberately NOT projected into public_profiles below.
@@ -250,6 +268,10 @@ begin
        or new.avatar_url is distinct from old.avatar_url
        or new.msg_color is distinct from old.msg_color
        or new.msg_font is distinct from old.msg_font
+       or new.collecting_since is distinct from old.collecting_since
+       or new.banner_url is distinct from old.banner_url
+       or new.interests is distinct from old.interests
+       or new.links is distinct from old.links
        or new.is_founder is distinct from old.is_founder
        or new.show_values_publicly is distinct from old.show_values_publicly
        or new.referred_by is distinct from old.referred_by
@@ -1335,6 +1357,72 @@ grant insert on public.contact_messages to anon, authenticated;
 grant select on public.contact_messages to authenticated;
 
 -- ----------------------------------------------------------------------------
+-- showcase_items — the TOP SHELF on a member's profile page (see
+-- add-profile-pages.sql; keep the two in sync). Up to 8 of the
+-- member's own items, in their chosen order, each with an optional
+-- note of at most 140 characters. Public read — a Top Shelf is
+-- meant to be shown off; the front end renders covers, titles and
+-- notes only, never a price or a value.
+-- ----------------------------------------------------------------------------
+create table if not exists public.showcase_items (
+  id           uuid primary key default gen_random_uuid(),
+  collector_id uuid not null references public.collectors (id) on delete cascade,
+  comic_id     uuid not null references public.comics (id) on delete cascade,
+  position     int  not null check (position >= 1 and position <= 8),
+  note         text check (note is null or char_length(note) <= 140),
+  created_at   timestamptz not null default now(),
+  unique (collector_id, position),
+  unique (collector_id, comic_id)
+);
+
+create index if not exists showcase_items_collector_idx
+  on public.showcase_items (collector_id, position);
+
+alter table public.showcase_items enable row level security;
+
+drop policy if exists "showcase_items: public read" on public.showcase_items;
+create policy "showcase_items: public read"
+  on public.showcase_items for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "showcase_items: member adds own" on public.showcase_items;
+create policy "showcase_items: member adds own"
+  on public.showcase_items for insert
+  to authenticated
+  with check (
+    collector_id = public.current_collector_id()
+    and exists (
+      select 1 from public.comics cm
+      where cm.id = comic_id
+        and cm.collector_id = public.current_collector_id()
+    )
+  );
+
+drop policy if exists "showcase_items: member updates own" on public.showcase_items;
+create policy "showcase_items: member updates own"
+  on public.showcase_items for update
+  to authenticated
+  using (collector_id = public.current_collector_id())
+  with check (
+    collector_id = public.current_collector_id()
+    and exists (
+      select 1 from public.comics cm
+      where cm.id = comic_id
+        and cm.collector_id = public.current_collector_id()
+    )
+  );
+
+drop policy if exists "showcase_items: member deletes own" on public.showcase_items;
+create policy "showcase_items: member deletes own"
+  on public.showcase_items for delete
+  to authenticated
+  using (collector_id = public.current_collector_id());
+
+grant select on public.showcase_items to anon, authenticated;
+grant insert, update, delete on public.showcase_items to authenticated;
+
+-- ----------------------------------------------------------------------------
 -- Public views (curated projections — the only public read paths that touch
 -- collectors and comic_values)
 -- ----------------------------------------------------------------------------
@@ -1350,7 +1438,11 @@ select id, display_name, handle, city, bio, avatar_color,
        is_featured,
        avatar_url,
        msg_color,
-       msg_font
+       msg_font,
+       collecting_since,
+       banner_url,
+       interests,
+       links
 from public.collectors;
 
 -- The shared gallery: every book with its owner's public identity, plus
@@ -1573,6 +1665,54 @@ create policy "avatars: delete own files"
   to authenticated
   using (
     bucket_id = 'avatars'
+    and (storage.foldername(name))[1] = public.current_collector_id()::text
+  );
+
+-- ============================================================================
+-- OPTIONAL: profile banner storage (see add-profile-pages.sql).
+-- A public-read 'profile-media' bucket, mirroring 'avatars': uploads
+-- must live under a folder named with the uploader's collector id:
+-- profile-media/<collector_id>/<file>, enforced by the policies
+-- below.
+-- ============================================================================
+insert into storage.buckets (id, name, public)
+values ('profile-media', 'profile-media', true)
+on conflict (id) do nothing;
+
+drop policy if exists "profile-media: public read" on storage.objects;
+create policy "profile-media: public read"
+  on storage.objects for select
+  to anon, authenticated
+  using (bucket_id = 'profile-media');
+
+drop policy if exists "profile-media: upload own folder" on storage.objects;
+create policy "profile-media: upload own folder"
+  on storage.objects for insert
+  to authenticated
+  with check (
+    bucket_id = 'profile-media'
+    and (storage.foldername(name))[1] = public.current_collector_id()::text
+  );
+
+drop policy if exists "profile-media: manage own folder" on storage.objects;
+create policy "profile-media: manage own folder"
+  on storage.objects for update
+  to authenticated
+  using (
+    bucket_id = 'profile-media'
+    and (storage.foldername(name))[1] = public.current_collector_id()::text
+  )
+  with check (
+    bucket_id = 'profile-media'
+    and (storage.foldername(name))[1] = public.current_collector_id()::text
+  );
+
+drop policy if exists "profile-media: delete own files" on storage.objects;
+create policy "profile-media: delete own files"
+  on storage.objects for delete
+  to authenticated
+  using (
+    bucket_id = 'profile-media'
     and (storage.foldername(name))[1] = public.current_collector_id()::text
   );
 
