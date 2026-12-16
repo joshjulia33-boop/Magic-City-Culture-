@@ -4341,3 +4341,29 @@ At Joshua's direction, the site's public name changed from **Magic City Culture*
   Founder / Pre-Show and all features unchanged.
 - `web/preview.html` is deleted: the preview served its purpose and
   the look is now the site itself.
+
+## Preview: comic-shop background test (2026-12-15)
+
+- Joshua did not like the convention-floor photo now live as the
+  site backdrop and asked to preview a new background: a
+  hyper-realistic comic-shop interior (long boxes down the aisle,
+  a Funko wall, graded slabs in the case). `web/preview.html` is
+  the current `web/index.html` copied with only three differences:
+  a red "★ PREVIEW — NEW BACKGROUND ★" banner at the top of the
+  body (styled inline, copying the old `preview.css` rule, since
+  `theme.css` carries no banner rule), and the foot backdrop
+  script loading `web/preview-shop-backdrop.js` instead of
+  `backdrop.js`, its inline script reading the new global.
+- `web/preview-shop-backdrop.js` carries the shop photo (from
+  `backdrop-options/`, 2288×1088) re-encoded at 1600px wide, WebP
+  — 269,758 bytes of photo in a 375,166-byte file — as
+  `window.MCC_PREVIEW_SHOP_BACKDROP`. The preview sets it on
+  `#site-backdrop` with the same observer pattern and the same
+  0.18 opacity (theme.css) the live backdrop uses.
+- The blended palette is unchanged — the preview loads the same
+  `styles.css` + `theme.css` and every other script the live page
+  loads. The live homepage is untouched: `index.html` (md5
+  b3cc3cb94e810614ba1fbd7c98154cbc before and after), `theme.css`,
+  `backdrop.js`, `styles.css`, `app.js` and `config.js` are all
+  byte-identical. The live backdrop stays the convention photo
+  until Joshua gives his verdict on the shop photo.

@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="Magic City Fandom presents The Collector's Hub — a shared gallery for comic collectors. Browse every shelf, join, and put your own books up next to them." />
+    <!-- Share previews (Open Graph + Twitter card). No og:image: the site has no hosted image file (the favicon is a data: URI), so previews ship text-only rather than hotlinking someone else's image. -->
+    <meta property="og:title" content="Magic City Fandom — The Collector's Hub" />
+    <meta property="og:description" content="Magic City Fandom presents The Collector's Hub — a shared gallery for comic collectors. EVERY COLLECTOR. ONE COMMUNITY." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://magic-city-culture.vercel.app/" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Magic City Fandom — The Collector's Hub" />
+    <meta name="twitter:description" content="Magic City Fandom presents The Collector's Hub — a shared gallery for comic collectors. EVERY COLLECTOR. ONE COMMUNITY." />
+    <link rel="icon" href="data:," />
+    <title>Magic City Fandom presents The Collector's Hub</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <!-- The new-look theme sheet (2026-12-15): repaints the noir skin
+         in the blended palette Joshua approved. Loaded after
+         styles.css; colors only, layout untouched. -->
+    <link rel="stylesheet" href="./theme.css" />
+  </head>
+  <body>
+    <!-- PREVIEW ONLY (2026-12-15): this page is the live index.html
+         wearing a different background photo (the comic-shop
+         interior in preview-shop-backdrop.js) for Joshua's verdict.
+         The banner's style is inline because theme.css, which this
+         page loads exactly like the live one, carries no
+         .preview-banner rule; the values copy the old preview.css. -->
+    <div class="preview-banner" style="background: #e01f26; color: #fff; border-bottom: 3px solid #ffc72c; text-align: center; padding: 0.5rem 0.75rem; font-family: var(--font-display); font-size: 13px; font-weight: 600; letter-spacing: 0.22em;">&#9733; PREVIEW &#8212; NEW BACKGROUND &#9733;</div>
+    <!-- THE PRE-SHOW (2026-12-12): The Founder's welcome video as the
+         site's entry experience — a comic's opening panel, a theme
+         park ride pre-show. POSTER-FIRST (Joshua's design call): the
+         intro opens on The Founder's portrait with a big play
+         button — no autoplay at all. The visitor's first tap on
+         ▶ HEAR THE FOUNDER'S WELCOME starts the greeting WITH full
+         sound, the way a pre-show starts when the doors close.
+         app.js (initIntro) unhides it on a fresh visit only (a
+         sessionStorage flag keeps it to once per visit), and ENTER
+         THE FLOOR dismisses it into the normal landing. It ships
+         hidden and inert: if scripts fail it never blocks the
+         floor, and if the video fails the ENTER button still works.
+         The video payload is the SAME founder-video.js the hero
+         panel below loads — shared, never a second copy, and not
+         downloaded until the tap. -->
+    <div class="intro" id="site-intro" hidden role="dialog" aria-modal="true" aria-labelledby="intro-title">
+      <button type="button" class="intro-close" data-action="intro-enter" aria-label="Skip the welcome and enter the floor">✕</button>
+      <div class="intro-card">
+        <div class="hero-bulbs" aria-hidden="true"></div>
+        <p class="intro-kicker">🎬 THE PRE-SHOW</p>
+        <h2 class="intro-title" id="intro-title">BEFORE YOU ENTER THE FLOOR…</h2>
+        <p class="intro-sub">The host of the Hub has a word for you.</p>
+        <div class="intro-frame">
+          <video id="intro-video" class="intro-video" data-intro-video playsinline preload="none" aria-label="The Founder's welcome — a 48-second welcome and tour of the Hub"></video>
+          <button type="button" class="intro-play" data-action="intro-play" aria-label="Play The Founder's welcome video, with sound">
+            <span class="founder-play-icon" aria-hidden="true">▶</span>
+            <span class="founder-play-label">HEAR THE FOUNDER'S WELCOME</span>
+          </button>
+        </div>
+        <p class="intro-note" data-intro-note hidden>His welcome wouldn't load — but the floor is open.</p>
+        <div class="intro-actions">
+          <button type="button" class="btn-marquee intro-enter" data-action="intro-enter">ENTER THE FLOOR ↓</button>
+        </div>
+        <div class="hero-bulbs" aria-hidden="true"></div>
+      </div>
+    </div>
+    <!-- Faded backdrop: app.js (initBranding) first sets the logo
+         artwork from logo.js; the inline script at the foot of this
+         page then swaps in the comic-shop photo from
+         preview-shop-backdrop.js (PREVIEW background, 2026-12-15). -->
+    <div class="site-backdrop" id="site-backdrop" aria-hidden="true"></div>
+    <header class="site">
+      <div class="wrap">
+        <div class="masthead">MAGIC CITY FANDOM</div>
+        <!-- The issue corner box (noir reskin, 2026-12-12): a comic
+             cover's issue box at the masthead's right — NO. 01 /
+             2026 / MIAMI, FL. Pure decoration (aria-hidden), styled
+             in styles.css, and shown only on wide screens where the
+             fitted title leaves it room. -->
+        <div class="issue-box" aria-hidden="true"><span class="ib-no">NO.</span><span class="ib-num">01</span><span class="ib-dot"></span><span class="ib-line">2026</span><span class="ib-line">MIAMI, FL</span></div>
+        <!-- The banner row that used to sit under the masthead (logo
+             thumbnail, PRESENTS / THE COLLECTOR'S HUB, member avatar,
+             SIGN OUT) is gone — it duplicated the hero below. The
+             account controls it carried (sign out; join / create
+             profile) now render in the footer — see #footer-actions,
+             filled by app.js renderHeader(). -->
+      </div>
+    </header>
+
+    <!-- The landing hero — the big logo, the name and the tagline —
+         sits ABOVE the section tabs (Joshua's order, 2026-12-11). It
+         belongs to the Gallery view alone: app.js unhides it only while
+         the gallery renders and hides it on every other view, so the
+         tabs always come right after it. (The comic-cover logo image
+         that used to sit beside the hero text was removed 2026-12-15
+         at Joshua's direction — the hero is name and tagline only.)
+         The marquee frame and bulb rows are
+         the Lovable landing prototype's entrance
+         treatment, ported into the site's own markup (2026-12-12):
+         the hero is the con's entrance marquee.
+         Since the Founder's Universe restructure (2026-12-13) the
+         hero is pure masthead dressing — name, tagline, and
+         The Founder's welcome panel below — because the landing's
+         first move is now the splash in the Gallery view itself:
+         his portrait, ONE narration caption, and three doors
+         (WALK THE FLOOR / SHOW YOUR SHELF / THIS WEEK). The old
+         lede, the "convention that never closes" line and the
+         ENTER THE FLOOR button retired into that splash. -->
+    <div class="wrap">
+      <section class="hero" id="site-hero" hidden>
+        <div class="hero-bulbs" aria-hidden="true"></div>
+        <div class="hero-inner">
+          <div class="hero-text">
+            <p class="presents">MAGIC CITY FANDOM PRESENTS</p>
+            <h1 class="neon-text">THE COLLECTOR'S HUB</h1>
+            <p class="tagline">EVERY COLLECTOR. <span class="blue">ONE COMMUNITY.</span></p>
+          </div>
+        </div>
+        <!-- A WORD FROM THE FOUNDER: the host's own welcome, inside
+             the entrance marquee (2026-12-12). The Founder is
+             the Collector-King — an original character made in
+             the founder's image, not a portrait of Joshua —
+             playing the hall's ageless, all-knowing host, older
+             than the hobby itself, who understands everyone in
+             his hall. The <video> carries no src
+             and preload="none": app.js sets its poster from
+             founder.js (the welcoming portrait) and loads the video
+             itself (founder-video.js) only when a visitor taps the
+             play overlay, so the greeting plays WITH sound on a
+             deliberate tap and the landing never downloads it
+             uninvited. Like the rest of the hero, the panel shows
+             only while the Gallery view renders. -->
+        <div class="founder-panel">
+          <p class="founder-panel-tag">🎙️ A WORD FROM THE FOUNDER</p>
+          <div class="founder-frame">
+            <video id="founder-video" class="founder-video" data-founder-video controls playsinline preload="none" aria-label="The Founder's welcome — a 48-second welcome and tour of the Hub"></video>
+            <button type="button" class="founder-play" data-action="play-founder-video" aria-label="Play The Founder's welcome video">
+              <span class="founder-play-icon" aria-hidden="true">▶</span>
+              <span class="founder-play-label">HEAR HIS WELCOME</span>
+            </button>
+          </div>
+          <p class="founder-panel-note">Forty-eight seconds, straight from the host himself. Sound on.</p>
+        </div>
+        <div class="hero-bulbs" aria-hidden="true"></div>
+      </section>
+    </div>
+    <!-- The Main Stage band that used to sit here (2026-12-11) was
+         absorbed by the Founder's Universe restructure (2026-12-13):
+         its Grail of the Week became THE WALL — STORY OF THE WEEK,
+         its #1 book and On This Day moved into THE COUNTER on the
+         landing, and its badge pitch is carried by the splash's
+         SHOW YOUR SHELF door and the Your Badge strip below. -->
+    <div class="wrap">
+      <nav class="main-nav" aria-label="Convention floor map" id="main-nav">
+        <button type="button" class="nav-btn" data-view="gallery" aria-pressed="true">EXHIBIT HALL</button>
+        <button type="button" class="nav-btn" data-view="market" aria-pressed="false">MARKET</button>
+        <button type="button" class="nav-btn" data-view="trade" aria-pressed="false">TRADE</button>
+        <button type="button" class="nav-btn" data-view="shelf" aria-pressed="false">MY BADGE</button>
+        <button type="button" class="nav-btn" data-view="radar" aria-pressed="false">SIGNINGS</button>
+        <button type="button" class="nav-btn" data-view="shop" aria-pressed="false">DEALERS ROOM</button>
+        <button type="button" class="nav-btn" data-view="messages" aria-pressed="false" hidden>MESSAGES<span class="nav-badge" id="msg-nav-badge" hidden>0</span></button>
+      </nav>
+    </div>
+
+    <div class="wrap"><div id="notice-slot"></div></div>
+    <main class="wrap" id="app" aria-live="polite">
+      <p class="empty">Loading the community shelves…</p>
+    </main>
+
+    <footer class="site">
+      <div class="wrap">
+        <nav class="footer-links" aria-label="About and help">
+          <button type="button" data-action="goto-page" data-page="privacy">PRIVACY POLICY</button>
+          <button type="button" data-action="goto-page" data-page="terms">TERMS OF SERVICE</button>
+          <button type="button" data-action="goto-page" data-page="guidelines">COMMUNITY GUIDELINES</button>
+          <button type="button" data-action="goto-page" data-page="contact">CONTACT</button>
+        </nav>
+        <!-- Account controls live at the foot of the page now:
+             app.js renderHeader() fills this with SIGN OUT for
+             members (plus CREATE PROFILE when a signed-in user has
+             no profile yet) and JOIN for signed-out visitors. -->
+        <div class="footer-actions" id="footer-actions"></div>
+        Magic City Fandom presents The Collector's Hub — Miami, FL. Every collector. One community.<br />
+        Collection values stay private unless a collector chooses to share them. Sellers who set up payouts take card payments through Stripe; everyone settles handoffs between themselves.
+      </div>
+    </footer>
+
+    <div id="modal-slot"></div>
+
+    <script src="./config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <script src="./logo.js"></script>
+    <script src="./founder.js"></script>
+    <script src="./artists.js"></script>
+    <script src="./signings.js"></script>
+    <script src="./heat.js"></script>
+    <script src="./upcoming.js"></script>
+    <script src="./keys.js"></script>
+    <script src="./battles.js"></script>
+    <script src="./founder-words.js"></script>
+    <script src="./onthisday.js"></script>
+    <script src="./library.js"></script>
+    <script src="./qrcode.js"></script>
+    <script src="./app.js"></script>
+    <!-- PREVIEW backdrop (2026-12-15): swap the page backdrop from
+         the logo artwork to the comic-shop photo, so Joshua can
+         judge a new background on the real page. app.js
+         (initBranding) sets the logo as the backdrop when it loads,
+         just before this runs; the observer re-applies the photo if
+         anything sets it again. The live index.html keeps the
+         convention photo from backdrop.js. -->
+    <script src="./preview-shop-backdrop.js"></script>
+    <script>
+      (function () {
+        var PHOTO = window.MCC_PREVIEW_SHOP_BACKDROP;
+        if (!PHOTO) return;
+        var el = document.getElementById("site-backdrop");
+        if (!el) return;
+        var ours = 'url("' + PHOTO + '")';
+        function apply() {
+          if (el.style.backgroundImage !== ours) el.style.backgroundImage = ours;
+        }
+        apply();
+        var mo = new MutationObserver(apply);
+        mo.observe(el, { attributes: true, attributeFilter: ["style"] });
+        setTimeout(function () { mo.disconnect(); }, 8000);
+        [300, 1000, 2500].forEach(function (ms) { setTimeout(apply, ms); });
+      })();
+    </script>
+  </body>
+</html>
