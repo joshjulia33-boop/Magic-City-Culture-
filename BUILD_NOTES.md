@@ -4445,3 +4445,17 @@ At Joshua's direction, the site's public name changed from **Magic City Culture*
   one-time updates do: `profilePagesReady` / `showcaseReady`
   probes keep the new sections hidden and the profile renders
   exactly as before. `web/config.js` is untouched.
+
+## 2026-12-16 — Live backdrop swapped to the comic shop photo
+
+- `web/backdrop.js` now carries the photorealistic comic-shop photo
+  Joshua approved on Dec 15 (busy shop interior, long boxes, Funko
+  wall, four cosplayers) — the exact encode that ran on preview.html
+  as `window.MCC_PREVIEW_SHOP_BACKDROP`, under the live global
+  `window.MCC_BACKDROP`. Swapped at Joshua's request after he noticed
+  the old background still showing on the live site.
+- The convention-floor photo is retired as the live backdrop (it
+  served Dec 15–16). Nothing else changed: index.html, theme.css,
+  styles.css, app.js and config.js are untouched — the live colors
+  stay the blended theme, and the neon Sample C remains preview-only
+  on preview.html.
