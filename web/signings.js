@@ -17,7 +17,7 @@
 // Lakewood Ranch / Sarasota, FL — the distance shown is to CGC HQ,
 // and the UI labels these clearly as mail-ins.
 window.MCC_SIGNINGS = {
-  dataUpdated: "2026-12-16",
+  dataUpdated: "2026-12-17",
   events: [
     {
       id: "florida-supercon-2027",
@@ -418,22 +418,6 @@ window.MCC_SIGNINGS = {
       artists: ["Greg Land"],
       artistsNote: "In-store signing, 11 AM – 2 PM.",
       source: "Shop announcement — Comics & Collectibles on Instagram",
-    },
-    {
-      id: "fleecs-forstner-third-eye-2026",
-      name: "Princess Murders #1 Launch Signing: Tony Fleecs & Trish Forstner",
-      type: "shop signing",
-      venue: "Third Eye Comics — Glen Burnie",
-      city: "Glen Burnie",
-      state: "MD",
-      lat: 39.1626,
-      lng: -76.6247,
-      startDate: "2026-12-16",
-      endDate: "2026-12-16",
-      url: "https://thirdeyecomics.com/event/princess-murders/",
-      artists: ["Tony Fleecs", "Trish Forstner"],
-      artistsNote: "Launch signing, 6 – 8 PM at the shop's Glen Burnie store.",
-      source: "Shop event page — thirdeyecomics.com",
     },
     {
       id: "crystal-mahfood-third-eye-2027",
