@@ -4547,3 +4547,53 @@ Verified: rendered audit of every view at 390×844 against live
 data — after the fixes, the only old-palette values left on screen
 are those by-design data colors; no horizontal scroll anywhere;
 zero JS exceptions. config.js untouched; the market stays closed.
+
+## 2026-12-18 — Full content refresh: Heat, Up & Coming, Cover Battle, Signings
+
+At the founder's direction ("refresh everything and update everything
+with anything new"), all four rotating content files were refreshed in
+one push. config.js untouched; the market stays closed.
+
+- **Heat Monitor (web/heat.js)** — rebuilt from the newest CovrPrice
+  Top 10 (week of Dec 14, 2026, published via Bleeding Cool Dec 16).
+  Frank Miller books dominate after his passing: John Carter, Warlord
+  of Mars #18 at #1 (his first published Marvel work), then the three
+  hot Dec 9 DC card-stock variants (Green Lantern Corps #23 Anka,
+  Teen Titans #4 Barrows, Legion of Super-Heroes #4 Marion — first
+  Bat-Lad), Dark Knight Returns #4, Daredevil #181, Star Wars:
+  Legacy #1 (Hughes, up from last week), Sin City: A Dame to Kill
+  For #1, Dark Knight Returns #1 and Wolverine #1 (1982). Every
+  coverUrl was downloaded and visually inspected against the exact
+  issue/variant before use (Lunar Distribution for the three modern
+  DC variants, League of Comic Geeks for the Miller classics,
+  GoCollect for John Carter #18).
+- **Hot Up & Coming (web/upcoming.js)** — removed Avengers #2 and
+  Absolute Batman: Beyond Ark-M #1 (both released Dec 16, 2026).
+  Added two verified newcomers: Dungeon Crawler Carl #1 (Vault,
+  Jan 20, 2027 — 136+ announced variant covers; Cover A by Nathan
+  Gooden, image verified) and Avengers: Incursions #1 (Marvel
+  one-shot, Jan 27, 2027 — Al Ewing, founding Avengers vs. Thanos
+  and the Cabal; Cover A by Francesco Mobili, image verified). The
+  other eight entries (Chainkata #2 and Jessica Jones: Alias #1 on
+  Dec 23; Hope Assembles and Maximum X-Men #2 on Jan 13; Absolute
+  Black Canary Jan 20; Hulk War and Magneto: End of Days Feb 3;
+  Angela #1 Feb 10) were kept and re-ranked by date.
+- **Cover Battle (web/battles.js)** — rotated to week 2026-w52:
+  Amazing Fantasy #15 vs. Incredible Hulk #181 (Spider-Man's first
+  appearance vs. Wolverine's first full appearance), both Key Vault
+  entries with verified covers. Champion reset to null per the
+  refresh brief; the w51 Action Comics #1 / Detective Comics #27
+  pairing is retired.
+- **Signings (web/signings.js)** — verified: no event on the tab is
+  past-dated before Dec 18, 2026 (the next one is the Greg Land
+  Memphis shop signing, Dec 19). Added one genuinely new big-name
+  announcement: CGC Private Signing: Michael Keaton (with Celebrity
+  Authentics) — submissions must reach CGC by Dec 30, 2026,
+  $510/$490 per item; confirmed on the Raremarq CGC events page and
+  CGC's announcement. dataUpdated bumped to 2026-12-18.
+- **Staleness sweep (no changes)** — Free Reads (web/library.js,
+  37 public-domain items, hourly deterministic rotation), On This
+  Day (web/onthisday.js, date-keyed with nearest-date fallback) and
+  A Word From The Founder (web/founder-words.js, 7 lines on a pure
+  ISO-week rotation) were all checked: nothing broken or past-dated,
+  so those files were left untouched.

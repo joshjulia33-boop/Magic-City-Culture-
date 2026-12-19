@@ -17,7 +17,7 @@
 // Lakewood Ranch / Sarasota, FL — the distance shown is to CGC HQ,
 // and the UI labels these clearly as mail-ins.
 window.MCC_SIGNINGS = {
-  dataUpdated: "2026-12-17",
+  dataUpdated: "2026-12-18",
   events: [
     {
       id: "florida-supercon-2027",
@@ -210,6 +210,22 @@ window.MCC_SIGNINGS = {
       artists: [],
       artistsNote: "Guest list to be announced",
       source: "Announced dates — newyorkcomiccon.com",
+    },
+    {
+      id: "cgc-michael-keaton",
+      name: "CGC Private Signing: Michael Keaton",
+      type: "mail-in signing",
+      venue: "CGC Signature Series — mail your books to CGC HQ",
+      city: "Sarasota",
+      state: "FL",
+      lat: 27.338,
+      lng: -82.49,
+      startDate: "2026-12-30",
+      endDate: "2026-12-30",
+      url: "https://www.raremarq.com/cgc/events",
+      artists: ["Michael Keaton"],
+      artistsNote: "Mail-in only: submissions must reach CGC by Dec 30, 2026 — $510 per item (Private Signing) / $490 (Signing), run with Celebrity Authentics. The 1989 Batman himself, signing comics and collectibles.",
+      source: "CGC announcement with Celebrity Authentics (Nov 24, 2026); Raremarq CGC events page (checked Dec 18, 2026)",
     },
     {
       id: "cgc-jim-steranko",

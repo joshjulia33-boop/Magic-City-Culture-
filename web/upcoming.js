@@ -14,7 +14,7 @@
    (coverUrl: null renders the site's placeholder tile), then push
    this single file. */
 window.MCC_UPCOMING = {
-  updatedAt: "2026-12-15T13:51:47Z",
+  updatedAt: "2026-12-19T02:36:01Z",
   sourceNote: "Release dates and details from publisher solicitations and announcements (DC, Marvel, Image, IDW), Previews listings and comic news. Dates can shift — each slide links to its source.",
   items: [
     {
@@ -30,28 +30,6 @@ window.MCC_UPCOMING = {
     },
     {
       rank: 2,
-      title: "Avengers",
-      issue: "#2 (Marvel, 2026)",
-      publisher: "Marvel",
-      releaseDate: "2026-12-16",
-      dateLabel: "Releases Dec 16, 2026",
-      whyHot: "Zdarsky & Checchetto's relaunched Avengers is Marvel's flagship — and the official preview for #2 goes straight at the story nobody thought Marvel would touch: Spider-Man confesses the deal with Mephisto he can't even remember, made to save Aunt May — and now May is in danger again.",
-      coverUrl: "https://bleedingcool.com/wp-content/uploads/2026/09/AVEN2026002-Cover.jpg",
-      link: "https://bleedingcool.com/comics/the-avengers-2-preview-spider-mans-forgotten-devil-deal/"
-    },
-    {
-      rank: 3,
-      title: "Absolute Batman: Beyond Ark-M",
-      issue: "#1 — One-shot (DC, 2026)",
-      publisher: "DC",
-      releaseDate: "2026-12-16",
-      dateLabel: "Releases Dec 16, 2026",
-      whyHot: "Snyder & Tieri with Francavilla art — Snyder calls it 'a pretty crucial issue' feeding the main Absolute Batman series, with the Absolute Professor Pyg origin; date re-confirmed Dec 16 after two delays.",
-      coverUrl: "https://shop.thirdeyecomics.com/cdn/shop/files/dc-comics-comic-books-absolute-batman-beyond-ark-m-1-one-shot-cvr-a-francesco-francavilla-release-date-12-16-2026-76194140129400111-0926dc0047-1267676840.jpg",
-      link: "https://atlcomicscards.com/blogs/news/absolute-batman-beyond-ark-m-1-delayed-again-new-release-date-cover-guide"
-    },
-    {
-      rank: 4,
       title: "Jessica Jones: Alias",
       issue: "#1 (of 5) (Marvel, 2026)",
       publisher: "Marvel",
@@ -62,7 +40,7 @@ window.MCC_UPCOMING = {
       link: "https://www.marvel.com/articles/comics/jessica-jones-alias-25th-anniversary-series-brian-michael-bendis-michael-gaydos-december-2026"
     },
     {
-      rank: 5,
+      rank: 3,
       title: "Star Wars | Marvel: Hope Assembles",
       issue: "#1 (of 6) (Marvel, 2027)",
       publisher: "Marvel",
@@ -73,7 +51,7 @@ window.MCC_UPCOMING = {
       link: "https://www.theforce.net/story/literature/marvel_comics_january_2027_star_wars_solicitations_191934.asp"
     },
     {
-      rank: 6,
+      rank: 4,
       title: "Maximum X-Men",
       issue: "#2 (Marvel, 2027)",
       publisher: "Marvel",
@@ -84,7 +62,18 @@ window.MCC_UPCOMING = {
       link: "https://goldenapplecomics.com/products/75960621728100211"
     },
     {
-      rank: 7,
+      rank: 5,
+      title: "Dungeon Crawler Carl",
+      issue: "#1 — Cover A by Nathan Gooden (Vault, 2027)",
+      publisher: "Vault",
+      releaseDate: "2027-01-20",
+      dateLabel: "Releases Jan 20, 2027",
+      whyHot: "NEW: Matt Dinniman's LitRPG phenomenon (20M+ books sold) goes monthly — a double-sized 48-page #1 adapting the hit Webtoon, with a variant program already past 136 announced covers, from a Ryan Ottley 1:200 incentive to a Doug Mahnke foil.",
+      coverUrl: "https://sifitoys.com/cdn/shop/files/vault-comics-dungeon-crawler-carl-1-cover-a-nathan-gooden-1265430866.jpg?v=1793476628&width=450",
+      link: "https://bleedingcool.com/comics/coverwatch-dungeon-crawler-carl-1-will-have-136-variant-covers/"
+    },
+    {
+      rank: 6,
       title: "Absolute Black Canary",
       issue: "#1 — One-shot, Cover A by Belén Ortega (DC, 2027)",
       publisher: "DC",
@@ -93,6 +82,17 @@ window.MCC_UPCOMING = {
       whyHot: "Dinah Lance heads to Bangkok hunting answers about her mother — and lands in the crosshairs of the NEW Absolute Wildcat in his first appearance. By Pornsak Pichetshote & Belén Ortega, spinning out of Absolute Green Arrow — and the final cover art is OUT now: Ortega's Cover A leads a five-cover program (Albuquerque, Eom, Isa Works, plus an Eom foil).",
       coverUrl: "https://cdn.prod.website-files.com/65b15ee1228d06647ca7e520/6b1eff6231b70066b73e0766_1126DC0054.jpeg",
       link: "https://www.themanapocket.com/articles/absolute-black-canary-1-covers-preorder"
+    },
+    {
+      rank: 7,
+      title: "Avengers: Incursions",
+      issue: "#1 — One-shot, Cover A by Francesco Mobili (Marvel, 2027)",
+      publisher: "Marvel",
+      releaseDate: "2027-01-27",
+      dateLabel: "Releases Jan 27, 2027",
+      whyHot: "NEW: Al Ewing closes Marvel's Incursions one-shot line — the original founding Avengers against Thanos and the Cabal as two Earths collide, on the road to Secret Wars; FOC Dec 21, 2026, and Marvel dropped an exclusive first look Dec 17.",
+      coverUrl: "https://images.penguinrandomhouse.com/cover/d/75960621767000111",
+      link: "https://comicbook.com/comics/news/marvels-best-face-off-with-marvels-worst-in-avengers-incursions-1-first-look-exclusive/"
     },
     {
       rank: 8,
