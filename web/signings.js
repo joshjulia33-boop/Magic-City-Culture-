@@ -17,7 +17,7 @@
 // Lakewood Ranch / Sarasota, FL — the distance shown is to CGC HQ,
 // and the UI labels these clearly as mail-ins.
 window.MCC_SIGNINGS = {
-  dataUpdated: "2026-12-18",
+  dataUpdated: "2026-12-20",
   events: [
     {
       id: "florida-supercon-2027",
@@ -418,22 +418,6 @@ window.MCC_SIGNINGS = {
       artists: ["Lucio Parrillo", "Carla Cohen"],
       artistsNote: "Mail-in only: books must reach CGC by the deadline. Signatures, graffiti signatures and remarques offered.",
       source: "CGC announcement — cgccomics.com",
-    },
-    {
-      id: "greg-land-memphis-2026",
-      name: "Greg Land Signing",
-      type: "shop signing",
-      venue: "Comics & Collectibles",
-      city: "Memphis",
-      state: "TN",
-      lat: 35.1495,
-      lng: -90.049,
-      startDate: "2026-12-19",
-      endDate: "2026-12-19",
-      url: "https://www.instagram.com/p/DfdSXdrDqJM/",
-      artists: ["Greg Land"],
-      artistsNote: "In-store signing, 11 AM – 2 PM.",
-      source: "Shop announcement — Comics & Collectibles on Instagram",
     },
     {
       id: "crystal-mahfood-third-eye-2027",
