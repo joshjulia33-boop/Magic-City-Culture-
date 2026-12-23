@@ -17,7 +17,7 @@
 // Lakewood Ranch / Sarasota, FL — the distance shown is to CGC HQ,
 // and the UI labels these clearly as mail-ins.
 window.MCC_SIGNINGS = {
-  dataUpdated: "2026-12-20",
+  dataUpdated: "2026-12-23",
   events: [
     {
       id: "florida-supercon-2027",
@@ -159,9 +159,9 @@ window.MCC_SIGNINGS = {
       startDate: "2027-06-11",
       endDate: "2027-06-13",
       url: "https://www.heroesonline.com/heroescon/featured-guests/",
-      artists: ["Chris Claremont", "John Romita Jr.", "Jim Starlin", "Roy Thomas", "Artgerm", "Joe Quesada", "Amanda Conner", "Pat Broderick", "Tom DeFalco", "Al Milgrom", "Don Rosa", "Brian Stelfreeze"],
-      artistsNote: "The strongest veteran lineup in the Southeast: Claremont, Romita Jr., Starlin, Quesada and more. Roy Thomas appears Saturday only.",
-      source: "Official featured guests page — heroesonline.com (checked Dec 14, 2026)",
+      artists: ["Chris Claremont", "John Romita Jr.", "Jim Starlin", "Roy Thomas", "Artgerm", "Joe Quesada", "Amanda Conner", "Pat Broderick", "Tom DeFalco", "Al Milgrom", "Don Rosa", "Brian Stelfreeze", "David Michelinie", "Ann Nocenti", "Skottie Young"],
+      artistsNote: "The strongest veteran lineup in the Southeast: Claremont, Romita Jr., Starlin, Quesada and more. Roy Thomas appears Saturday only. Second-round guests announced Dec 23, 2026 add David Michelinie, Ann Nocenti and Skottie Young.",
+      source: "Official featured guests page — heroesonline.com (checked Dec 23, 2026)",
     },
     {
       id: "san-diego-comic-con-2027",
