@@ -17,7 +17,7 @@
 // Lakewood Ranch / Sarasota, FL — the distance shown is to CGC HQ,
 // and the UI labels these clearly as mail-ins.
 window.MCC_SIGNINGS = {
-  dataUpdated: "2026-12-23",
+  dataUpdated: "2026-12-25",
   events: [
     {
       id: "florida-supercon-2027",
@@ -84,6 +84,22 @@ window.MCC_SIGNINGS = {
       source: "Show coverage of the announced guest list — acrofan.com (Dec 2026)",
     },
     {
+      id: "fan-expo-portland-2027",
+      name: "FAN EXPO Portland",
+      type: "convention",
+      venue: "Oregon Convention Center",
+      city: "Portland",
+      state: "OR",
+      lat: 45.5283,
+      lng: -122.6631,
+      startDate: "2027-01-29",
+      endDate: "2027-01-31",
+      url: "https://fanexpohq.com/fanexpoportland/comic-creators/",
+      artists: ["Jim Lee"],
+      artistsNote: "Jim Lee headlines the comic creators: the Jim Lee Experience — exclusive autographs and sketch experiences — is Saturday, January 30, his one-day-only appearance. A single Jim Lee autograph is listed at $65.",
+      source: "Official comic creators and comics pages — fanexpohq.com/fanexpoportland (checked Dec 25, 2026)",
+    },
+    {
       id: "pensacon-2027",
       name: "Pensacon",
       type: "convention",
@@ -111,9 +127,9 @@ window.MCC_SIGNINGS = {
       startDate: "2027-03-04",
       endDate: "2027-03-07",
       url: "https://www.emeraldcitycomiccon.com",
-      artists: ["Becky Cloonan", "Zoe Thorogood", "Tula Lotay", "Michael W. Conrad"],
-      artistsNote: "First announced comics guests include Becky Cloonan and Tula Lotay; more to come.",
-      source: "Announced guest list — emeraldcitycomiccon.com (Dec 2026)",
+      artists: ["Jim Lee", "Becky Cloonan", "Zoe Thorogood", "Tula Lotay", "Michael W. Conrad"],
+      artistsNote: "Jim Lee — DC's President, Publisher and Chief Creative Officer — is on the official guest list, appearing Thursday and Friday only. First announced comics guests also include Becky Cloonan and Tula Lotay; more to come.",
+      source: "Official guest profile — emeraldcitycomiccon.com (Jim Lee profile checked Dec 25, 2026)",
     },
     {
       id: "wondercon-2027",
