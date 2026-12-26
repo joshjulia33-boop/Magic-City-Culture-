@@ -17,7 +17,7 @@
 // Lakewood Ranch / Sarasota, FL — the distance shown is to CGC HQ,
 // and the UI labels these clearly as mail-ins.
 window.MCC_SIGNINGS = {
-  dataUpdated: "2026-12-25",
+  dataUpdated: "2026-12-26",
   events: [
     {
       id: "florida-supercon-2027",
@@ -79,9 +79,9 @@ window.MCC_SIGNINGS = {
       startDate: "2027-01-08",
       endDate: "2027-01-10",
       url: "https://fanexpohq.com/fanexponeworleans/",
-      artists: ["Paul Dini", "Brian Stelfreeze", "Amanda Conner", "Jimmy Palmiotti", "JG Jones", "Michael Golden"],
-      artistsNote: "Strong comics lineup to open the year, including Paul Dini and Michael Golden.",
-      source: "Show coverage of the announced guest list — acrofan.com (Dec 2026)",
+      artists: ["Paul Dini", "Brian Stelfreeze", "Amanda Conner", "Jimmy Palmiotti", "JG Jones", "Michael Golden", "Arthur Suydam"],
+      artistsNote: "Strong comics lineup to open the year, including Paul Dini and Michael Golden. Arthur Suydam (Marvel Zombies) was confirmed on the official comic creators list Dec 26, 2026 and added.",
+      source: "Official comic creators page — fanexpohq.com/fanexponeworleans/comic-creators/ (checked Dec 26, 2026); earlier show coverage — acrofan.com (Dec 2026)",
     },
     {
       id: "fan-expo-portland-2027",
@@ -95,9 +95,9 @@ window.MCC_SIGNINGS = {
       startDate: "2027-01-29",
       endDate: "2027-01-31",
       url: "https://fanexpohq.com/fanexpoportland/comic-creators/",
-      artists: ["Jim Lee"],
-      artistsNote: "Jim Lee headlines the comic creators: the Jim Lee Experience — exclusive autographs and sketch experiences — is Saturday, January 30, his one-day-only appearance. A single Jim Lee autograph is listed at $65.",
-      source: "Official comic creators and comics pages — fanexpohq.com/fanexpoportland (checked Dec 25, 2026)",
+      artists: ["Jim Lee", "Paul Dini", "Brian Stelfreeze", "Michael Golden", "Kevin Maguire", "Arthur Suydam"],
+      artistsNote: "Jim Lee headlines the comic creators: the Jim Lee Experience — exclusive autographs and sketch experiences — is Saturday, January 30, his one-day-only appearance. A single Jim Lee autograph is listed at $65. Corrected Dec 26, 2026: the full official comic creators list also names Paul Dini, Brian Stelfreeze and Michael Golden as featured guests, Kevin Maguire as a special guest and Arthur Suydam also appearing — the Dec 25 entry listed Jim Lee only because the rendered guest list had not been read in full.",
+      source: "Official comic creators page — fanexpohq.com/fanexpoportland/comic-creators/ (full rendered list checked Dec 26, 2026)",
     },
     {
       id: "pensacon-2027",
