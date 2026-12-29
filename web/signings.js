@@ -17,7 +17,7 @@
 // Lakewood Ranch / Sarasota, FL — the distance shown is to CGC HQ,
 // and the UI labels these clearly as mail-ins.
 window.MCC_SIGNINGS = {
-  dataUpdated: "2026-12-26",
+  dataUpdated: "2026-12-29",
   events: [
     {
       id: "florida-supercon-2027",
@@ -466,6 +466,38 @@ window.MCC_SIGNINGS = {
       artists: ["Matthew Rosenberg"],
       artistsNote: "In-store signing, also streamed live on Whatnot — books signed live and shipped.",
       source: "Shop event listings — midtowncomics.com (Dec 2026)",
+    },
+    {
+      id: "rosenberg-third-eye-glen-burnie-2027",
+      name: "Matthew Rosenberg Signing — TMNT #25 Launch",
+      type: "shop signing",
+      venue: "Third Eye Comics — Glen Burnie",
+      city: "Glen Burnie",
+      state: "MD",
+      lat: 39.1626,
+      lng: -76.6247,
+      startDate: "2027-01-15",
+      endDate: "2027-01-15",
+      url: "https://thirdeyecomics.com/event/tmnt25/",
+      artists: ["Matthew Rosenberg"],
+      artistsNote: "In-store Teenage Mutant Ninja Turtles #25 launch signing, Friday 6–8pm — the first of two Third Eye stops on Rosenberg's TMNT #25 signing run (Midtown Comics in New York on Jan 14 is listed separately).",
+      source: "Shop event page — thirdeyecomics.com/event/tmnt25/ (checked Dec 29, 2026)",
+    },
+    {
+      id: "rosenberg-third-eye-mechanicsville-2027",
+      name: "Matthew Rosenberg Signing — TMNT #25 Launch",
+      type: "shop signing",
+      venue: "Third Eye Comics — Mechanicsville",
+      city: "Mechanicsville",
+      state: "VA",
+      lat: 37.6159,
+      lng: -77.321,
+      startDate: "2027-01-16",
+      endDate: "2027-01-16",
+      url: "https://thirdeyecomics.com/event/tmnt25-mech/",
+      artists: ["Matthew Rosenberg"],
+      artistsNote: "In-store Teenage Mutant Ninja Turtles #25 launch signing, Saturday 11am–1pm — second leg of Rosenberg's Third Eye double signing, after Glen Burnie on Jan 15.",
+      source: "Shop event page — thirdeyecomics.com/event/tmnt25-mech/ (checked Dec 29, 2026)",
     },
     {
       id: "kevin-smith-secret-stash-2027",
