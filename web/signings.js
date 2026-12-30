@@ -17,7 +17,7 @@
 // Lakewood Ranch / Sarasota, FL — the distance shown is to CGC HQ,
 // and the UI labels these clearly as mail-ins.
 window.MCC_SIGNINGS = {
-  dataUpdated: "2026-12-29",
+  dataUpdated: "2026-12-30",
   events: [
     {
       id: "florida-supercon-2027",
@@ -208,8 +208,8 @@ window.MCC_SIGNINGS = {
       endDate: "2027-09-06",
       url: "https://www.dragoncon.org/",
       artists: [],
-      artistsNote: "Guest list to be announced",
-      source: "Organizer press release — dragoncon.org",
+      artistsNote: "Initial 2027 guests have been announced, but no marquee comic creators are on the announced list yet — the Dec 29–30, 2026 announcement batches name no big-name comic guests, so nobody is listed here yet.",
+      source: "Official guest list by announcement date — dragoncon.org/people-to-see-2/guest-list-by-announcement-date/ (checked Dec 30, 2026)",
     },
     {
       id: "new-york-comic-con-2027",
@@ -498,6 +498,22 @@ window.MCC_SIGNINGS = {
       artists: ["Matthew Rosenberg"],
       artistsNote: "In-store Teenage Mutant Ninja Turtles #25 launch signing, Saturday 11am–1pm — second leg of Rosenberg's Third Eye double signing, after Glen Burnie on Jan 15.",
       source: "Shop event page — thirdeyecomics.com/event/tmnt25-mech/ (checked Dec 29, 2026)",
+    },
+    {
+      id: "greg-land-emerald-city-clearwater-2027",
+      name: "Greg Land Signing",
+      type: "shop signing",
+      venue: "Emerald City Comics",
+      city: "Clearwater",
+      state: "FL",
+      lat: 27.8742,
+      lng: -82.7008,
+      startDate: "2027-01-23",
+      endDate: "2027-01-23",
+      url: "https://www.conventionscene.com/2026/12/28/fl-greg-land-signing-jan-23rd/",
+      artists: ["Greg Land"],
+      artistsNote: "In-store signing, Saturday 11am–2pm at the shop's Clearwater store (4902 113th Ave N). First two signatures free, $10 each after; $30 each for signatures submitted for CGC grading. A Florida shop signing by a genuine big name — Land is also on the MegaCon Orlando and Pensacon 2027 lists.",
+      source: "Event announcement — conventionscene.com (published Dec 28, 2026; checked Dec 30, 2026)",
     },
     {
       id: "kevin-smith-secret-stash-2027",
