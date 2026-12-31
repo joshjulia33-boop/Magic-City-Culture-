@@ -17,7 +17,7 @@
 // Lakewood Ranch / Sarasota, FL — the distance shown is to CGC HQ,
 // and the UI labels these clearly as mail-ins.
 window.MCC_SIGNINGS = {
-  dataUpdated: "2026-12-30",
+  dataUpdated: "2026-12-31",
   events: [
     {
       id: "florida-supercon-2027",
@@ -228,22 +228,6 @@ window.MCC_SIGNINGS = {
       source: "Announced dates — newyorkcomiccon.com",
     },
     {
-      id: "cgc-michael-keaton",
-      name: "CGC Private Signing: Michael Keaton",
-      type: "mail-in signing",
-      venue: "CGC Signature Series — mail your books to CGC HQ",
-      city: "Sarasota",
-      state: "FL",
-      lat: 27.338,
-      lng: -82.49,
-      startDate: "2026-12-30",
-      endDate: "2026-12-30",
-      url: "https://www.raremarq.com/cgc/events",
-      artists: ["Michael Keaton"],
-      artistsNote: "Mail-in only: submissions must reach CGC by Dec 30, 2026 — $510 per item (Private Signing) / $490 (Signing), run with Celebrity Authentics. The 1989 Batman himself, signing comics and collectibles.",
-      source: "CGC announcement with Celebrity Authentics (Nov 24, 2026); Raremarq CGC events page (checked Dec 18, 2026)",
-    },
-    {
       id: "cgc-jim-steranko",
       name: "CGC Private Signing: Jim Steranko",
       type: "mail-in signing",
@@ -418,6 +402,22 @@ window.MCC_SIGNINGS = {
       artists: ["Keith Williams"],
       artistsNote: "Mail-in only: books must reach CGC by the deadline. Signatures and remarques offered.",
       source: "CGC announcement — cgccomics.com",
+    },
+    {
+      id: "cgc-clay-seth-mann",
+      name: "CGC Private Signing: Clay Mann & Seth Mann",
+      type: "mail-in signing",
+      venue: "CGC Signature Series — mail your books to CGC HQ",
+      city: "Sarasota",
+      state: "FL",
+      lat: 27.338,
+      lng: -82.49,
+      startDate: "2027-03-12",
+      endDate: "2027-03-12",
+      url: "https://www.cgccomics.com/news/article/15865/clay-and-seth-mann-signature-series/",
+      artists: ["Clay Mann", "Seth Mann"],
+      artistsNote: "Mail-in only: books must reach CGC by Mar 12, 2027 (international submissions two weeks earlier). Clay Mann $90 per comic, Seth Mann $80, Duo $110; remarques offered. The twin brothers behind Absolute Batman and X-Men, signing as The Mann Boyz, with a new Mann Boyz custom label.",
+      source: "CGC announcement — cgccomics.com (announced Dec 30, 2026; checked Dec 31, 2026); Raremarq CGC events page",
     },
     {
       id: "cgc-parrillo-cohen",
