@@ -17,7 +17,7 @@
 // Lakewood Ranch / Sarasota, FL — the distance shown is to CGC HQ,
 // and the UI labels these clearly as mail-ins.
 window.MCC_SIGNINGS = {
-  dataUpdated: "2026-12-31",
+  dataUpdated: "2027-01-01",
   events: [
     {
       id: "florida-supercon-2027",
@@ -226,38 +226,6 @@ window.MCC_SIGNINGS = {
       artists: [],
       artistsNote: "Guest list to be announced",
       source: "Announced dates — newyorkcomiccon.com",
-    },
-    {
-      id: "cgc-jim-steranko",
-      name: "CGC Private Signing: Jim Steranko",
-      type: "mail-in signing",
-      venue: "CGC Signature Series — mail your books to CGC HQ",
-      city: "Sarasota",
-      state: "FL",
-      lat: 27.338,
-      lng: -82.49,
-      startDate: "2026-12-31",
-      endDate: "2026-12-31",
-      url: "https://www.raremarq.com/cgc/events",
-      artists: ["Jim Steranko"],
-      artistsNote: "Mail-in only: submissions due Dec 31, 2026 — $135 per comic. Silver Age legend — Nick Fury, X-Men, Captain America.",
-      source: "Raremarq CGC events page; CGC on Instagram (Dec 2026)",
-    },
-    {
-      id: "cgc-adam-hughes",
-      name: "CGC Private Signing: Adam Hughes",
-      type: "mail-in signing",
-      venue: "CGC Signature Series — mail your books to CGC HQ",
-      city: "Sarasota",
-      state: "FL",
-      lat: 27.338,
-      lng: -82.49,
-      startDate: "2026-12-31",
-      endDate: "2026-12-31",
-      url: "https://www.raremarq.com/cgc/events",
-      artists: ["Adam Hughes"],
-      artistsNote: "Mail-in only: submissions due Dec 31, 2026 — $95 per comic. Hughes is doing almost no convention appearances — mail-in is the way to get him.",
-      source: "Raremarq CGC events page; facilitator announcements (Dec 2026)",
     },
     {
       id: "cgc-absolute-wonder-woman-team",
